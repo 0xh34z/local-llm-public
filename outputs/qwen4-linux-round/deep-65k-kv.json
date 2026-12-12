@@ -1,0 +1,265 @@
+{
+  "phase": "deep-kv-65k",
+  "runs": [
+    {
+      "label": "vulkan-65k-f16",
+      "backend": "vulkan",
+      "tag": "b13171",
+      "cmd": [
+        "work/backends/llama-b13171-bin-ubuntu-vulkan-x64/llama-b13171/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lzm",
+        "off",
+        "-r",
+        "3",
+        "-d",
+        "65536",
+        "-p",
+        "3,4,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 291.79,
+      "sensors_before": {
+        "ts": 1797091720.42,
+        "ac_online": true,
+        "battery_pct": 90,
+        "battery_status": "Charging",
+        "gpu_temp_c": 48.0,
+        "gpu_power_w": 7.47,
+        "gpu_sclk": "1: 759Mhz *",
+        "gpu_mclk": "0: 1000Mhz *",
+        "gpu_fclk": "0: 500Mhz *",
+        "mem_avail_mib": 26951
+      },
+      "sensors_after": {
+        "ts": 1797092012.21,
+        "ac_online": true,
+        "battery_pct": 91,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 26.64,
+        "gpu_sclk": "1: 2451Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26983
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 28.098,
+          "stddev_ts": 6.942,
+          "avg_ns": 110753579,
+          "samples_ts": [
+            36.059,
+            24.932,
+            23.303
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 31.114,
+          "stddev_ts": 0.631,
+          "avg_ns": 128593336,
+          "samples_ts": [
+            30.385,
+            31.486,
+            31.472
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 174.331,
+          "stddev_ts": 1.961,
+          "avg_ns": 2937189636,
+          "samples_ts": [
+            172.375,
+            176.297,
+            174.322
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 18.021,
+          "stddev_ts": 0.053,
+          "avg_ns": 1775742772,
+          "samples_ts": [
+            18.07,
+            18.028,
+            17.965
+          ]
+        }
+      ]
+    },
+    {
+      "label": "vulkan-65k-q8",
+      "backend": "vulkan",
+      "tag": "b13171",
+      "cmd": [
+        "work/backends/llama-b13171-bin-ubuntu-vulkan-x64/llama-b13171/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-ub",
+        "1024",
+        "-lzm",
+        "off",
+        "-r",
+        "3",
+        "-d",
+        "65536",
+        "-p",
+        "3,4,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 293.8,
+      "sensors_before": {
+        "ts": 1797092012.23,
+        "ac_online": true,
+        "battery_pct": 91,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 26.52,
+        "gpu_sclk": "1: 2411Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26974
+      },
+      "sensors_after": {
+        "ts": 1797092306.03,
+        "ac_online": true,
+        "battery_pct": 92,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 26.57,
+        "gpu_sclk": "1: 2458Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26988
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "avg_ts": 25.122,
+          "stddev_ts": 3.214,
+          "avg_ns": 120832786,
+          "samples_ts": [
+            21.451,
+            26.48,
+            27.434
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "avg_ts": 31.563,
+          "stddev_ts": 1.709,
+          "avg_ns": 126972037,
+          "samples_ts": [
+            31.064,
+            30.16,
+            33.467
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "avg_ts": 177.016,
+          "stddev_ts": 0.56,
+          "avg_ns": 2892413625,
+          "samples_ts": [
+            176.652,
+            177.661,
+            176.735
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 65536,
+          "n_ubatch": 1024,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "avg_ts": 18.526,
+          "stddev_ts": 0.009,
+          "avg_ns": 1727292875,
+          "samples_ts": [
+            18.525,
+            18.518,
+            18.535
+          ]
+        }
+      ]
+    }
+  ]
+}

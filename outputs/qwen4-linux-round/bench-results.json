@@ -1,0 +1,846 @@
+{
+  "phase": "bench",
+  "model": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+  "runs": [
+    {
+      "label": "rocm-b13115",
+      "backend": "rocm",
+      "tag": "b13115",
+      "cmd": [
+        "work/backends/llama-b13115-bin-ubuntu-rocm-10.0-x64/llama-b13115/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "ROCm0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lzm",
+        "auto",
+        "-r",
+        "3",
+        "-d",
+        "0,8192",
+        "-p",
+        "3,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 58.78,
+      "sensors_before": {
+        "ts": 1797089367.83,
+        "ac_online": true,
+        "battery_pct": 82,
+        "battery_status": "Charging",
+        "gpu_temp_c": 41.0,
+        "gpu_power_w": 7.35,
+        "gpu_sclk": "1: 780Mhz *",
+        "gpu_mclk": "0: 1000Mhz *",
+        "gpu_fclk": "0: 500Mhz *",
+        "mem_avail_mib": 27134
+      },
+      "sensors_after": {
+        "ts": 1797089426.61,
+        "ac_online": true,
+        "battery_pct": 82,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 29.14,
+        "gpu_sclk": "1: 2578Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27063
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 39.049,
+          "stddev_ts": 0.894,
+          "avg_ns": 76854490,
+          "samples_ts": [
+            38.04,
+            39.36,
+            39.746
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 343.854,
+          "stddev_ts": 0.206,
+          "avg_ns": 1489003259,
+          "samples_ts": [
+            343.633,
+            343.89,
+            344.04
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 19.592,
+          "stddev_ts": 0.135,
+          "avg_ns": 1633341247,
+          "samples_ts": [
+            19.436,
+            19.673,
+            19.668
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 37.521,
+          "stddev_ts": 1.074,
+          "avg_ns": 79998782,
+          "samples_ts": [
+            38.507,
+            36.376,
+            37.681
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 303.829,
+          "stddev_ts": 1.203,
+          "avg_ns": 1685175797,
+          "samples_ts": [
+            302.481,
+            304.793,
+            304.213
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 18.557,
+          "stddev_ts": 0.028,
+          "avg_ns": 1724424917,
+          "samples_ts": [
+            18.589,
+            18.546,
+            18.535
+          ]
+        }
+      ]
+    },
+    {
+      "label": "rocm-b13171",
+      "backend": "rocm",
+      "tag": "b13171",
+      "cmd": [
+        "work/backends/llama-b13171-bin-ubuntu-rocm-10.0-x64/llama-b13171/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "ROCm0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lzm",
+        "auto",
+        "-r",
+        "3",
+        "-d",
+        "0,8192,32768",
+        "-p",
+        "3,4,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 195.32,
+      "sensors_before": {
+        "ts": 1797089426.61,
+        "ac_online": true,
+        "battery_pct": 82,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 29.14,
+        "gpu_sclk": "1: 2578Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27062
+      },
+      "sensors_after": {
+        "ts": 1797089621.93,
+        "ac_online": true,
+        "battery_pct": 82,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 29.73,
+        "gpu_sclk": "1: 2575Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27081
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 39.498,
+          "stddev_ts": 0.91,
+          "avg_ns": 75979645,
+          "samples_ts": [
+            38.45,
+            39.962,
+            40.084
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 47.267,
+          "stddev_ts": 0.062,
+          "avg_ns": 84626002,
+          "samples_ts": [
+            47.245,
+            47.337,
+            47.219
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 356.07,
+          "stddev_ts": 1.104,
+          "avg_ns": 1437927259,
+          "samples_ts": [
+            355.791,
+            355.132,
+            357.288
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 19.735,
+          "stddev_ts": 0.022,
+          "avg_ns": 1621474220,
+          "samples_ts": [
+            19.727,
+            19.76,
+            19.718
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 37.485,
+          "stddev_ts": 1.413,
+          "avg_ns": 80107033,
+          "samples_ts": [
+            38.946,
+            36.125,
+            37.384
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 45.007,
+          "stddev_ts": 0.201,
+          "avg_ns": 88876147,
+          "samples_ts": [
+            44.919,
+            44.866,
+            45.237
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 312.061,
+          "stddev_ts": 0.667,
+          "avg_ns": 1640709599,
+          "samples_ts": [
+            311.465,
+            311.937,
+            312.781
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 18.582,
+          "stddev_ts": 0.025,
+          "avg_ns": 1722140754,
+          "samples_ts": [
+            18.56,
+            18.576,
+            18.608
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 28.754,
+          "stddev_ts": 3.362,
+          "avg_ns": 105234252,
+          "samples_ts": [
+            32.626,
+            26.575,
+            27.061
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 33.371,
+          "stddev_ts": 0.456,
+          "avg_ns": 119878387,
+          "samples_ts": [
+            32.864,
+            33.503,
+            33.747
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 212.358,
+          "stddev_ts": 0.729,
+          "avg_ns": 2411041003,
+          "samples_ts": [
+            211.525,
+            212.882,
+            212.667
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 16.044,
+          "stddev_ts": 0.004,
+          "avg_ns": 1994508062,
+          "samples_ts": [
+            16.042,
+            16.041,
+            16.049
+          ]
+        }
+      ]
+    },
+    {
+      "label": "vulkan-b13171",
+      "backend": "vulkan",
+      "tag": "b13171",
+      "cmd": [
+        "work/backends/llama-b13171-bin-ubuntu-vulkan-x64/llama-b13171/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lzm",
+        "auto",
+        "-r",
+        "3",
+        "-d",
+        "0,8192,32768",
+        "-p",
+        "3,4,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 188.0,
+      "sensors_before": {
+        "ts": 1797089621.95,
+        "ac_online": true,
+        "battery_pct": 82,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 29.61,
+        "gpu_sclk": "1: 2535Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27086
+      },
+      "sensors_after": {
+        "ts": 1797089809.95,
+        "ac_online": true,
+        "battery_pct": 83,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 30.3,
+        "gpu_sclk": "1: 2577Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26838
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 42.495,
+          "stddev_ts": 0.022,
+          "avg_ns": 70595871,
+          "samples_ts": [
+            42.496,
+            42.473,
+            42.517
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 48.688,
+          "stddev_ts": 0.666,
+          "avg_ns": 82166859,
+          "samples_ts": [
+            47.919,
+            49.058,
+            49.086
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 356.875,
+          "stddev_ts": 1.453,
+          "avg_ns": 1434691994,
+          "samples_ts": [
+            357.465,
+            355.219,
+            357.941
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 21.348,
+          "stddev_ts": 0.047,
+          "avg_ns": 1498973780,
+          "samples_ts": [
+            21.402,
+            21.327,
+            21.315
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 32.951,
+          "stddev_ts": 9.139,
+          "avg_ns": 96920938,
+          "samples_ts": [
+            22.458,
+            37.225,
+            39.171
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 45.179,
+          "stddev_ts": 1.38,
+          "avg_ns": 88591795,
+          "samples_ts": [
+            43.598,
+            45.8,
+            46.141
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 315.941,
+          "stddev_ts": 1.087,
+          "avg_ns": 1620568812,
+          "samples_ts": [
+            314.688,
+            316.496,
+            316.639
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 20.445,
+          "stddev_ts": 0.004,
+          "avg_ns": 1565195858,
+          "samples_ts": [
+            20.449,
+            20.443,
+            20.442
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 33.357,
+          "stddev_ts": 3.887,
+          "avg_ns": 90712426,
+          "samples_ts": [
+            37.788,
+            30.521,
+            31.761
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 37.036,
+          "stddev_ts": 0.839,
+          "avg_ns": 108039678,
+          "samples_ts": [
+            36.605,
+            38.003,
+            36.499
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 232.696,
+          "stddev_ts": 1.079,
+          "avg_ns": 2200330811,
+          "samples_ts": [
+            231.804,
+            232.388,
+            233.895
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 32768,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 19.287,
+          "stddev_ts": 0.018,
+          "avg_ns": 1659164435,
+          "samples_ts": [
+            19.292,
+            19.302,
+            19.267
+          ]
+        }
+      ]
+    },
+    {
+      "label": "rocm-b13171-bracket",
+      "backend": "rocm",
+      "tag": "b13171",
+      "cmd": [
+        "work/backends/llama-b13171-bin-ubuntu-rocm-10.0-x64/llama-b13171/llama-bench",
+        "-m",
+        "models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "-dev",
+        "ROCm0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lzm",
+        "auto",
+        "-r",
+        "3",
+        "-d",
+        "0,8192",
+        "-p",
+        "3,512",
+        "-n",
+        "32"
+      ],
+      "returncode": 0,
+      "elapsed_s": 58.47,
+      "sensors_before": {
+        "ts": 1797089809.95,
+        "ac_online": true,
+        "battery_pct": 83,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 30.3,
+        "gpu_sclk": "1: 2577Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26897
+      },
+      "sensors_after": {
+        "ts": 1797089868.43,
+        "ac_online": true,
+        "battery_pct": 83,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 29.61,
+        "gpu_sclk": "1: 2576Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27091
+      },
+      "rows": [
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 39.456,
+          "stddev_ts": 0.732,
+          "avg_ns": 76051460,
+          "samples_ts": [
+            38.616,
+            39.8,
+            39.953
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 354.15,
+          "stddev_ts": 0.928,
+          "avg_ns": 1445723405,
+          "samples_ts": [
+            353.181,
+            355.031,
+            354.237
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 19.727,
+          "stddev_ts": 0.013,
+          "avg_ns": 1622177638,
+          "samples_ts": [
+            19.739,
+            19.713,
+            19.728
+          ]
+        },
+        {
+          "n_prompt": 3,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 37.523,
+          "stddev_ts": 1.118,
+          "avg_ns": 79998257,
+          "samples_ts": [
+            38.755,
+            36.573,
+            37.241
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 311.234,
+          "stddev_ts": 1.199,
+          "avg_ns": 1645080208,
+          "samples_ts": [
+            309.95,
+            311.426,
+            312.326
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 512,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 18.57,
+          "stddev_ts": 0.003,
+          "avg_ns": 1723172485,
+          "samples_ts": [
+            18.572,
+            18.567,
+            18.573
+          ]
+        }
+      ]
+    }
+  ]
+}

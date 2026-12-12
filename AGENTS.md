@@ -4,7 +4,7 @@ Goal: get a local llama.cpp server running on Windows with an AMD GPU (ROCm 10.0
 
 ## Steps
 
-1. **Model.** `.\llm.ps1 -DownloadModel` downloads the recommended ~21 GB model into `models\` (resumable; re-run if interrupted). Any other `.gguf` placed in `models\` also works. If `models\` holds several, set `$ModelName` at the top of `llm.ps1`.
+1. **Model.** `.\llm.ps1 -DownloadModel` downloads the recommended ~34 GB model (Qwen4-35B-A3B UD-Q4_K_XL, two shards) into `models\` (resumable; re-run if interrupted). Any other `.gguf` placed in `models\` also works. If `models\` holds several, set `$ModelName` at the top of `llm.ps1`.
 2. **Backend.** `.\llm.ps1 -Update` does all of this:
    - creates `work\rocm10-runtime` (isolated ROCm runtime, large pip download) if missing;
    - downloads the newest official llama.cpp Windows ROCm release into `work\backends\`;
@@ -20,7 +20,8 @@ Goal: get a local llama.cpp server running on Windows with an AMD GPU (ROCm 10.0
 
 ## Notes
 
-- MTP speculative decoding is enabled automatically only when the model file name contains `MTP`. Override with `outputs\Start-ROCmServer.ps1 -Speculative off|mtp`.
+- `llm.py` (Linux/Windows) defaults to `Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` (sharded, both shards in `models\`, set by `MODEL_NAME`). That GGUF contains its own MTP layer (`blk.40.nextn.*`), so `MTP_HEAD_NAME` is empty and `MTP_BUILT_IN` enables speculative decoding even though the file name has no `MTP` marker; a separate head is still supported via `--mtp-head`. Qwen4 needs llama.cpp b12969 or newer. `llm.ps1` / `Start-ROCmServer.ps1` do not pass a separate head.
+- MTP speculative decoding is enabled automatically when the model file name contains `MTP`, or for the default model via its embedded layer (`MTP_BUILT_IN`). Override with `outputs\Start-ROCmServer.ps1 -Speculative off|mtp`.
 - If the smoke test fails, read `work\update-smoke-test.log`. The previous backend stays active.
 - `work\`, `models\*` and `*.gguf` are gitignored. Do not commit them.
 - The `outputs\` folder is benchmark evidence from one machine. The patched-DLL build in `BUILD.md` step 3 and everything under `Start-KVSplitServer.ps1` are optional and need Visual Studio Build Tools, CMake, Ninja and a HIP SDK. Skip them unless asked to reproduce the reports.

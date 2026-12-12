@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -25,16 +26,48 @@ from pathlib import Path
 
 IS_WIN = sys.platform == 'win32'
 API = 'https://api.github.com/repos/ggml-org/llama.cpp/releases'
-PATTERNS = (
-    ['llama-*-bin-win-rocm-*-x64.zip']
-    if IS_WIN
-    else ['llama-*-bin-ubuntu-rocm-*-x64.tar.gz', 'llama-*-bin-ubuntu-rocm-*-x64.zip']
-)
+PATTERNS = {
+    'rocm': (
+        ['llama-*-bin-win-rocm-*-x64.zip']
+        if IS_WIN
+        else ['llama-*-bin-ubuntu-rocm-*-x64.tar.gz', 'llama-*-bin-ubuntu-rocm-*-x64.zip']
+    ),
+    'vulkan': (
+        ['llama-*-bin-win-vulkan-x64.zip']
+        if IS_WIN
+        else ['llama-*-bin-ubuntu-vulkan-x64.tar.gz', 'llama-*-bin-ubuntu-vulkan-x64.zip']
+    ),
+}
 SERVER_BIN = 'llama-server.exe' if IS_WIN else 'llama-server'
 ROOT = Path(__file__).resolve().parent.parent
 BACKENDS = ROOT / 'work' / 'backends'
-CURRENT = BACKENDS / 'current.txt'
 UA = {'User-Agent': 'local-llm-updater', 'Accept': 'application/vnd.github+json'}
+
+
+def current_file(backend):
+    return BACKENDS / ('current.txt' if backend == 'rocm' else f'current-{backend}.txt')
+
+
+def has_embedded_mtp(model_path):
+    """Detect non-zero *.nextn_predict_layers in the GGUF metadata header."""
+    try:
+        with open(model_path, 'rb') as f:
+            header = f.read(65536)
+    except OSError:
+        return False
+    marker = b'nextn_predict_layers'
+    idx = header.find(marker)
+    if idx < 0:
+        return False
+    pos = idx + len(marker)
+    if pos + 8 > len(header):
+        return False
+    val_type = struct.unpack_from('<I', header, pos)[0]
+    if val_type in (4, 5):  # UINT32 / INT32
+        return struct.unpack_from('<I', header, pos + 4)[0] > 0
+    if val_type in (10, 11) and pos + 12 <= len(header):  # UINT64 / INT64
+        return struct.unpack_from('<Q', header, pos + 4)[0] > 0
+    return False
 
 
 def get_json(url):
@@ -42,14 +75,15 @@ def get_json(url):
         return json.load(r)
 
 
-def rocm_assets(release):
+def backend_assets(release, backend):
+    pats = PATTERNS[backend]
     return [
         a for a in release.get('assets', [])
-        if any(fnmatch.fnmatch(a['name'], pat) for pat in PATTERNS)
+        if any(fnmatch.fnmatch(a['name'], pat) for pat in pats)
     ]
 
 
-def find_release(tag):
+def find_release(tag, backend):
     if tag:
         releases = [get_json(f'{API}/tags/{tag}')]
     else:
@@ -57,10 +91,10 @@ def find_release(tag):
         # build as a pre-release, so take the newest non-draft release that ships the asset.
         releases = [r for r in get_json(f'{API}?per_page=50') if not r.get('draft')]
     for release in releases:
-        if rocm_assets(release):
+        if backend_assets(release, backend):
             return release
     sys.exit(
-        f'No release with a ROCm asset ({", ".join(PATTERNS)}) found'
+        f'No release with a {backend} asset ({", ".join(PATTERNS[backend])}) found'
         + (f' for tag {tag}.' if tag else '.')
     )
 
@@ -131,26 +165,48 @@ def extract_atomic(archive_path, dest):
         raise
 
 
-def smoke_test(server_dir, model, port, timeout):
-    print(f'Smoke test on port {port} ...')
-    log = ROOT / 'work' / 'update-smoke-test.log'
+def vulkan_lib_dirs():
+    """Locate libvulkan.so.1 and Mesa ICD libs on NixOS so libggml-vulkan.so loads cleanly."""
+    if IS_WIN:
+        return []
+    dirs = []
+    nix_store = Path('/nix/store')
+    if nix_store.is_dir():
+        loaders = [d for d in nix_store.glob('*-vulkan-loader-*/lib') if (d / 'libvulkan.so.1').is_file()]
+        def ver_key(p):
+            m = p.parent.name.split('-vulkan-loader-', 1)[-1]
+            return tuple(int(x) for x in m.split('.') if x.isdigit())
+        if loaders:
+            dirs.append(max(loaders, key=ver_key))
+    opengl = Path('/run/opengl-driver/lib')
+    if opengl.is_dir():
+        dirs.append(opengl)
+    return dirs
+
+
+def smoke_test(server_dir, model, port, timeout, backend='rocm', mtp_head=None):
+    print(f'Smoke test ({backend}) on port {port} ...')
+    log = ROOT / 'work' / f'update-smoke-test-{backend}.log'
     slot_dir = ROOT / 'work' / 'slot-cache-test'
     slot_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
-    libs = [str(d) for d in rocm_lib_dirs() if d.is_dir()]
+    libs = [str(d) for d in (rocm_lib_dirs() if backend == 'rocm' else vulkan_lib_dirs()) if d.is_dir()]
     if libs:
         var = 'PATH' if IS_WIN else 'LD_LIBRARY_PATH'
         env[var] = os.pathsep.join(libs + ([env[var]] if env.get(var) else []))
+    device = 'Vulkan0' if backend == 'vulkan' else 'ROCm0'
     cmd = [
         str(server_dir / SERVER_BIN),
-        '-m', str(model), '--device', 'ROCm0',
+        '-m', str(model), '--device', device,
         '-c', '4096', '-np', '1', '-ngl', '99', '-fa', 'on', '--jinja',
         '-ctk', 'f16', '-ctv', 'f16', '-b', '2048', '-ub', '512',
         '--port', str(port), '-lm', 'auto', '-lv', '3',
         '--slot-save-path', str(slot_dir),
     ]
-    if 'MTP' in Path(model).name:
+    if 'MTP' in Path(model).name or mtp_head or has_embedded_mtp(model):
         cmd += ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2']
+        if mtp_head:
+            cmd += ['-md', str(mtp_head)]
     with open(log, 'w', encoding='utf-8') as log_f:
         proc = subprocess.Popen(
             cmd, env=env, stdout=log_f, stderr=subprocess.STDOUT,
@@ -183,8 +239,10 @@ def smoke_test(server_dir, model, port, timeout):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--backend', choices=['rocm', 'vulkan'], default='rocm', help='backend to install (default: rocm)')
     ap.add_argument('--tag', help='release tag to install (default: newest)')
     ap.add_argument('--model', help='model used for the smoke test')
+    ap.add_argument('--mtp-head', help='separate MTP head .gguf for the smoke-test model')
     ap.add_argument('--skip-test', action='store_true')
     ap.add_argument('--gfx', default='gfx1152', help='GPU target for the ROCm device package (default: gfx1152, Radeon 860M)')
     ap.add_argument('--test-port', type=int, default=9939)
@@ -192,11 +250,15 @@ def main():
     args = ap.parse_args()
 
     BACKENDS.mkdir(parents=True, exist_ok=True)
-    ensure_runtime(args.gfx)
-    release = find_release(args.tag)
-    assets = rocm_assets(release)
-    asset = next((a for a in assets if 'rocm-10.0' in a['name']), assets[0])  # match repo's ROCm 10.0 runtime
-    print(f"Release {release['tag_name']} -> {asset['name']}")
+    if args.backend == 'rocm':
+        ensure_runtime(args.gfx)
+    release = find_release(args.tag, args.backend)
+    assets = backend_assets(release, args.backend)
+    if args.backend == 'rocm':
+        asset = next((a for a in assets if 'rocm-10.0' in a['name']), assets[0])  # match repo's ROCm 10.0 runtime
+    else:
+        asset = assets[0]
+    print(f"Release {release['tag_name']} ({args.backend}) -> {asset['name']}")
 
     archive_name = asset['name']
     folder_name = archive_name[:-len('.tar.gz')] if archive_name.endswith('.tar.gz') else archive_name.removesuffix('.zip')
@@ -208,23 +270,24 @@ def main():
         archive_path.unlink()
     server = find_server(dest)
     if not server:
-        sys.exit(f"llama-server.exe not found after extracting {asset['name']}")
+        sys.exit(f"{SERVER_BIN} not found after extracting {asset['name']}")
     relative = str(server.parent.relative_to(BACKENDS))
 
-    previous = CURRENT.read_text().strip() if CURRENT.exists() else None
+    cur_file = current_file(args.backend)
+    previous = cur_file.read_text().strip() if cur_file.exists() else None
     if not args.skip_test:
         if not args.model or not Path(args.model).is_file():
             sys.exit('Smoke test needs a model: pass --model, or --skip-test.')
-        ok, log = smoke_test(server.parent, args.model, args.test_port, args.test_timeout)
+        ok, log = smoke_test(server.parent, args.model, args.test_port, args.test_timeout, args.backend, args.mtp_head)
         if not ok:
-            print(f'Smoke test FAILED for {release["tag_name"]}; keeping previous backend ({previous}). See {log}')
+            print(f'Smoke test FAILED for {release["tag_name"]} ({args.backend}); keeping previous backend ({previous}). See {log}')
             sys.exit(1)
         print('Smoke test passed.')
 
-    CURRENT.write_text(relative + '\n')
-    print(f'Active backend: {relative}')
+    cur_file.write_text(relative + '\n')
+    print(f'Active {args.backend} backend: {relative}')
     if previous and previous != relative:
-        print(f'Previous: {previous} (roll back with --tag, or edit work/backends/current.txt)')
+        print(f'Previous: {previous} (roll back with --tag, or edit {cur_file})')
 
 
 if __name__ == '__main__':

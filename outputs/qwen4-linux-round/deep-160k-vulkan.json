@@ -1,0 +1,111 @@
+{
+  "backend": "vulkan",
+  "tag": "b13171",
+  "args": [
+    "-ctk",
+    "f16",
+    "-ctv",
+    "f16",
+    "-ub",
+    "1024",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "3"
+  ],
+  "load_s": 12.02,
+  "extend_160k": {
+    "name": "vulkan_160k_extend",
+    "wall_s": 404.905,
+    "timings": {
+      "cache_n": 105112,
+      "prompt_n": 57316,
+      "prompt_ms": 393993.092,
+      "prompt_per_token_ms": 6.874050736269105,
+      "prompt_per_second": 145.47463182425545,
+      "predicted_n": 256,
+      "predicted_ms": 10881.241,
+      "predicted_per_token_ms": 42.671533333333336,
+      "predicted_per_second": 23.4348269650493,
+      "draft_n": 251,
+      "draft_n_accepted": 170
+    },
+    "text_sha256": "b2c7dee95c923287",
+    "text_preview": "\n---\nFor `compute_metric_1500`: **scale = 5.6**, **additive constant = 5**.\n\n### Python Scheduler Implementation\n\nSince the codebase contains 1,840 distinct functions with unique signatures (different default scales), a robust scheduler must dynamically retrieve these defaults rather than hardcoding",
+    "sensors_before": {
+      "ts": 1797092319.17,
+      "ac_online": true,
+      "battery_pct": 92,
+      "battery_status": "Discharging",
+      "gpu_temp_c": 63.0,
+      "gpu_power_w": 29.5,
+      "gpu_sclk": "1: 645Mhz *",
+      "gpu_mclk": "1: 2400Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 15009
+    },
+    "sensors_after": {
+      "ts": 1797092724.08,
+      "ac_online": true,
+      "battery_pct": 94,
+      "battery_status": "Charging",
+      "gpu_temp_c": 73.0,
+      "gpu_power_w": 29.91,
+      "gpu_sclk": "1: 2821Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14726
+    },
+    "proc_delta": {
+      "majflt": 207,
+      "vm_rss_mib": 11617
+    }
+  },
+  "followup_160k": {
+    "name": "vulkan_160k_followup",
+    "wall_s": 11.742,
+    "timings": {
+      "cache_n": 162424,
+      "prompt_n": 95,
+      "prompt_ms": 1533.964,
+      "prompt_per_token_ms": 16.14698947368421,
+      "prompt_per_second": 61.93104922931699,
+      "predicted_n": 256,
+      "predicted_ms": 10171.474,
+      "predicted_per_token_ms": 39.888133333333336,
+      "predicted_per_second": 25.070112748653735,
+      "draft_n": 236,
+      "draft_n_accepted": 176
+    },
+    "text_sha256": "bf9879fc22caf2ca",
+    "text_preview": "\n---\n```python\nimport json\nimport logging\nimport time\nimport sys\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Callable, Any\n\n# Configure structured JSON logger\nlogger = logging.getLogger(\"pipeline_scheduler\")\nlogger.setLevel(logging.INFO)\nhandler = logging.Stream",
+    "sensors_before": {
+      "ts": 1797092724.08,
+      "ac_online": true,
+      "battery_pct": 94,
+      "battery_status": "Charging",
+      "gpu_temp_c": 73.0,
+      "gpu_power_w": 29.91,
+      "gpu_sclk": "1: 2821Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14726
+    },
+    "sensors_after": {
+      "ts": 1797092735.82,
+      "ac_online": true,
+      "battery_pct": 94,
+      "battery_status": "Charging",
+      "gpu_temp_c": 74.0,
+      "gpu_power_w": 30.24,
+      "gpu_sclk": "1: 2829Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14569
+    },
+    "proc_delta": {
+      "majflt": 0,
+      "vm_rss_mib": 11777
+    }
+  }
+}

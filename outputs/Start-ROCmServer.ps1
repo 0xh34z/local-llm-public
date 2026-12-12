@@ -32,7 +32,7 @@ $rocmCoreBin = Join-Path $rocmWorkspace 'work\rocm10-runtime\Lib\site-packages\_
 $rocmLibrariesBin = Join-Path $rocmWorkspace 'work\rocm10-runtime\Lib\site-packages\_rocm_sdk_libraries\bin'
 $rocmModel = $ModelPath
 if (-not $rocmModel) { $rocmModel = $env:LLM_MODEL_PATH }
-if (-not $rocmModel) { $rocmModel = Join-Path $HOME 'Models\Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf' }
+if (-not $rocmModel) { $rocmModel = Join-Path $HOME 'Models\Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf' }
 $rocmLog = Join-Path $PSScriptRoot 'rocm-server.log'
 if ($LogPath) { $rocmLog = [System.IO.Path]::GetFullPath($LogPath) }
 foreach ($rocmRequired in @($rocmExecutable, $rocmCoreBin, $rocmLibrariesBin)) {
@@ -55,7 +55,25 @@ try {
             '-t', "$Threads", '-tb', "$BatchThreads", '-td', "$rocmDraftThreads", '-tbd', "$BatchThreads",
             '--port', "$Port", '-lm', 'auto', '-lv', "$LogVerbosity"
         )
-        $rocmUseMtp = ($Speculative -eq 'mtp') -or ($Speculative -eq 'auto' -and (Split-Path -Leaf $rocmModel) -match 'MTP')
+        $rocmHasEmbeddedMtp = $false
+        try {
+            $fs = [IO.File]::OpenRead($rocmModel)
+            try {
+                $buf = New-Object byte[] 65536
+                $n = $fs.Read($buf, 0, $buf.Length)
+                $ascii = [Text.Encoding]::ASCII.GetString($buf, 0, $n)
+                $idx = $ascii.IndexOf('nextn_predict_layers', [StringComparison]::Ordinal)
+                if ($idx -ge 0 -and ($idx + 28) -le $n) {
+                    $vtype = [BitConverter]::ToUInt32($buf, $idx + 20)
+                    if ($vtype -eq 4 -or $vtype -eq 5) {
+                        $rocmHasEmbeddedMtp = ([BitConverter]::ToUInt32($buf, $idx + 24) -gt 0)
+                    } elseif (($vtype -eq 10 -or $vtype -eq 11) -and ($idx + 32) -le $n) {
+                        $rocmHasEmbeddedMtp = ([BitConverter]::ToUInt64($buf, $idx + 24) -gt 0)
+                    }
+                }
+            } finally { $fs.Dispose() }
+        } catch {}
+        $rocmUseMtp = ($Speculative -eq 'mtp') -or ($Speculative -eq 'auto' -and (((Split-Path -Leaf $rocmModel) -match 'MTP') -or $rocmHasEmbeddedMtp))
         if ($rocmUseMtp) { $rocmArguments += @('--spec-type', 'draft-mtp', '--spec-draft-n-max', "$DraftTokens") }
         if ($SlotSavePath) {
             $rocmSlotDirectory = [System.IO.Path]::GetFullPath($SlotSavePath)

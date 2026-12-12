@@ -1,0 +1,112 @@
+{
+  "backend": "rocm",
+  "tag": "b13171",
+  "args": [
+    "-ctk",
+    "f16",
+    "-ctv",
+    "f16",
+    "-ub",
+    "1024",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "3"
+  ],
+  "slot": "vk-102k-f16.bin",
+  "load_s": 11.02,
+  "greedy": {
+    "name": "rocm_followup_greedy",
+    "wall_s": 11.707,
+    "timings": {
+      "cache_n": 105112,
+      "prompt_n": 85,
+      "prompt_ms": 1633.107,
+      "prompt_per_token_ms": 19.213023529411764,
+      "prompt_per_second": 52.04802869622138,
+      "predicted_n": 192,
+      "predicted_ms": 10054.68,
+      "predicted_per_token_ms": 52.64230366492147,
+      "predicted_per_second": 18.996129165721833,
+      "draft_n": 164,
+      "draft_n_accepted": 136
+    },
+    "text_sha256": "e79869b1f2811305",
+    "text_preview": "\n---\n```python\nfrom dataclasses import dataclass\nfrom typing import Callable, List\n\n@dataclass\nclass PipelineStage:\n    name: str\n    scale: float\n    constant: int\n    compute_fn: Callable[[List[float], float], float]\n\ndef run_stages(values: List[float]) -> List[float]:\n    stages = [\n        Pipel",
+    "sensors_before": {
+      "ts": 1797091660.28,
+      "ac_online": true,
+      "battery_pct": 90,
+      "battery_status": "Discharging",
+      "gpu_temp_c": 63.0,
+      "gpu_power_w": 35.46,
+      "gpu_sclk": "1: 966Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "6: 1800Mhz *",
+      "mem_avail_mib": 14805
+    },
+    "sensors_after": {
+      "ts": 1797091671.99,
+      "ac_online": true,
+      "battery_pct": 90,
+      "battery_status": "Charging",
+      "gpu_temp_c": 80.0,
+      "gpu_power_w": 35.02,
+      "gpu_sclk": "1: 2996Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14495
+    },
+    "proc_delta": {
+      "majflt": 0,
+      "vm_rss_mib": 12692
+    }
+  },
+  "sampled": {
+    "name": "rocm_followup_sampled",
+    "wall_s": 14.844,
+    "timings": {
+      "cache_n": 105112,
+      "prompt_n": 78,
+      "prompt_ms": 1338.557,
+      "prompt_per_token_ms": 17.16098717948718,
+      "prompt_per_second": 58.27170602372554,
+      "predicted_n": 256,
+      "predicted_ms": 13486.849,
+      "predicted_per_token_ms": 52.88960392156863,
+      "predicted_per_second": 18.90730740738626,
+      "draft_n": 220,
+      "draft_n_accepted": 180
+    },
+    "text_sha256": "bc253fc79a3e6503",
+    "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+    "sensors_before": {
+      "ts": 1797091672.51,
+      "ac_online": true,
+      "battery_pct": 90,
+      "battery_status": "Charging",
+      "gpu_temp_c": 66.0,
+      "gpu_power_w": 28.67,
+      "gpu_sclk": "1: 2338Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "5: 1600Mhz *",
+      "mem_avail_mib": 14355
+    },
+    "sensors_after": {
+      "ts": 1797091687.35,
+      "ac_online": true,
+      "battery_pct": 90,
+      "battery_status": "Charging",
+      "gpu_temp_c": 78.0,
+      "gpu_power_w": 34.54,
+      "gpu_sclk": "1: 2996Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14468
+    },
+    "proc_delta": {
+      "majflt": 0,
+      "vm_rss_mib": 12710
+    }
+  }
+}

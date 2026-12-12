@@ -1,0 +1,96 @@
+{
+  "niah32k": {
+    "name": "gsq_256k_q8_niah32k",
+    "wall_s": 143.69,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 33067,
+      "prompt_ms": 138287.909,
+      "prompt_per_token_ms": 4.182051864396529,
+      "prompt_per_second": 239.11707277315182,
+      "predicted_n": 192,
+      "predicted_ms": 5393.037,
+      "predicted_per_token_ms": 28.235795811518326,
+      "predicted_per_second": 35.416037383018136,
+      "draft_n": 160,
+      "draft_n_accepted": 137
+    },
+    "text_sha256": "4334e46bf1803d29",
+    "text_preview": "\n---\n## Exact Values\n\n| Function | Default `scale` | Additive constant |\n|---|---|---|\n| `compute_metric_42` | **9.6** | **3** |\n| `compute_metric_333` | **11.0** | **8** |\n\n## Test\n\n```python\ndef test_scale_and_constants():\n    vals = [1.0, 2.0, 3.0]\n    # compute_metric_42: scale=9.6, constant=3\n ",
+    "sensors_before": {
+      "ts": 1797096473.66,
+      "ac_online": true,
+      "battery_pct": 99,
+      "battery_status": "Discharging",
+      "gpu_temp_c": 60.0,
+      "gpu_power_w": 20.65,
+      "gpu_sclk": "1: 872Mhz *",
+      "gpu_mclk": "1: 2400Mhz *",
+      "gpu_fclk": "3: 1400Mhz *",
+      "mem_avail_mib": 15461
+    },
+    "sensors_after": {
+      "ts": 1797096617.35,
+      "ac_online": true,
+      "battery_pct": 99,
+      "battery_status": "Charging",
+      "gpu_temp_c": 79.0,
+      "gpu_power_w": 29.99,
+      "gpu_sclk": "1: 2649Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14961
+    },
+    "proc_delta": {
+      "majflt": 294,
+      "vm_rss_mib": 11552
+    }
+  },
+  "followup32k": {
+    "name": "gsq_256k_q8_followup32k",
+    "wall_s": 9.745,
+    "timings": {
+      "cache_n": 33063,
+      "prompt_n": 156,
+      "prompt_ms": 1673.676,
+      "prompt_per_token_ms": 10.728692307692308,
+      "prompt_per_second": 93.20800441662546,
+      "predicted_n": 256,
+      "predicted_ms": 8059.434,
+      "predicted_per_token_ms": 31.605623529411766,
+      "predicted_per_second": 31.639938983308255,
+      "draft_n": 239,
+      "draft_n_accepted": 175
+    },
+    "text_sha256": "0fe26708a9710c3c",
+    "text_preview": "\n---\n```python\nimport asyncio\nfrom typing import Dict\n\nasync def run_stages_40_to_45(values: list[float], scale: float = 1.0) -> Dict[int, float]:\n    \"\"\"Run pipeline stages 40..45 concurrently and return {stage_number: result}.\"\"\"\n\n    async def _run_stage(stage_num: int) -> float:\n        \"\"\"Dispa",
+    "sensors_before": {
+      "ts": 1797096617.35,
+      "ac_online": true,
+      "battery_pct": 99,
+      "battery_status": "Charging",
+      "gpu_temp_c": 79.0,
+      "gpu_power_w": 29.99,
+      "gpu_sclk": "1: 2649Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14961
+    },
+    "sensors_after": {
+      "ts": 1797096627.1,
+      "ac_online": true,
+      "battery_pct": 99,
+      "battery_status": "Charging",
+      "gpu_temp_c": 79.0,
+      "gpu_power_w": 29.18,
+      "gpu_sclk": "1: 2564Mhz *",
+      "gpu_mclk": "2: 2800Mhz *",
+      "gpu_fclk": "4: 1500Mhz *",
+      "mem_avail_mib": 14800
+    },
+    "proc_delta": {
+      "majflt": 0,
+      "vm_rss_mib": 11697
+    }
+  }
+}

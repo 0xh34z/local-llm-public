@@ -1,0 +1,342 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 565b775..9fc5dbd 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3753,7 +3753,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+                     {GGML_TYPE_IQ4_XS, "mul_mat_vec_iq4_xs_q8_1_f32", arr_dmmv_iq4_xs_q8_1_f32_len[reduc], arr_dmmv_iq4_xs_q8_1_f32_data[reduc], rm_stdq_int},
+                 };
+ 
+-                const bool use_four_rows = is_rdna3_or_4 && i >= 4;
++                const bool use_four_rows = is_rdna3_or_4 && i >= 3;
+                 const bool rdna4_amd_prop = device->architecture == AMD_RDNA4 && device->driver_id == vk::DriverId::eAmdProprietary;
+                 for (const auto & shader : shaders) {
+                     // Four rows can be slower for these quants on the AMD proprietary driver.
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_s.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_s.comp
+index b4f6d1d..df2a430 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_s.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_s.comp
+@@ -7,7 +7,7 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y_idx = i * QUANT_K + 16 * itid;
+     const uint nibble_shift = 4 * (itid & 1);
+     const uint ib32 = itid / 2; // 0..7
+@@ -45,7 +45,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+                 temp[j][n] = fma(db, sum, temp[j][n]);
+             }
+         }
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+ }
+ 
+@@ -67,8 +67,23 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, blocks_per_wg, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        const uint bi = ix % num_blocks_per_row;
++        if (row_groups == 2) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 2, 2);
++        } else if (row_groups == 4) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 4, 4);
++        } else {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 8, 8);
++        }
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
+-        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp
+index d8dafe5..6c03d3a 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp
+@@ -7,7 +7,7 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y_idx = i * QUANT_K + 16 * itid;
+     const uint nibble_shift = 4 * (itid & 1);
+     const uint ib32 = itid / 2; // 0..7
+@@ -20,7 +20,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+         const uint scale = (scale_raw >> nibble_shift) & 0xF;
+         // Merge constant calculations d * (0.5 + scale) * 0.25 = d*0.125 + d*scale*0.25
+         db_vals[n] = d * (0.125f + float(scale) * 0.25f);
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+     ibi = a_offset + first_row * num_blocks_per_row + i;
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+@@ -60,7 +60,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+             }
+             temp[j][n] = fma(FLOAT_TYPE(db_vals[n]), sum, temp[j][n]);
+         }
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+ }
+ 
+@@ -82,8 +82,23 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, blocks_per_wg, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        const uint bi = ix % num_blocks_per_row;
++        if (row_groups == 2) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 2, 2);
++        } else if (row_groups == 4) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 4, 4);
++        } else {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 8, 8);
++        }
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
+-        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp
+index f75dcf8..c83fe42 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp
+@@ -7,7 +7,7 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y_idx = i * QUANT_K + 16 * itid;
+     const uint ib32 = itid / 2; // 0..7
+ 
+@@ -42,7 +42,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+                 temp[j][n] = fma(db, sum, temp[j][n]);
+             }
+         }
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+ }
+ 
+@@ -64,8 +64,23 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, blocks_per_wg, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        const uint bi = ix % num_blocks_per_row;
++        if (row_groups == 2) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 2, 2);
++        } else if (row_groups == 4) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 4, 4);
++        } else {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 8, 8);
++        }
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
+-        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
+index 42f52b4..2b8ae58 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
+@@ -12,7 +12,7 @@ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ const uint TPB = NUM_COLS <= 4 ? 8 : 16;
+ const uint NL  = 32 / TPB; // l steps per invocation
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint ib32 = itid / (TPB / 8);
+     const uint l0   = (itid % (TPB / 8)) * NL;
+     const uint y_idx = i * QUANT_K + 32 * ib32;
+@@ -48,7 +48,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+                 temp[j][n] = fma(dscale, sum, temp[j][n]);
+             }
+         }
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+ }
+ 
+@@ -70,8 +70,23 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, blocks_per_wg, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        const uint bi = ix % num_blocks_per_row;
++        if (row_groups == 2) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 2, 2);
++        } else if (row_groups == 4) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 4, 4);
++        } else {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 8, 8);
++        }
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
+-        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_xxs.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_xxs.comp
+index a888981..847019b 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_xxs.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_xxs.comp
+@@ -7,7 +7,7 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y_idx = i * QUANT_K + 16 * itid;
+     const uint ib32 = itid / 2; // 0..7
+ 
+@@ -43,7 +43,7 @@ void calc_superblock(const uint a_offset, const uint b_offset, const uint itid,
+                 temp[j][n] = fma(db, sum, temp[j][n]);
+             }
+         }
+-        ibi += num_blocks_per_row;
++        ibi += row_stride * num_blocks_per_row;
+     }
+ }
+ 
+@@ -65,8 +65,23 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, blocks_per_wg, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        const uint bi = ix % num_blocks_per_row;
++        if (row_groups == 2) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 2, 2);
++        } else if (row_groups == 4) {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 4, 4);
++        } else {
++            calc_superblock(a_offset, b_offset, itid, bi, num_blocks_per_row, first_row + rs, NUM_ROWS / 8, 8);
++        }
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
+-        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+index c18c0bf..e9eb9ac 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+@@ -39,14 +39,14 @@ vec2 cache_b_ds;
+ 
+ #include "mul_mat_vecq_funcs.glsl"
+ 
+-void iter(inout FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const uint first_row, const uint num_rows, const uint col, const uint b_qs_idx) {
++void iter(inout FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const uint first_row, const uint num_rows, const uint row_stride, const uint col, const uint b_qs_idx) {
+ #if MMVQ_USE_HOIST
+     // Load and unpack the weight block once per row, then reuse it for all columns.
+     a_tile a_tiles[NUM_ROWS];
+     uint ibi = first_row*p.ncols;
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+         const uint a_block_idx = (ibi + col)/QUANT_K_Q8_1 + a_offset;
+-        ibi += p.ncols;
++        ibi += row_stride * p.ncols;
+         a_tiles[n] = load_a_tile(a_block_idx, b_qs_idx);
+     }
+ #endif
+@@ -93,7 +93,7 @@ void iter(inout FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const uint first_row, const
+         uint ibi = first_row*p.ncols;
+         [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+             const uint a_block_idx = (ibi + col)/QUANT_K_Q8_1 + a_offset;
+-            ibi += p.ncols;
++            ibi += row_stride * p.ncols;
+             temp[j][n] += mmvq_dot_product(a_block_idx, b_qs_idx);
+         }
+ #endif
+@@ -116,6 +116,26 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+     }
+ 
+     const uint col_stride = K_PER_ITER * BLOCK_SIZE;
++    if (num_rows == NUM_ROWS && p.ncols < col_stride && col_stride % p.ncols == 0) {
++        const uint row_groups = col_stride / p.ncols;
++        if (row_groups <= 8 && NUM_ROWS % row_groups == 0) {
++            const uint threads_per_row = p.ncols / K_PER_ITER;
++            const uint rs = tid / threads_per_row;
++            const uint rtid = tid % threads_per_row;
++            const uint col = rtid * K_PER_ITER;
++            const uint b_qs_idx = rtid % (32 / K_PER_ITER);
++            if (row_groups == 2) {
++                iter(temp, first_row + rs, NUM_ROWS / 2, 2, col, b_qs_idx);
++            } else if (row_groups == 4) {
++                iter(temp, first_row + rs, NUM_ROWS / 4, 4, col, b_qs_idx);
++            } else {
++                iter(temp, first_row + rs, NUM_ROWS / 8, 8, col, b_qs_idx);
++            }
++            reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++            return;
++        }
++    }
++
+     uint num_iters = p.ncols / col_stride;
+     if (num_iters * col_stride + K_PER_ITER * tid < p.ncols) {
+         num_iters++;
+@@ -126,7 +146,7 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+     while (num_iters >= 4) {
+         // Manually partially unroll the loop
+         [[unroll]] for (uint k = 0; k < 4; ++k) {
+-            iter(temp, first_row, num_rows, col, b_qs_idx);
++            iter(temp, first_row, num_rows, 1, col, b_qs_idx);
+             col += col_stride;
+         }
+ 
+@@ -135,15 +155,15 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+ 
+     if (num_iters >= 2) {
+         // Manually partially unroll the loop
+-        iter(temp, first_row, num_rows, col, b_qs_idx);
++        iter(temp, first_row, num_rows, 1, col, b_qs_idx);
+         col += col_stride;
+-        iter(temp, first_row, num_rows, col, b_qs_idx);
++        iter(temp, first_row, num_rows, 1, col, b_qs_idx);
+         col += col_stride;
+         num_iters -= 2;
+     }
+ 
+     if (num_iters > 0) {
+-        iter(temp, first_row, num_rows, col, b_qs_idx);
++        iter(temp, first_row, num_rows, 1, col, b_qs_idx);
+     }
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);

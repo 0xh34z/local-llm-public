@@ -1,0 +1,2284 @@
+{
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "cases": [
+    "fixed-n3",
+    "adapt-n3",
+    "adapt-n4"
+  ],
+  "runs": [
+    {
+      "label": "ada-fixed-n3-r1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-optimal",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 10.02,
+      "sensors_start": {
+        "ts": 1797101356.63,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 50.0,
+        "gpu_power_w": 6.93,
+        "gpu_sclk": "1: 718Mhz *",
+        "gpu_mclk": "0: 1000Mhz *",
+        "gpu_fclk": "0: 500Mhz *",
+        "mem_avail_mib": 27701
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11249,
+        "vm_swap_mib": 0,
+        "minflt": 2998511,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.625,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 537.055,
+            "prompt_per_token_ms": 19.890925925925924,
+            "prompt_per_second": 50.27418048430795,
+            "predicted_n": 2,
+            "predicted_ms": 84.885,
+            "predicted_per_token_ms": 84.885,
+            "predicted_per_second": 11.780644401248747,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101366.66,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 57.0,
+            "gpu_power_w": 12.35,
+            "gpu_sclk": "1: 1026Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15439
+          },
+          "sensors_after": {
+            "ts": 1797101367.28,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 25.39,
+            "gpu_sclk": "1: 1833Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15206
+          },
+          "proc_delta": {
+            "minflt": 42973,
+            "majflt": 0,
+            "vm_rss_mib": 11402
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.484,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 551.346,
+            "prompt_per_token_ms": 11.985782608695652,
+            "prompt_per_second": 83.43218233196578,
+            "predicted_n": 320,
+            "predicted_ms": 6929.575,
+            "predicted_per_token_ms": 21.72280564263323,
+            "predicted_per_second": 46.03456921961304,
+            "draft_n": 275,
+            "draft_n_accepted": 227
+          },
+          "text_sha256": "c350a937c32708ea",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101367.29,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 25.39,
+            "gpu_sclk": "1: 1833Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15206
+          },
+          "sensors_after": {
+            "ts": 1797101374.77,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 35.08,
+            "gpu_sclk": "1: 2850Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15202
+          },
+          "proc_delta": {
+            "minflt": 36669,
+            "majflt": 0,
+            "vm_rss_mib": 11406
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 26.832,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 20340.04,
+            "prompt_per_token_ms": 3.53801356757697,
+            "prompt_per_second": 282.64447857526335,
+            "predicted_n": 320,
+            "predicted_ms": 6454.193,
+            "predicted_per_token_ms": 20.232579937304077,
+            "predicted_per_second": 49.4252341075019,
+            "draft_n": 239,
+            "draft_n_accepted": 239
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101374.77,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 35.08,
+            "gpu_sclk": "1: 2850Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15202
+          },
+          "sensors_after": {
+            "ts": 1797101401.6,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 34.99,
+            "gpu_sclk": "1: 2866Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14847
+          },
+          "proc_delta": {
+            "minflt": 83071,
+            "majflt": 284,
+            "vm_rss_mib": 11719
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 14.621,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 640.259,
+            "prompt_per_token_ms": 9.415573529411764,
+            "prompt_per_second": 106.20701934685806,
+            "predicted_n": 320,
+            "predicted_ms": 13884.852,
+            "predicted_per_token_ms": 43.52618181818182,
+            "predicted_per_second": 22.974677727929688,
+            "draft_n": 544,
+            "draft_n_accepted": 137
+          },
+          "text_sha256": "46a81c2529606ea1",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-model tokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een voor een. Elke generatie ",
+          "sensors_before": {
+            "ts": 1797101401.6,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 34.99,
+            "gpu_sclk": "1: 2866Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14847
+          },
+          "sensors_after": {
+            "ts": 1797101416.23,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 34.9,
+            "gpu_sclk": "1: 2840Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14311
+          },
+          "proc_delta": {
+            "minflt": 99208,
+            "majflt": 0,
+            "vm_rss_mib": 12092
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 13.425,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 88.022,
+            "prompt_per_token_ms": 22.0055,
+            "prompt_per_second": 45.44318465838086,
+            "predicted_n": 320,
+            "predicted_ms": 13308.858,
+            "predicted_per_token_ms": 41.72055799373041,
+            "predicted_per_second": 23.968998692449794,
+            "draft_n": 519,
+            "draft_n_accepted": 145
+          },
+          "text_sha256": "fd4a8f8dc11d904d",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale taalmodellen genereren tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797101416.23,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 34.9,
+            "gpu_sclk": "1: 2840Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14311
+          },
+          "sensors_after": {
+            "ts": 1797101429.65,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 33.79,
+            "gpu_sclk": "1: 2785Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14159
+          },
+          "proc_delta": {
+            "minflt": 38531,
+            "majflt": 0,
+            "vm_rss_mib": 12243
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 13.892,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 536.512,
+            "prompt_per_token_ms": 10.5198431372549,
+            "prompt_per_second": 95.05845162829537,
+            "predicted_n": 320,
+            "predicted_ms": 13327.837,
+            "predicted_per_token_ms": 41.78005329153605,
+            "predicted_per_second": 23.934866550363726,
+            "draft_n": 517,
+            "draft_n_accepted": 146
+          },
+          "text_sha256": "f6279c0ad23e3111",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 Onze oprechte verontschuldigingen\n\nGeachte heer/mevrouw [Naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw bestelling [orde",
+          "sensors_before": {
+            "ts": 1797101429.65,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 33.79,
+            "gpu_sclk": "1: 2785Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14159
+          },
+          "sensors_after": {
+            "ts": 1797101443.55,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 32.0,
+            "gpu_sclk": "1: 2741Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13969
+          },
+          "proc_delta": {
+            "minflt": 56399,
+            "majflt": 0,
+            "vm_rss_mib": 12463
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 13.561,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 88.145,
+            "prompt_per_token_ms": 22.03625,
+            "prompt_per_second": 45.37977196664587,
+            "predicted_n": 320,
+            "predicted_ms": 13444.952,
+            "predicted_per_token_ms": 42.14718495297805,
+            "predicted_per_second": 23.726377007519254,
+            "draft_n": 516,
+            "draft_n_accepted": 146
+          },
+          "text_sha256": "c3de9039e98c2098",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor tegemoetkoming**\n\nBeste [naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw bestelling [best",
+          "sensors_before": {
+            "ts": 1797101443.55,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 32.0,
+            "gpu_sclk": "1: 2741Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13969
+          },
+          "sensors_after": {
+            "ts": 1797101457.11,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.07,
+            "gpu_sclk": "1: 2675Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 13817
+          },
+          "proc_delta": {
+            "minflt": 38410,
+            "majflt": 0,
+            "vm_rss_mib": 12613
+          }
+        }
+      ],
+      "case": "fixed-n3",
+      "round": 1
+    },
+    {
+      "label": "ada-adapt-n3-r1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-adaptive",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 10.04,
+      "sensors_start": {
+        "ts": 1797101457.75,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 68.0,
+        "gpu_power_w": 25.91,
+        "gpu_sclk": "1: 2203Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27779
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11240,
+        "vm_swap_mib": 0,
+        "minflt": 2996371,
+        "majflt": 23
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.639,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 549.266,
+            "prompt_per_token_ms": 20.343185185185185,
+            "prompt_per_second": 49.15651068881016,
+            "predicted_n": 2,
+            "predicted_ms": 86.669,
+            "predicted_per_token_ms": 86.669,
+            "predicted_per_second": 11.538150895937417,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101467.78,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 64.0,
+            "gpu_power_w": 14.69,
+            "gpu_sclk": "1: 1061Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15490
+          },
+          "sensors_after": {
+            "ts": 1797101468.42,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 84.0,
+            "gpu_power_w": 26.54,
+            "gpu_sclk": "1: 1843Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15253
+          },
+          "proc_delta": {
+            "minflt": 42939,
+            "majflt": 2,
+            "vm_rss_mib": 11394
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.833,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 576.697,
+            "prompt_per_token_ms": 12.536891304347826,
+            "prompt_per_second": 79.76459041749827,
+            "predicted_n": 320,
+            "predicted_ms": 7254.579,
+            "predicted_per_token_ms": 22.741626959247647,
+            "predicted_per_second": 43.97222774746819,
+            "draft_n": 278,
+            "draft_n_accepted": 226
+          },
+          "text_sha256": "42baec1aa0f6a1ed",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101468.43,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 84.0,
+            "gpu_power_w": 26.54,
+            "gpu_sclk": "1: 1843Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15253
+          },
+          "sensors_after": {
+            "ts": 1797101476.26,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.23,
+            "gpu_sclk": "1: 2674Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15176
+          },
+          "proc_delta": {
+            "minflt": 36898,
+            "majflt": 0,
+            "vm_rss_mib": 11398
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.59,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 20972.6,
+            "prompt_per_token_ms": 3.6480431379370324,
+            "prompt_per_second": 274.1195655283561,
+            "predicted_n": 320,
+            "predicted_ms": 6579.26,
+            "predicted_per_token_ms": 20.624639498432604,
+            "predicted_per_second": 48.485695959728,
+            "draft_n": 239,
+            "draft_n_accepted": 239
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101476.26,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.23,
+            "gpu_sclk": "1: 2674Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15176
+          },
+          "sensors_after": {
+            "ts": 1797101503.85,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.2,
+            "gpu_sclk": "1: 2703Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14882
+          },
+          "proc_delta": {
+            "minflt": 82876,
+            "majflt": 285,
+            "vm_rss_mib": 11710
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 12.259,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 659.371,
+            "prompt_per_token_ms": 9.696632352941176,
+            "prompt_per_second": 103.12858769948937,
+            "predicted_n": 320,
+            "predicted_ms": 11527.944,
+            "predicted_per_token_ms": 36.137755485893415,
+            "predicted_per_second": 27.67189014797435,
+            "draft_n": 264,
+            "draft_n_accepted": 119
+          },
+          "text_sha256": "f6c01cb68b3d3312",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-model tokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een \u00e9\u00e9n. Elke generatiestap v",
+          "sensors_before": {
+            "ts": 1797101503.85,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.2,
+            "gpu_sclk": "1: 2703Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14882
+          },
+          "sensors_after": {
+            "ts": 1797101516.11,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.05,
+            "gpu_sclk": "1: 2701Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14380
+          },
+          "proc_delta": {
+            "minflt": 99208,
+            "majflt": 0,
+            "vm_rss_mib": 12083
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 11.655,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 89.232,
+            "prompt_per_token_ms": 22.308,
+            "prompt_per_second": 44.82696790389098,
+            "predicted_n": 320,
+            "predicted_ms": 11536.684,
+            "predicted_per_token_ms": 36.165153605015675,
+            "predicted_per_second": 27.65092638404589,
+            "draft_n": 263,
+            "draft_n_accepted": 118
+          },
+          "text_sha256": "167da628cfbedb0b",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale taalmodellen genereren tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797101516.11,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.05,
+            "gpu_sclk": "1: 2701Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14380
+          },
+          "sensors_after": {
+            "ts": 1797101527.77,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2703Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14234
+          },
+          "proc_delta": {
+            "minflt": 38532,
+            "majflt": 0,
+            "vm_rss_mib": 12234
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 12.309,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 547.004,
+            "prompt_per_token_ms": 10.725568627450981,
+            "prompt_per_second": 93.23515001718452,
+            "predicted_n": 320,
+            "predicted_ms": 11734.526,
+            "predicted_per_token_ms": 36.785347962382446,
+            "predicted_per_second": 27.184736733294557,
+            "draft_n": 248,
+            "draft_n_accepted": 107
+          },
+          "text_sha256": "01f13ca21e004221",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 Onze oprechte verontschuldigingen\n\nGeachte heer/mevrouw [klantnaam],\n\nWij nemen vandaag contact met u op met betrekking tot uw bestelling [beste",
+          "sensors_before": {
+            "ts": 1797101527.77,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2703Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14234
+          },
+          "sensors_after": {
+            "ts": 1797101540.08,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2709Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13959
+          },
+          "proc_delta": {
+            "minflt": 56399,
+            "majflt": 0,
+            "vm_rss_mib": 12454
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 11.874,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 88.604,
+            "prompt_per_token_ms": 22.151,
+            "prompt_per_second": 45.144688727371225,
+            "predicted_n": 320,
+            "predicted_ms": 11757.463,
+            "predicted_per_token_ms": 36.85725078369906,
+            "predicted_per_second": 27.13170349759978,
+            "draft_n": 261,
+            "draft_n_accepted": 111
+          },
+          "text_sha256": "2de0223fc56ad366",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor tegemoetkoming**\n\nGeachte heer/mevrouw [naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw b",
+          "sensors_before": {
+            "ts": 1797101540.08,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2709Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13959
+          },
+          "sensors_after": {
+            "ts": 1797101551.96,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.92,
+            "gpu_sclk": "1: 2713Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13835
+          },
+          "proc_delta": {
+            "minflt": 38410,
+            "majflt": 0,
+            "vm_rss_mib": 12604
+          }
+        }
+      ],
+      "case": "adapt-n3",
+      "round": 1
+    },
+    {
+      "label": "ada-adapt-n4-r1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-adaptive",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "4"
+      ],
+      "load_s": 10.01,
+      "sensors_start": {
+        "ts": 1797101552.59,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 25.65,
+        "gpu_sclk": "1: 2212Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27798
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11249,
+        "vm_swap_mib": 0,
+        "minflt": 2998553,
+        "majflt": 2
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.641,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 537.31,
+            "prompt_per_token_ms": 19.900370370370368,
+            "prompt_per_second": 50.25032104371778,
+            "predicted_n": 2,
+            "predicted_ms": 101.232,
+            "predicted_per_token_ms": 101.232,
+            "predicted_per_second": 9.878299351983562,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101562.61,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 63.0,
+            "gpu_power_w": 13.27,
+            "gpu_sclk": "1: 1044Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15477
+          },
+          "sensors_after": {
+            "ts": 1797101563.25,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 26.16,
+            "gpu_sclk": "1: 1857Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15258
+          },
+          "proc_delta": {
+            "minflt": 44239,
+            "majflt": 0,
+            "vm_rss_mib": 11407
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.927,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 574.329,
+            "prompt_per_token_ms": 12.48541304347826,
+            "prompt_per_second": 80.0934655920213,
+            "predicted_n": 320,
+            "predicted_ms": 7349.766,
+            "predicted_per_token_ms": 23.04001880877743,
+            "predicted_per_second": 43.40274234581074,
+            "draft_n": 320,
+            "draft_n_accepted": 238
+          },
+          "text_sha256": "ae770f8cc0a10e71",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101563.25,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 26.16,
+            "gpu_sclk": "1: 1857Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15258
+          },
+          "sensors_after": {
+            "ts": 1797101571.18,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2668Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15215
+          },
+          "proc_delta": {
+            "minflt": 37466,
+            "majflt": 0,
+            "vm_rss_mib": 11410
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.408,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 21039.837,
+            "prompt_per_token_ms": 3.6597385632283874,
+            "prompt_per_second": 273.24356172531185,
+            "predicted_n": 320,
+            "predicted_ms": 6331.473,
+            "predicted_per_token_ms": 19.847877742946707,
+            "predicted_per_second": 50.3832204607048,
+            "draft_n": 257,
+            "draft_n_accepted": 254
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101571.18,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2668Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15215
+          },
+          "sensors_after": {
+            "ts": 1797101598.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 29.96,
+            "gpu_sclk": "1: 2700Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14846
+          },
+          "proc_delta": {
+            "minflt": 84813,
+            "majflt": 278,
+            "vm_rss_mib": 11729
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 12.725,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 657.679,
+            "prompt_per_token_ms": 9.67175,
+            "prompt_per_second": 103.39390492930443,
+            "predicted_n": 320,
+            "predicted_ms": 11957.578,
+            "predicted_per_token_ms": 37.484570532915356,
+            "predicted_per_second": 26.67764324849062,
+            "draft_n": 270,
+            "draft_n_accepted": 108
+          },
+          "text_sha256": "55b07db00e5dd1bf",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-LMtokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een voor. Elke generatiestap vere",
+          "sensors_before": {
+            "ts": 1797101598.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 29.96,
+            "gpu_sclk": "1: 2700Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14846
+          },
+          "sensors_after": {
+            "ts": 1797101611.31,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2719Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14349
+          },
+          "proc_delta": {
+            "minflt": 100573,
+            "majflt": 0,
+            "vm_rss_mib": 12108
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 11.697,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 87.653,
+            "prompt_per_token_ms": 21.91325,
+            "prompt_per_second": 45.63449054795614,
+            "predicted_n": 320,
+            "predicted_ms": 11579.67,
+            "predicted_per_token_ms": 36.29990595611285,
+            "predicted_per_second": 27.548280736843108,
+            "draft_n": 282,
+            "draft_n_accepted": 122
+          },
+          "text_sha256": "42ce792c876b7cbe",
+          "text_preview": "\n---\n# Speculatieve decodering met MTP bij een MoE-model op een laptop\n\n## Wat is speculatieve decodering?\n\nNormaal genereert een taalmodel \u00e9\u00e9n token per voorwaardepass door het volledige netwerk. Dat",
+          "sensors_before": {
+            "ts": 1797101611.32,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2719Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14349
+          },
+          "sensors_after": {
+            "ts": 1797101623.01,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2702Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14204
+          },
+          "proc_delta": {
+            "minflt": 39392,
+            "majflt": 0,
+            "vm_rss_mib": 12262
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 11.707,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 548.022,
+            "prompt_per_token_ms": 10.745529411764707,
+            "prompt_per_second": 93.06195736667505,
+            "predicted_n": 320,
+            "predicted_ms": 11128.492,
+            "predicted_per_token_ms": 34.88555485893417,
+            "predicted_per_second": 28.665159664040736,
+            "draft_n": 269,
+            "draft_n_accepted": 129
+          },
+          "text_sha256": "ac3776c3a7acfb56",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor compensatie\n\nBeste [klantennaam],\n\nWij willen u graag informeren over een ongelukkige ontwikkeling met betrekking ",
+          "sensors_before": {
+            "ts": 1797101623.01,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2702Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14204
+          },
+          "sensors_after": {
+            "ts": 1797101634.72,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2724Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13931
+          },
+          "proc_delta": {
+            "minflt": 57688,
+            "majflt": 0,
+            "vm_rss_mib": 12487
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 11.86,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 91.634,
+            "prompt_per_token_ms": 22.9085,
+            "prompt_per_second": 43.65191959316411,
+            "predicted_n": 320,
+            "predicted_ms": 11739.373,
+            "predicted_per_token_ms": 36.80054231974921,
+            "predicted_per_second": 27.173512588789876,
+            "draft_n": 269,
+            "draft_n_accepted": 114
+          },
+          "text_sha256": "3eb99025d1480335",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 Onze excuses en voorstel voor tegemoetkoming**\n\nBeste heer/meer [Achternaam klant],\n\nWij nemen contact met u op met betrekking aan uw bestelli",
+          "sensors_before": {
+            "ts": 1797101634.72,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2724Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13931
+          },
+          "sensors_after": {
+            "ts": 1797101646.58,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2735Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13820
+          },
+          "proc_delta": {
+            "minflt": 39270,
+            "majflt": 0,
+            "vm_rss_mib": 12641
+          }
+        }
+      ],
+      "case": "adapt-n4",
+      "round": 1
+    },
+    {
+      "label": "ada-adapt-n4-r2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-adaptive",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "4"
+      ],
+      "load_s": 10.01,
+      "sensors_start": {
+        "ts": 1797101647.22,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 25.84,
+        "gpu_sclk": "1: 2221Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27820
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11240,
+        "vm_swap_mib": 0,
+        "minflt": 2996436,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.664,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 557.642,
+            "prompt_per_token_ms": 20.65340740740741,
+            "prompt_per_second": 48.418160755466765,
+            "predicted_n": 2,
+            "predicted_ms": 103.398,
+            "predicted_per_token_ms": 103.398,
+            "predicted_per_second": 9.671366951004856,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101657.24,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 64.0,
+            "gpu_power_w": 14.39,
+            "gpu_sclk": "1: 1133Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15563
+          },
+          "sensors_after": {
+            "ts": 1797101657.9,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 26.82,
+            "gpu_sclk": "1: 1889Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15241
+          },
+          "proc_delta": {
+            "minflt": 44240,
+            "majflt": 0,
+            "vm_rss_mib": 11398
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.923,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 572.964,
+            "prompt_per_token_ms": 12.455739130434784,
+            "prompt_per_second": 80.28427614998499,
+            "predicted_n": 320,
+            "predicted_ms": 7347.002,
+            "predicted_per_token_ms": 23.031354231974923,
+            "predicted_per_second": 43.4190707992185,
+            "draft_n": 320,
+            "draft_n_accepted": 238
+          },
+          "text_sha256": "ae770f8cc0a10e71",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101657.9,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 26.82,
+            "gpu_sclk": "1: 1889Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15241
+          },
+          "sensors_after": {
+            "ts": 1797101665.83,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.38,
+            "gpu_sclk": "1: 2676Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15155
+          },
+          "proc_delta": {
+            "minflt": 37475,
+            "majflt": 0,
+            "vm_rss_mib": 11402
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.383,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 20988.788,
+            "prompt_per_token_ms": 3.650858931988172,
+            "prompt_per_second": 273.9081456251786,
+            "predicted_n": 320,
+            "predicted_ms": 6345.588,
+            "predicted_per_token_ms": 19.89212539184953,
+            "predicted_per_second": 50.27114902511793,
+            "draft_n": 257,
+            "draft_n_accepted": 254
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101665.83,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.38,
+            "gpu_sclk": "1: 2676Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15155
+          },
+          "sensors_after": {
+            "ts": 1797101693.21,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.05,
+            "gpu_sclk": "1: 2699Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14945
+          },
+          "proc_delta": {
+            "minflt": 84838,
+            "majflt": 278,
+            "vm_rss_mib": 11721
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 12.769,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 660.266,
+            "prompt_per_token_ms": 9.709794117647059,
+            "prompt_per_second": 102.98879542487423,
+            "predicted_n": 320,
+            "predicted_ms": 12021.345,
+            "predicted_per_token_ms": 37.68446708463949,
+            "predicted_per_second": 26.536132188203567,
+            "draft_n": 270,
+            "draft_n_accepted": 107
+          },
+          "text_sha256": "99e5d05de9152c0e",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-LMtokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een voor. Elke generatiestap vere",
+          "sensors_before": {
+            "ts": 1797101693.21,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.05,
+            "gpu_sclk": "1: 2699Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14945
+          },
+          "sensors_after": {
+            "ts": 1797101705.98,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.03,
+            "gpu_sclk": "1: 2691Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14474
+          },
+          "proc_delta": {
+            "minflt": 100572,
+            "majflt": 0,
+            "vm_rss_mib": 12100
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 11.954,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 88.081,
+            "prompt_per_token_ms": 22.02025,
+            "prompt_per_second": 45.412745086908636,
+            "predicted_n": 320,
+            "predicted_ms": 11837.609,
+            "predicted_per_token_ms": 37.10849216300941,
+            "predicted_per_second": 26.94800951780043,
+            "draft_n": 297,
+            "draft_n_accepted": 121
+          },
+          "text_sha256": "4f9a215dde19743d",
+          "text_preview": "\n---\n# Speculatieve decodering met MTP bij een MoE-model op een laptop\n\n## Wat is speculatieve decodering?\n\nNormaal genereert een taalmodel \u00e9\u00e9n token per voorwaardepass door het volledige netwerk. Dat",
+          "sensors_before": {
+            "ts": 1797101705.98,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.03,
+            "gpu_sclk": "1: 2691Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14474
+          },
+          "sensors_after": {
+            "ts": 1797101717.94,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2681Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14262
+          },
+          "proc_delta": {
+            "minflt": 39391,
+            "majflt": 0,
+            "vm_rss_mib": 12253
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 11.907,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 552.973,
+            "prompt_per_token_ms": 10.842607843137253,
+            "prompt_per_second": 92.22873449517428,
+            "predicted_n": 320,
+            "predicted_ms": 11324.298,
+            "predicted_per_token_ms": 35.49936677115988,
+            "predicted_per_second": 28.16951655634636,
+            "draft_n": 264,
+            "draft_n_accepted": 122
+          },
+          "text_sha256": "c011f86f52862e96",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor compensatie\n\nBeste [klantennaam],\n\nWij willen u graag informeren over een ongelukkige ontwikkeling met betrekking ",
+          "sensors_before": {
+            "ts": 1797101717.94,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2681Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14262
+          },
+          "sensors_after": {
+            "ts": 1797101729.85,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2727Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14008
+          },
+          "proc_delta": {
+            "minflt": 57689,
+            "majflt": 0,
+            "vm_rss_mib": 12479
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 11.59,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 88.718,
+            "prompt_per_token_ms": 22.1795,
+            "prompt_per_second": 45.086679140647895,
+            "predicted_n": 320,
+            "predicted_ms": 11472.528,
+            "predicted_per_token_ms": 35.96403761755486,
+            "predicted_per_second": 27.805554277139265,
+            "draft_n": 282,
+            "draft_n_accepted": 125
+          },
+          "text_sha256": "4f74330bfdbbcf64",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 Onze excuses en voorstel voor tegemoetkoming**\n\nBeste heer/meer [Achternaam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw ",
+          "sensors_before": {
+            "ts": 1797101729.85,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2727Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14008
+          },
+          "sensors_after": {
+            "ts": 1797101741.44,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.97,
+            "gpu_sclk": "1: 2689Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13897
+          },
+          "proc_delta": {
+            "minflt": 39270,
+            "majflt": 0,
+            "vm_rss_mib": 12632
+          }
+        }
+      ],
+      "case": "adapt-n4",
+      "round": 2
+    },
+    {
+      "label": "ada-adapt-n3-r2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-adaptive",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 10.01,
+      "sensors_start": {
+        "ts": 1797101742.13,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 68.0,
+        "gpu_power_w": 25.25,
+        "gpu_sclk": "1: 2130Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27903
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11249,
+        "vm_swap_mib": 0,
+        "minflt": 2998478,
+        "majflt": 42
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.644,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 554.849,
+            "prompt_per_token_ms": 20.549962962962965,
+            "prompt_per_second": 48.66188818939927,
+            "predicted_n": 2,
+            "predicted_ms": 86.317,
+            "predicted_per_token_ms": 86.317,
+            "predicted_per_second": 11.585203378245305,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101752.14,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 64.0,
+            "gpu_power_w": 14.11,
+            "gpu_sclk": "1: 1124Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15411
+          },
+          "sensors_after": {
+            "ts": 1797101752.79,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 26.49,
+            "gpu_sclk": "1: 1876Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15316
+          },
+          "proc_delta": {
+            "minflt": 42928,
+            "majflt": 0,
+            "vm_rss_mib": 11402
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.831,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 584.25,
+            "prompt_per_token_ms": 12.701086956521738,
+            "prompt_per_second": 78.7334189131365,
+            "predicted_n": 320,
+            "predicted_ms": 7244.848,
+            "predicted_per_token_ms": 22.71112225705329,
+            "predicted_per_second": 44.03128954534312,
+            "draft_n": 278,
+            "draft_n_accepted": 226
+          },
+          "text_sha256": "c350a937c32708ea",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101752.79,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 26.49,
+            "gpu_sclk": "1: 1876Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15316
+          },
+          "sensors_after": {
+            "ts": 1797101760.62,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2673Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15271
+          },
+          "proc_delta": {
+            "minflt": 36702,
+            "majflt": 0,
+            "vm_rss_mib": 11406
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.617,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 20996.285,
+            "prompt_per_token_ms": 3.6521629848669335,
+            "prompt_per_second": 273.8103431154607,
+            "predicted_n": 320,
+            "predicted_ms": 6582.371,
+            "predicted_per_token_ms": 20.63439184952978,
+            "predicted_per_second": 48.46278035680456,
+            "draft_n": 239,
+            "draft_n_accepted": 239
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101760.62,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2673Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15271
+          },
+          "sensors_after": {
+            "ts": 1797101788.24,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2693Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14930
+          },
+          "proc_delta": {
+            "minflt": 83064,
+            "majflt": 287,
+            "vm_rss_mib": 11718
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 12.068,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 652.625,
+            "prompt_per_token_ms": 9.597426470588236,
+            "prompt_per_second": 104.19459873587435,
+            "predicted_n": 320,
+            "predicted_ms": 11332.502,
+            "predicted_per_token_ms": 35.52508463949843,
+            "predicted_per_second": 28.14912364454028,
+            "draft_n": 281,
+            "draft_n_accepted": 129
+          },
+          "text_sha256": "03b49c96dbe2ddca",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-model tokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een \u00e9\u00e9n. Elke generatiestap v",
+          "sensors_before": {
+            "ts": 1797101788.24,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2693Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14930
+          },
+          "sensors_after": {
+            "ts": 1797101800.31,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2709Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14451
+          },
+          "proc_delta": {
+            "minflt": 99208,
+            "majflt": 0,
+            "vm_rss_mib": 12092
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 11.143,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 91.686,
+            "prompt_per_token_ms": 22.9215,
+            "prompt_per_second": 43.62716227123006,
+            "predicted_n": 320,
+            "predicted_ms": 11021.337,
+            "predicted_per_token_ms": 34.54964576802508,
+            "predicted_per_second": 28.943856811564697,
+            "draft_n": 245,
+            "draft_n_accepted": 125
+          },
+          "text_sha256": "4297404145cf856c",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale taalmodellen genereren tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797101800.31,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2709Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14451
+          },
+          "sensors_after": {
+            "ts": 1797101811.45,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.93,
+            "gpu_sclk": "1: 2701Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14287
+          },
+          "proc_delta": {
+            "minflt": 38532,
+            "majflt": 0,
+            "vm_rss_mib": 12242
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 12.048,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 548.638,
+            "prompt_per_token_ms": 10.757607843137256,
+            "prompt_per_second": 92.9574692237869,
+            "predicted_n": 320,
+            "predicted_ms": 11471.224,
+            "predicted_per_token_ms": 35.95994984326019,
+            "predicted_per_second": 27.808715094396206,
+            "draft_n": 242,
+            "draft_n_accepted": 112
+          },
+          "text_sha256": "e88463032b00cdd2",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 Onze oprechte verontschuldigingen\n\nGeachte heer/mevrouw [klantnaam],\n\nWij nemen vandaag contact met u op met betrekking tot uw bestelling [beste",
+          "sensors_before": {
+            "ts": 1797101811.46,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.93,
+            "gpu_sclk": "1: 2701Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14287
+          },
+          "sensors_after": {
+            "ts": 1797101823.5,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2720Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14066
+          },
+          "proc_delta": {
+            "minflt": 56399,
+            "majflt": 0,
+            "vm_rss_mib": 12463
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 11.434,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 88.104,
+            "prompt_per_token_ms": 22.026,
+            "prompt_per_second": 45.40088985744121,
+            "predicted_n": 320,
+            "predicted_ms": 11317.39,
+            "predicted_per_token_ms": 35.47771159874608,
+            "predicted_per_second": 28.186710893589424,
+            "draft_n": 265,
+            "draft_n_accepted": 124
+          },
+          "text_sha256": "aa0350efe80abc59",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor tegemoetkoming**\n\nGeachte heer/mevrouw [naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw b",
+          "sensors_before": {
+            "ts": 1797101823.51,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2720Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14066
+          },
+          "sensors_after": {
+            "ts": 1797101834.94,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.0,
+            "gpu_sclk": "1: 2712Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 13892
+          },
+          "proc_delta": {
+            "minflt": 38410,
+            "majflt": 0,
+            "vm_rss_mib": 12613
+          }
+        }
+      ],
+      "case": "adapt-n3",
+      "round": 2
+    },
+    {
+      "label": "ada-fixed-n3-r2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-c01ae7b-vk-qwen4-optimal",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-vocab",
+        "work/qwen4-linux-round/draft-vocab/en-code-nl48.json",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 10.01,
+      "sensors_start": {
+        "ts": 1797101835.63,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 25.0,
+        "gpu_sclk": "1: 2139Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27864
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11241,
+        "vm_swap_mib": 0,
+        "minflt": 2996392,
+        "majflt": 9
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.647,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 555.84,
+            "prompt_per_token_ms": 20.58666666666667,
+            "prompt_per_second": 48.575129533678755,
+            "predicted_n": 2,
+            "predicted_ms": 88.486,
+            "predicted_per_token_ms": 88.486,
+            "predicted_per_second": 11.301222792306127,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797101845.64,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 63.0,
+            "gpu_power_w": 12.74,
+            "gpu_sclk": "1: 958Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15557
+          },
+          "sensors_after": {
+            "ts": 1797101846.29,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 88.0,
+            "gpu_power_w": 25.59,
+            "gpu_sclk": "1: 1780Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15319
+          },
+          "proc_delta": {
+            "minflt": 42961,
+            "majflt": 0,
+            "vm_rss_mib": 11394
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 7.762,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 584.912,
+            "prompt_per_token_ms": 12.715478260869565,
+            "prompt_per_second": 78.64430888749077,
+            "predicted_n": 320,
+            "predicted_ms": 7174.845,
+            "predicted_per_token_ms": 22.49167711598746,
+            "predicted_per_second": 44.46089079276277,
+            "draft_n": 275,
+            "draft_n_accepted": 227
+          },
+          "text_sha256": "c350a937c32708ea",
+          "text_preview": "\n---\n```python\n\"\"\"\nProduction-grade async token-bucket rate limiter with per-key isolation,\nburst support, blocking wait, and non-blocking try_acquire.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ",
+          "sensors_before": {
+            "ts": 1797101846.29,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 88.0,
+            "gpu_power_w": 25.59,
+            "gpu_sclk": "1: 1780Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15319
+          },
+          "sensors_after": {
+            "ts": 1797101854.05,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.03,
+            "gpu_sclk": "1: 2675Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15292
+          },
+          "proc_delta": {
+            "minflt": 36688,
+            "majflt": 0,
+            "vm_rss_mib": 11397
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.634,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5749,
+            "prompt_ms": 21010.463,
+            "prompt_per_token_ms": 3.6546291528961556,
+            "prompt_per_second": 273.6255740770682,
+            "predicted_n": 320,
+            "predicted_ms": 6585.834,
+            "predicted_per_token_ms": 20.64524764890282,
+            "predicted_per_second": 48.43729738708872,
+            "draft_n": 239,
+            "draft_n_accepted": 239
+          },
+          "text_sha256": "1b99714b8a96a8a8",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    if backend_dir:\n       ",
+          "sensors_before": {
+            "ts": 1797101854.05,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 30.03,
+            "gpu_sclk": "1: 2675Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15292
+          },
+          "sensors_after": {
+            "ts": 1797101881.69,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2691Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14940
+          },
+          "proc_delta": {
+            "minflt": 83082,
+            "majflt": 278,
+            "vm_rss_mib": 11710
+          }
+        },
+        {
+          "name": "nl1_t0.6",
+          "wall_s": 14.896,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 687.469,
+            "prompt_per_token_ms": 10.109838235294118,
+            "prompt_per_second": 98.91355101102741,
+            "predicted_n": 320,
+            "predicted_ms": 14132.301,
+            "predicted_per_token_ms": 44.30188401253918,
+            "predicted_per_second": 22.572403460696172,
+            "draft_n": 540,
+            "draft_n_accepted": 138
+          },
+          "text_sha256": "4f449969a136ffa6",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Hoe een transformer-model tokens genereert\n\nEen taalmodel genereert tokens \u00e9\u00e9n voor een voor een. Elke generatie ",
+          "sensors_before": {
+            "ts": 1797101881.69,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 30.01,
+            "gpu_sclk": "1: 2691Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14940
+          },
+          "sensors_after": {
+            "ts": 1797101896.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2671Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14409
+          },
+          "proc_delta": {
+            "minflt": 99208,
+            "majflt": 0,
+            "vm_rss_mib": 12084
+          }
+        },
+        {
+          "name": "nl1_t0.0",
+          "wall_s": 12.973,
+          "timings": {
+            "cache_n": 77,
+            "prompt_n": 4,
+            "prompt_ms": 88.265,
+            "prompt_per_token_ms": 22.06625,
+            "prompt_per_second": 45.318076247663285,
+            "predicted_n": 320,
+            "predicted_ms": 12855.127,
+            "predicted_per_token_ms": 40.29820376175549,
+            "predicted_per_second": 24.81500182767545,
+            "draft_n": 489,
+            "draft_n_accepted": 154
+          },
+          "text_sha256": "07e5f0e0afefde58",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een laptop met gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale taalmodellen genereren tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797101896.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2671Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14409
+          },
+          "sensors_after": {
+            "ts": 1797101909.56,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 29.91,
+            "gpu_sclk": "1: 2661Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14262
+          },
+          "proc_delta": {
+            "minflt": 38532,
+            "majflt": 0,
+            "vm_rss_mib": 12234
+          }
+        },
+        {
+          "name": "nl2_t0.6",
+          "wall_s": 13.857,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 51,
+            "prompt_ms": 549.763,
+            "prompt_per_token_ms": 10.779666666666667,
+            "prompt_per_second": 92.76724697733387,
+            "predicted_n": 320,
+            "predicted_ms": 13281.754,
+            "predicted_per_token_ms": 41.63559247648903,
+            "predicted_per_second": 24.01791209203242,
+            "draft_n": 508,
+            "draft_n_accepted": 149
+          },
+          "text_sha256": "bd131dfb9eabe0dd",
+          "text_preview": "\n---\nOnderwerp: Vertraagde levering van uw bestelling \u2013 Onze oprechte verontschuldigingen\n\nGeachte heer/mevrouw [Naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw bestelling [orde",
+          "sensors_before": {
+            "ts": 1797101909.56,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 29.91,
+            "gpu_sclk": "1: 2661Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14262
+          },
+          "sensors_after": {
+            "ts": 1797101923.42,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2672Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14061
+          },
+          "proc_delta": {
+            "minflt": 56399,
+            "majflt": 0,
+            "vm_rss_mib": 12455
+          }
+        },
+        {
+          "name": "nl2_t0.0",
+          "wall_s": 13.937,
+          "timings": {
+            "cache_n": 60,
+            "prompt_n": 4,
+            "prompt_ms": 88.075,
+            "prompt_per_token_ms": 22.01875,
+            "prompt_per_second": 45.41583877377235,
+            "predicted_n": 320,
+            "predicted_ms": 13821.107,
+            "predicted_per_token_ms": 43.326354231974925,
+            "predicted_per_second": 23.080640356810783,
+            "draft_n": 529,
+            "draft_n_accepted": 142
+          },
+          "text_sha256": "14b4f007c4a3a129",
+          "text_preview": "\n---\n**Onderwerp: Vertraagde levering van uw bestelling \u2013 onze excuses en voorstel voor tegemoetkoming**\n\nBeste [naam klant],\n\nWij nemen vandaag contact met u op met betrekking aan uw bestelling [best",
+          "sensors_before": {
+            "ts": 1797101923.42,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2672Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14061
+          },
+          "sensors_after": {
+            "ts": 1797101937.36,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 30.34,
+            "gpu_sclk": "1: 2686Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 13916
+          },
+          "proc_delta": {
+            "minflt": 38410,
+            "majflt": 0,
+            "vm_rss_mib": 12605
+          }
+        }
+      ],
+      "case": "fixed-n3",
+      "round": 2
+    }
+  ]
+}

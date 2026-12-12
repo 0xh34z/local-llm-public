@@ -1,0 +1,1134 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 14e8139..c6e9d30 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -546,7 +546,9 @@ static constexpr uint32_t num_argsort_pipelines = 11;
+ 
+ static constexpr uint32_t num_topk_moe_pipelines = 10;
+ 
+-static constexpr uint32_t num_topk_pipelines = 11;
++// TOP_K tournament pipeline i takes blocks of 1 << i values; above the workgroup size (at most 1024) each invocation
++// holds several values
++static constexpr uint32_t num_topk_pipelines = 13;
+ 
+ // FWHT block widths with a dedicated pipeline. The subgroup shader keeps n/subgroup_size
+ // values per invocation, so widths above fwht_max_subgroup_n, or a subgroup narrow enough to
+@@ -905,8 +907,9 @@ struct vk_device_struct {
+ 
+     vk_pipeline pipeline_mul_mat_vec_p021_f16_f32[p021_max_gqa_ratio];
+     vk_pipeline pipeline_mul_mat_vec_nc_f16_f32;
+-    vk_pipeline pipeline_get_rows[GGML_TYPE_COUNT];
+-    vk_pipeline pipeline_get_rows_f32[GGML_TYPE_COUNT];
++    // [vec4][short_rows][type]
++    vk_pipeline pipeline_get_rows[2][2][GGML_TYPE_COUNT];
++    vk_pipeline pipeline_get_rows_f32[2][2][GGML_TYPE_COUNT];
+     vk_pipeline pipeline_get_rows_back_f32;
+     vk_pipeline pipeline_acc_f32;
+     vk_pipeline pipeline_set_f32;
+@@ -1088,8 +1091,8 @@ struct vk_device_struct {
+     std::map<vk_conv2d_pipeline_state, vk_pipeline> pipeline_conv_transpose_2d_f16_f32[CONV_SHAPE_COUNT];
+     std::map<vk_conv3d_pipeline_state, vk_pipeline> pipeline_conv3d_f32[CONV_SHAPE_COUNT];
+     std::map<vk_conv3d_pipeline_state, vk_pipeline> pipeline_conv3d_f16_f32[CONV_SHAPE_COUNT];
+-    vk_pipeline pipeline_conv2d_dw_whcn_f32, pipeline_conv2d_dw_whcn_f16_f32;
+-    vk_pipeline pipeline_conv2d_dw_cwhn_f32, pipeline_conv2d_dw_cwhn_f16_f32;
++    vk_pipeline pipeline_conv2d_dw_whcn_f32, pipeline_conv2d_dw_whcn_f16_f32, pipeline_conv2d_dw_whcn_bf16_f32;
++    vk_pipeline pipeline_conv2d_dw_cwhn_f32, pipeline_conv2d_dw_cwhn_f16_f32, pipeline_conv2d_dw_cwhn_bf16_f32;
+ 
+     std::map<vk_fa_pipeline_state, vk_pipeline> pipeline_flash_attn_f32_f16;
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 17d3bd5..2c92565 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3869,67 +3869,68 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_dequant[GGML_TYPE_NVFP4],   "dequant_nvfp4",   dequant_nvfp4_len,   dequant_nvfp4_data,   "main", 2, 5 * sizeof(uint32_t), {256 * 16, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_dequant[GGML_TYPE_F8_E4M3],   "dequant_f8_e4m3",   dequant_f8_e4m3_len,   dequant_f8_e4m3_data,   "main", 2, 5 * sizeof(uint32_t), {256, 1, 1}, {}, 1);
+ 
+-    // get_rows
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_F32 ], "get_rows_f32",  get_rows_f32_len,  get_rows_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_F16 ], "get_rows_f16",  get_rows_f16_len,  get_rows_f16_data,  "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_BF16], "get_rows_bf16", get_rows_bf16_len, get_rows_bf16_data, "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q1_0], "get_rows_q1_0", get_rows_q1_0_len, get_rows_q1_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q2_0], "get_rows_q2_0", get_rows_q2_0_len, get_rows_q2_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q4_0], "get_rows_q4_0", get_rows_q4_0_len, get_rows_q4_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q4_1], "get_rows_q4_1", get_rows_q4_1_len, get_rows_q4_1_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q5_0], "get_rows_q5_0", get_rows_q5_0_len, get_rows_q5_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q5_1], "get_rows_q5_1", get_rows_q5_1_len, get_rows_q5_1_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q8_0], "get_rows_q8_0", get_rows_q8_0_len, get_rows_q8_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q2_K], "get_rows_q2_k", get_rows_q2_k_len, get_rows_q2_k_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q3_K], "get_rows_q3_k", get_rows_q3_k_len, get_rows_q3_k_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q4_K], "get_rows_q4_k", get_rows_q4_k_len, get_rows_q4_k_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q5_K], "get_rows_q5_k", get_rows_q5_k_len, get_rows_q5_k_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_Q6_K], "get_rows_q6_k", get_rows_q6_k_len, get_rows_q6_k_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_TQ1_0], "get_rows_tq1_0", get_rows_tq1_0_len, get_rows_tq1_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_TQ2_0], "get_rows_tq2_0", get_rows_tq2_0_len, get_rows_tq2_0_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ1_S],   "get_rows_iq1_s",   get_rows_iq1_s_len,   get_rows_iq1_s_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ1_M],   "get_rows_iq1_m",   get_rows_iq1_m_len,   get_rows_iq1_m_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ2_XXS], "get_rows_iq2_xxs", get_rows_iq2_xxs_len, get_rows_iq2_xxs_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ2_XS],  "get_rows_iq2_xs",  get_rows_iq2_xs_len,  get_rows_iq2_xs_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ2_S],   "get_rows_iq2_s",   get_rows_iq2_s_len,   get_rows_iq2_s_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ3_XXS], "get_rows_iq3_xxs", get_rows_iq3_xxs_len, get_rows_iq3_xxs_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ3_S],   "get_rows_iq3_s",   get_rows_iq3_s_len,   get_rows_iq3_s_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ4_XS],  "get_rows_iq4_xs",  get_rows_iq4_xs_len,  get_rows_iq4_xs_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_IQ4_NL],  "get_rows_iq4_nl",  get_rows_iq4_nl_len,  get_rows_iq4_nl_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_MXFP4],   "get_rows_mxfp4",   get_rows_mxfp4_len,   get_rows_mxfp4_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_NVFP4],   "get_rows_nvfp4",   get_rows_nvfp4_len,   get_rows_nvfp4_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_F8_E4M3],   "get_rows_f8_e4m3",   get_rows_f8_e4m3_len,   get_rows_f8_e4m3_data,   "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows[GGML_TYPE_I32],     "get_rows_i32",     get_rows_i32_len,     get_rows_i32_data,     "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_F32 ], "get_rows_f32_f32",  get_rows_f32_f32_len,  get_rows_f32_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_F16 ], "get_rows_f16_f32",  get_rows_f16_f32_len,  get_rows_f16_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_BF16], "get_rows_bf16_f32", get_rows_bf16_f32_len, get_rows_bf16_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q1_0], "get_rows_q1_0_f32", get_rows_q1_0_f32_len, get_rows_q1_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q2_0], "get_rows_q2_0_f32", get_rows_q2_0_f32_len, get_rows_q2_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q4_0], "get_rows_q4_0_f32", get_rows_q4_0_f32_len, get_rows_q4_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q4_1], "get_rows_q4_1_f32", get_rows_q4_1_f32_len, get_rows_q4_1_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q5_0], "get_rows_q5_0_f32", get_rows_q5_0_f32_len, get_rows_q5_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q5_1], "get_rows_q5_1_f32", get_rows_q5_1_f32_len, get_rows_q5_1_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q8_0], "get_rows_q8_0_f32", get_rows_q8_0_f32_len, get_rows_q8_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q2_K], "get_rows_q2_k_f32", get_rows_q2_k_f32_len, get_rows_q2_k_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q3_K], "get_rows_q3_k_f32", get_rows_q3_k_f32_len, get_rows_q3_k_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q4_K], "get_rows_q4_k_f32", get_rows_q4_k_f32_len, get_rows_q4_k_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q5_K], "get_rows_q5_k_f32", get_rows_q5_k_f32_len, get_rows_q5_k_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_Q6_K], "get_rows_q6_k_f32", get_rows_q6_k_f32_len, get_rows_q6_k_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_TQ1_0], "get_rows_tq1_0_f32", get_rows_tq1_0_f32_len, get_rows_tq1_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_TQ2_0], "get_rows_tq2_0_f32", get_rows_tq2_0_f32_len, get_rows_tq2_0_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ1_S],   "get_rows_iq1_s_f32",   get_rows_iq1_s_f32_len,   get_rows_iq1_s_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ1_M],   "get_rows_iq1_m_f32",   get_rows_iq1_m_f32_len,   get_rows_iq1_m_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ2_XXS], "get_rows_iq2_xxs_f32", get_rows_iq2_xxs_f32_len, get_rows_iq2_xxs_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ2_XS],  "get_rows_iq2_xs_f32",  get_rows_iq2_xs_f32_len,  get_rows_iq2_xs_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ2_S],   "get_rows_iq2_s_f32",   get_rows_iq2_s_f32_len,   get_rows_iq2_s_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ3_XXS], "get_rows_iq3_xxs_f32", get_rows_iq3_xxs_f32_len, get_rows_iq3_xxs_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ3_S],   "get_rows_iq3_s_f32",   get_rows_iq3_s_f32_len,   get_rows_iq3_s_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ4_XS],  "get_rows_iq4_xs_f32",  get_rows_iq4_xs_f32_len,  get_rows_iq4_xs_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_IQ4_NL],  "get_rows_iq4_nl_f32",  get_rows_iq4_nl_f32_len,  get_rows_iq4_nl_f32_data,  "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_MXFP4],   "get_rows_mxfp4_f32",   get_rows_mxfp4_f32_len,   get_rows_mxfp4_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_NVFP4],   "get_rows_nvfp4_f32",   get_rows_nvfp4_f32_len,   get_rows_nvfp4_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), {1024, 1, 1}, {}, 1);
+-    ggml_vk_create_pipeline(device, device->pipeline_get_rows_f32[GGML_TYPE_F8_E4M3],   "get_rows_f8_e4m3_f32",   get_rows_f8_e4m3_f32_len,   get_rows_f8_e4m3_f32_data,   "main", 3, sizeof(vk_op_binary_push_constants), { 512, 1, 1}, {}, 1);
++    // get_rows: each type also gets a 32x16 shape for short rows
++    struct vk_get_rows_shader {
++        ggml_type    type;
++        const char * name;
++        size_t       len;
++        const void * data;
++        size_t       len_f32;  // f32 destination, absent for i32
++        const void * data_f32;
++    };
++    const vk_get_rows_shader get_rows_shaders[] = {
++        { GGML_TYPE_F32,       "f32",       get_rows_f32_len,     get_rows_f32_data,     get_rows_f32_f32_len,     get_rows_f32_f32_data     },
++        { GGML_TYPE_F16,       "f16",       get_rows_f16_len,     get_rows_f16_data,     get_rows_f16_f32_len,     get_rows_f16_f32_data     },
++        { GGML_TYPE_BF16,      "bf16",      get_rows_bf16_len,    get_rows_bf16_data,    get_rows_bf16_f32_len,    get_rows_bf16_f32_data    },
++        { GGML_TYPE_Q1_0,      "q1_0",      get_rows_q1_0_len,    get_rows_q1_0_data,    get_rows_q1_0_f32_len,    get_rows_q1_0_f32_data    },
++        { GGML_TYPE_Q2_0,      "q2_0",      get_rows_q2_0_len,    get_rows_q2_0_data,    get_rows_q2_0_f32_len,    get_rows_q2_0_f32_data    },
++        { GGML_TYPE_Q4_0,      "q4_0",      get_rows_q4_0_len,    get_rows_q4_0_data,    get_rows_q4_0_f32_len,    get_rows_q4_0_f32_data    },
++        { GGML_TYPE_Q4_1,      "q4_1",      get_rows_q4_1_len,    get_rows_q4_1_data,    get_rows_q4_1_f32_len,    get_rows_q4_1_f32_data    },
++        { GGML_TYPE_Q5_0,      "q5_0",      get_rows_q5_0_len,    get_rows_q5_0_data,    get_rows_q5_0_f32_len,    get_rows_q5_0_f32_data    },
++        { GGML_TYPE_Q5_1,      "q5_1",      get_rows_q5_1_len,    get_rows_q5_1_data,    get_rows_q5_1_f32_len,    get_rows_q5_1_f32_data    },
++        { GGML_TYPE_Q8_0,      "q8_0",      get_rows_q8_0_len,    get_rows_q8_0_data,    get_rows_q8_0_f32_len,    get_rows_q8_0_f32_data    },
++        { GGML_TYPE_Q2_K,      "q2_k",      get_rows_q2_k_len,    get_rows_q2_k_data,    get_rows_q2_k_f32_len,    get_rows_q2_k_f32_data    },
++        { GGML_TYPE_Q3_K,      "q3_k",      get_rows_q3_k_len,    get_rows_q3_k_data,    get_rows_q3_k_f32_len,    get_rows_q3_k_f32_data    },
++        { GGML_TYPE_Q4_K,      "q4_k",      get_rows_q4_k_len,    get_rows_q4_k_data,    get_rows_q4_k_f32_len,    get_rows_q4_k_f32_data    },
++        { GGML_TYPE_Q5_K,      "q5_k",      get_rows_q5_k_len,    get_rows_q5_k_data,    get_rows_q5_k_f32_len,    get_rows_q5_k_f32_data    },
++        { GGML_TYPE_Q6_K,      "q6_k",      get_rows_q6_k_len,    get_rows_q6_k_data,    get_rows_q6_k_f32_len,    get_rows_q6_k_f32_data    },
++        { GGML_TYPE_TQ1_0,     "tq1_0",     get_rows_tq1_0_len,   get_rows_tq1_0_data,   get_rows_tq1_0_f32_len,   get_rows_tq1_0_f32_data   },
++        { GGML_TYPE_TQ2_0,     "tq2_0",     get_rows_tq2_0_len,   get_rows_tq2_0_data,   get_rows_tq2_0_f32_len,   get_rows_tq2_0_f32_data   },
++        { GGML_TYPE_IQ1_S,     "iq1_s",     get_rows_iq1_s_len,   get_rows_iq1_s_data,   get_rows_iq1_s_f32_len,   get_rows_iq1_s_f32_data   },
++        { GGML_TYPE_IQ1_M,     "iq1_m",     get_rows_iq1_m_len,   get_rows_iq1_m_data,   get_rows_iq1_m_f32_len,   get_rows_iq1_m_f32_data   },
++        { GGML_TYPE_IQ2_XXS,   "iq2_xxs",   get_rows_iq2_xxs_len, get_rows_iq2_xxs_data, get_rows_iq2_xxs_f32_len, get_rows_iq2_xxs_f32_data },
++        { GGML_TYPE_IQ2_XS,    "iq2_xs",    get_rows_iq2_xs_len,  get_rows_iq2_xs_data,  get_rows_iq2_xs_f32_len,  get_rows_iq2_xs_f32_data  },
++        { GGML_TYPE_IQ2_S,     "iq2_s",     get_rows_iq2_s_len,   get_rows_iq2_s_data,   get_rows_iq2_s_f32_len,   get_rows_iq2_s_f32_data   },
++        { GGML_TYPE_IQ3_XXS,   "iq3_xxs",   get_rows_iq3_xxs_len, get_rows_iq3_xxs_data, get_rows_iq3_xxs_f32_len, get_rows_iq3_xxs_f32_data },
++        { GGML_TYPE_IQ3_S,     "iq3_s",     get_rows_iq3_s_len,   get_rows_iq3_s_data,   get_rows_iq3_s_f32_len,   get_rows_iq3_s_f32_data   },
++        { GGML_TYPE_IQ4_XS,    "iq4_xs",    get_rows_iq4_xs_len,  get_rows_iq4_xs_data,  get_rows_iq4_xs_f32_len,  get_rows_iq4_xs_f32_data  },
++        { GGML_TYPE_IQ4_NL,    "iq4_nl",    get_rows_iq4_nl_len,  get_rows_iq4_nl_data,  get_rows_iq4_nl_f32_len,  get_rows_iq4_nl_f32_data  },
++        { GGML_TYPE_MXFP4,     "mxfp4",     get_rows_mxfp4_len,   get_rows_mxfp4_data,   get_rows_mxfp4_f32_len,   get_rows_mxfp4_f32_data   },
++        { GGML_TYPE_NVFP4,     "nvfp4",     get_rows_nvfp4_len,   get_rows_nvfp4_data,   get_rows_nvfp4_f32_len,   get_rows_nvfp4_f32_data   },
++        { GGML_TYPE_F8_E4M3,   "f8_e4m3",   get_rows_f8_e4m3_len, get_rows_f8_e4m3_data, get_rows_f8_e4m3_f32_len, get_rows_f8_e4m3_f32_data },
++        { GGML_TYPE_I32,       "i32",       get_rows_i32_len,     get_rows_i32_data,     0,                        nullptr                   },
++    };
++    for (const vk_get_rows_shader & s : get_rows_shaders) {
++        // get_rows_quant.comp dequantizes two values per invocation, get_rows.comp copies one
++        const bool     float_src = s.type == GGML_TYPE_F32 || s.type == GGML_TYPE_F16 || s.type == GGML_TYPE_BF16 ||
++                                   s.type == GGML_TYPE_F8_E4M3 || s.type == GGML_TYPE_I32;
++        const bool     has_vec4 = s.type == GGML_TYPE_F32 || s.type == GGML_TYPE_F16;
++        for (uint32_t vec4 = 0; vec4 < (has_vec4 ? 2u : 1u); ++vec4) {
++            const uint32_t vals_per_inv = vec4 ? 4 : float_src ? 1 : 2;
++            for (uint32_t short_rows = 0; short_rows < 2; ++short_rows) {
++                const uint32_t    wg_x = short_rows ? 32 : 512;
++                const uint32_t    wg_y = short_rows ? 16 : 1;
++                const std::string name = std::string("get_rows_") + s.name + (short_rows ? "_short" : "") + (vec4 ? "_vec4" : "");
++                ggml_vk_create_pipeline2(device, device->pipeline_get_rows[vec4][short_rows][s.type], name, s.len, s.data, "main", 3,
++                                         sizeof(vk_op_binary_push_constants), {wg_x * vals_per_inv, wg_y, 1}, {0, wg_x, wg_y, vec4}, 1, true);
++                if (s.data_f32) {
++                    ggml_vk_create_pipeline2(device, device->pipeline_get_rows_f32[vec4][short_rows][s.type], name + "_f32", s.len_f32, s.data_f32, "main", 3,
++                                             sizeof(vk_op_binary_push_constants), {wg_x * vals_per_inv, wg_y, 1}, {0, wg_x, wg_y, vec4}, 1, true);
++                }
++            }
++        }
++    }
++
+     ggml_vk_create_pipeline(device, device->pipeline_get_rows_back_f32, "get_rows_back_f32", get_rows_back_f32_len, get_rows_back_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {256, 1, 1}, {}, 1, true);
+ 
+     ggml_vk_create_pipeline(device, device->pipeline_matmul_split_k_reduce, "split_k_reduce", split_k_reduce_len, split_k_reduce_data, "main", 2, 2 * sizeof(uint32_t), {256 * 4, 1, 1}, {}, 1);
+@@ -4366,19 +4367,23 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     }
+ 
+     for (uint32_t i = 0; i < num_topk_pipelines; ++i) {
+-        const uint32_t BLOCK_SIZE = 1u << i;
++        const uint32_t BLOCK_VALUES = 1u << i;
++        const uint32_t BLOCK_SIZE = 1u << std::min({i, 10u, device->max_workgroup_size_log2});
++        const uint32_t VALUES_PER_THREAD = BLOCK_VALUES / BLOCK_SIZE;
+         const uint32_t NCOLS_PADDED_LOG2 = i;
+-        if (i <= device->max_workgroup_size_log2) {
+-            uint32_t nary_shmem = 2 * sizeof(int) * BLOCK_SIZE +
+-                                  sizeof(int) * device->subgroup_size +
+-                                  2 * sizeof(int) +
+-                                  2 * (BLOCK_SIZE / device->subgroup_size) * sizeof(int);
+-            if (device->subgroup_arithmetic && device->subgroup_require_full_support && device->subgroup_shuffle && device->subgroup_ballot &&
+-                nary_shmem <= device->properties.limits.maxComputeSharedMemorySize) {
+-                ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_nary_search_f32_len, topk_nary_search_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2}, 1, true, true, device->subgroup_size);
+-            } else if (2 * sizeof(int) * BLOCK_SIZE <= device->properties.limits.maxComputeSharedMemorySize) {
+-                ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_argsort_f32_len, topk_argsort_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, NCOLS_PADDED_LOG2}, 1, true);
+-            }
++        // more values per invocation would need too many registers
++        if (VALUES_PER_THREAD > 8) {
++            continue;
++        }
++        uint32_t nary_shmem = 2 * sizeof(int) * BLOCK_VALUES +
++                              sizeof(int) * device->subgroup_size +
++                              2 * sizeof(int) +
++                              2 * (BLOCK_VALUES / device->subgroup_size) * sizeof(int);
++        if (device->subgroup_arithmetic && device->subgroup_require_full_support && device->subgroup_shuffle && device->subgroup_ballot &&
++            nary_shmem <= device->properties.limits.maxComputeSharedMemorySize) {
++            ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_nary_search_f32_len, topk_nary_search_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_VALUES, 1, 1}, {BLOCK_SIZE, device->subgroup_size, device->subgroup_size_log2, VALUES_PER_THREAD}, 1, true, true, device->subgroup_size);
++        } else if (VALUES_PER_THREAD == 1 && 2 * sizeof(int) * BLOCK_SIZE <= device->properties.limits.maxComputeSharedMemorySize) {
++            ggml_vk_create_pipeline2(device, device->pipeline_topk_f32[i], "topk_f32_"+std::to_string(i), topk_argsort_f32_len, topk_argsort_f32_data, "main", 2, sizeof(vk_op_topk_push_constants), {BLOCK_SIZE, 1, 1}, {BLOCK_SIZE, NCOLS_PADDED_LOG2}, 1, true);
+         }
+     }
+ 
+@@ -4951,6 +4956,8 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_cwhn_f32, "conv2d_dw_cwhn_f32", conv2d_dw_cwhn_f32_len, conv2d_dw_cwhn_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_whcn_f16_f32, "conv2d_dw_whcn_f16_f32", conv2d_dw_whcn_f16_f32_len, conv2d_dw_whcn_f16_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_cwhn_f16_f32, "conv2d_dw_cwhn_f16_f32", conv2d_dw_cwhn_f16_f32_len, conv2d_dw_cwhn_f16_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_whcn_bf16_f32, "conv2d_dw_whcn_bf16_f32", conv2d_dw_whcn_bf16_f32_len, conv2d_dw_whcn_bf16_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_cwhn_bf16_f32, "conv2d_dw_cwhn_bf16_f32", conv2d_dw_cwhn_bf16_f32_len, conv2d_dw_cwhn_bf16_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
+ 
+     for (uint32_t use_push = 0; use_push < 2; ++use_push) {
+         for (uint32_t i = 0; i < num_topk_moe_pipelines; ++i) {
+@@ -10739,19 +10746,30 @@ static vk_pipeline ggml_vk_conv_halo_pipeline(ggml_backend_vk_context * ctx, con
+ static vk_pipeline ggml_vk_op_get_pipeline(ggml_backend_vk_context * ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * src2, const ggml_tensor * dst, ggml_op op) {
+     switch (op) {
+     case GGML_OP_GET_ROWS:
+-        GGML_ASSERT(src1->type == GGML_TYPE_I32);
+-        if (src0->type == GGML_TYPE_I32) {
+-            // i32 src only supports i32 result
+-            GGML_ASSERT(dst->type == GGML_TYPE_I32);
+-            return ctx->device->pipeline_get_rows[src0->type];
+-        }
+-        if (dst->type == GGML_TYPE_F16) {
+-            return ctx->device->pipeline_get_rows[src0->type];
+-        }
+-        if (dst->type == GGML_TYPE_F32) {
+-            return ctx->device->pipeline_get_rows_f32[src0->type];
++        {
++            GGML_ASSERT(src1->type == GGML_TYPE_I32);
++            // vec4 needs every row of src0 and dst to start at a multiple of four values
++            auto vec4_aligned = [&](const ggml_tensor * t) {
++                const size_t vec = 4 * ggml_type_size(t->type);
++                return t->nb[1] % vec == 0 && t->nb[2] % vec == 0 && t->nb[3] % vec == 0 && get_misalign_bytes(ctx, t) % vec == 0;
++            };
++            const uint32_t vec4 = ctx->device->pipeline_get_rows[1][0][src0->type] && src0->ne[0] % 4 == 0 &&
++                                  vec4_aligned(src0) && vec4_aligned(dst) ? 1 : 0;
++            const vk_pipeline & wide = ctx->device->pipeline_get_rows[vec4][0][src0->type];
++            const uint32_t short_rows = wide && src0->ne[0] < wide->wg_denoms[0] ? 1 : 0;
++            if (src0->type == GGML_TYPE_I32) {
++                // i32 src only supports i32 result
++                GGML_ASSERT(dst->type == GGML_TYPE_I32);
++                return ctx->device->pipeline_get_rows[0][short_rows][src0->type];
++            }
++            if (dst->type == GGML_TYPE_F16) {
++                return ctx->device->pipeline_get_rows[vec4][short_rows][src0->type];
++            }
++            if (dst->type == GGML_TYPE_F32) {
++                return ctx->device->pipeline_get_rows_f32[vec4][short_rows][src0->type];
++            }
++            return nullptr;
+         }
+-        return nullptr;
+     case GGML_OP_GET_ROWS_BACK:
+         if (src0->type == GGML_TYPE_F32 && src1->type == GGML_TYPE_I32 && dst->type == GGML_TYPE_F32) {
+             return ctx->device->pipeline_get_rows_back_f32;
+@@ -11343,6 +11361,12 @@ static vk_pipeline ggml_vk_op_get_pipeline(ggml_backend_vk_context * ctx, const
+             } else if (ggml_is_contiguous_channels(src1)) {
+                 return ctx->device->pipeline_conv2d_dw_cwhn_f16_f32;
+             }
++        } else if (src0->type == GGML_TYPE_BF16 && dst->type == GGML_TYPE_F32) {
++            if (ggml_is_contiguous(src1)) {
++                return ctx->device->pipeline_conv2d_dw_whcn_bf16_f32;
++            } else if (ggml_is_contiguous_channels(src1)) {
++                return ctx->device->pipeline_conv2d_dw_cwhn_bf16_f32;
++            }
+         }
+         return nullptr;
+     case GGML_OP_CONV_3D:
+@@ -13650,14 +13674,39 @@ void ggml_vk_argsort(ggml_backend_vk_context * ctx, vk_context& subctx, const gg
+     }
+ }
+ 
++// For TOP_K, the tournament runs one dispatch per pass and each pass shrinks the row by about 4x, so a row that fits
++// in the largest block takes one pass. Radix-select is one dispatch, but a single workgroup sweeps the row 5 times, so
++// it gets slower as rows get longer.
++// Radix is used for k >= 64 and rows longer than the largest block; otherwise the tournament needs few passes.
++// Radix gives each row one workgroup, so a few rows cannot fill the GPU. It wins anyway when the row is short (at most
++// 64*k values) or when k is more than half of the largest block, so a tournament pass barely shrinks the row, and
++// always once there is at least one row per 8 shader cores.
++static bool ggml_vk_topk_use_radix(const vk_device & device, uint32_t ncols, uint32_t nrows, uint32_t k) {
++    const uint32_t k_min_pipeline = std::max((uint32_t) log2f(float(k)) + 1, device->subgroup_size_log2);
++    if (k_min_pipeline >= num_topk_pipelines || device->pipeline_topk_f32[k_min_pipeline] == nullptr) {
++        return true;
++    }
++    if (device->pipeline_topk_radix_f32 == nullptr) {
++        return false;
++    }
++    uint32_t max_block = 0;
++    for (int i = num_topk_pipelines - 1; i >= 0; --i) {
++        if (device->pipeline_topk_f32[i] != nullptr) {
++            max_block = 1u << i;
++            break;
++        }
++    }
++    const uint32_t cores     = device->shader_core_count ? device->shader_core_count : 128;
++    const bool     fills_gpu = nrows >= cores / 8;
++    return k >= 64 && ncols > max_block && (ncols <= 64 * k || fills_gpu || 2 * k > max_block);
++}
++
+ void ggml_vk_topk(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, ggml_tensor * dst) {
+     uint32_t ncols = src0->ne[0];
+     uint32_t nrows = ggml_nrows(src0);
+     uint32_t k = dst->ne[0];
+ 
+-    // tournament path is faster where it fits; use radix-select only past its k limit
+-    const uint32_t k_min_pipeline = std::max((uint32_t) log2f(float(k)) + 1, ctx->device->subgroup_size_log2);
+-    if (k_min_pipeline >= num_topk_pipelines || ctx->device->pipeline_topk_f32[k_min_pipeline] == nullptr) {
++    if (ggml_vk_topk_use_radix(ctx->device, ncols, nrows, k)) {
+         vk_pipeline pipeline = ctx->device->pipeline_topk_radix_f32;
+         GGML_ASSERT(pipeline != nullptr);
+ 
+@@ -13700,10 +13749,10 @@ void ggml_vk_topk(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_
+     size_t dbl_buf_size;
+     while (num_elements > k || !done_one_iter) {
+ 
+-        // Prefer going as small as num_topk_pipelines - 3 for perf reasons.
+-        // But if K is larger, then we need a larger workgroup
++        // Prefer blocks as small as 256 values for perf reasons.
++        // But if K is larger, then we need a larger block
+         uint32_t max_pipeline = num_topk_pipelines - 1;
+-        uint32_t preferred_pipeline = std::max(num_topk_pipelines - 3, (uint32_t)log2f(float(k)) + 2);
++        uint32_t preferred_pipeline = std::max(8u, (uint32_t)log2f(float(k)) + 2);
+         max_pipeline = std::min(preferred_pipeline, max_pipeline);
+         uint32_t min_pipeline = (uint32_t)log2f(float(k)) + 1;
+         // require full subgroup
+@@ -13716,7 +13765,10 @@ void ggml_vk_topk(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_
+         if (num_elements > (1u << pipeline_idx)) {
+             // If we could finish on this loop iteration (i.e. a single workgroup)
+             // then do so. It's better than the overhead of another pass.
+-            for (uint32_t i = pipeline_idx; i < num_topk_pipelines; ++i) {
++            // For k < 64 the passes with 256-value blocks are so cheap that two of them beat one block of more than
++            // 1024 values.
++            const uint32_t single_pass_max = k < 64 ? 10 : num_topk_pipelines - 1;
++            for (uint32_t i = pipeline_idx; i <= single_pass_max; ++i) {
+                 if (num_elements <= (1u << i)) {
+                     pipeline_idx = i;
+                     break;
+@@ -16401,11 +16453,7 @@ bool ggml_vk_can_fuse_topk_qsa(ggml_backend_vk_context * ctx, const struct ggml_
+     }
+ 
+     // only worth it in the radix regime; small k uses the faster tournament unfused
+-    const uint32_t k_min_pipeline = std::max((uint32_t) log2f(float(width)) + 1, ctx->device->subgroup_size_log2);
+-    if (k_min_pipeline < num_topk_pipelines && ctx->device->pipeline_topk_f32[k_min_pipeline]) {
+-        return false;
+-    }
+-    return true;
++    return ggml_vk_topk_use_radix(ctx->device, n_kv, n_tps * n_stream, width);
+ }
+ 
+ bool ggml_vk_can_fuse_rope_set_rows(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph,
+@@ -18428,7 +18476,7 @@ static bool ggml_backend_vk_device_supports_op(ggml_backend_dev_t dev, const ggm
+         case GGML_OP_TIMESTEP_EMBEDDING:
+             return op->src[0]->type == GGML_TYPE_F32;
+         case GGML_OP_CONV_2D_DW:
+-            return (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16)
++            return (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16 || op->src[0]->type == GGML_TYPE_BF16)
+                 && op->src[1]->type == GGML_TYPE_F32;
+         case GGML_OP_POOL_1D:
+             return ggml_is_contiguous(op->src[0]) && op->src[0]->type == GGML_TYPE_F32;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/conv2d_dw.comp b/ggml/src/ggml-vulkan/vulkan-shaders/conv2d_dw.comp
+index 70a3014..92af9eb 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/conv2d_dw.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/conv2d_dw.comp
+@@ -49,8 +49,8 @@ FLOAT_TYPE conv_2d_dw_whcn(uint idx) {
+             if (src_x >= p.src_w) { // src_x < 0 will wrap to a large unsigned int
+                 continue;
+             }
+-            FLOAT_TYPE v = FLOAT_TYPE(src_data[src_i + src_y * p.src_w + src_x]);
+-            FLOAT_TYPE k = FLOAT_TYPE(knl_data[knl_i + knl_y * p.knl_w + knl_x]);
++            FLOAT_TYPE v = B_TO_FLOAT(src_data[src_i + src_y * p.src_w + src_x]);
++            FLOAT_TYPE k = A_TO_FLOAT(knl_data[knl_i + knl_y * p.knl_w + knl_x]);
+             sum = fma(v, k, sum);
+         }
+     }
+@@ -80,8 +80,8 @@ FLOAT_TYPE conv_2d_dw_cwhn(uint idx) {
+             if (src_x >= p.src_w) { // src_x < 0 will wrap to a large unsigned int
+                 continue;
+             }
+-            FLOAT_TYPE v = FLOAT_TYPE(src_data[src_i + src_y * src_row + src_x * p.channels + c]);
+-            FLOAT_TYPE k = FLOAT_TYPE(knl_data[        knl_y * knl_row + knl_x * p.channels + c]);
++            FLOAT_TYPE v = B_TO_FLOAT(src_data[src_i + src_y * src_row + src_x * p.channels + c]);
++            FLOAT_TYPE k = A_TO_FLOAT(knl_data[        knl_y * knl_row + knl_x * p.channels + c]);
+             sum = fma(v, k, sum);
+         }
+     }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/get_rows.comp b/ggml/src/ggml-vulkan/vulkan-shaders/get_rows.comp
+index 583a05f..6869334 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/get_rows.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/get_rows.comp
+@@ -3,10 +3,21 @@
+ #include "types.glsl"
+ #include "generic_binary_head.glsl"
+ 
+-layout(local_size_x = 512, local_size_y = 1, local_size_z = 1) in;
++layout(constant_id = 1) const uint WG_X = 512;
++layout(constant_id = 2) const uint WG_Y = 1;
++layout(local_size_x_id = 1, local_size_y_id = 2, local_size_z = 1) in;
++
++#if defined(A_TYPE_VEC4)
++// four values per invocation
++layout(constant_id = 3) const bool VEC4 = false;
++layout (binding = 0) readonly buffer A4 {A_TYPE_VEC4 data_a4[];};
++layout (binding = 2) writeonly buffer D4 {D_TYPE_VEC4 data_d4[];};
++#else
++const bool VEC4 = false;
++#endif
+ 
+ void main() {
+-    const uint i00 = gl_GlobalInvocationID.x;
++    const uint i00 = gl_GlobalInvocationID.x * (VEC4 ? 4 : 1);
+ 
+     if (i00 >= p.ne00) {
+         return;
+@@ -25,18 +36,24 @@ void main() {
+             const uint a_offset = get_aoffset() + i01*p.nb01 + i11*p.nb02 + i12*p.nb03;
+             const uint d_offset = get_doffset() + i10*p.nb21 + i11*p.nb22 + i12*p.nb23;
+ 
++            if (VEC4) {
++#if defined(A_TYPE_VEC4)
++                data_d4[(d_offset + i00) / 4] = D_TYPE_VEC4(data_a4[(a_offset + i00) / 4]);
++#endif
++            } else {
+ #if defined(DATA_A_BF16)
+-            TEMP_TYPE v = TEMP_TYPE(bf16_to_fp32(data_a[a_offset + i00]));
++                TEMP_TYPE v = TEMP_TYPE(bf16_to_fp32(data_a[a_offset + i00]));
+ #elif defined(DATA_A_F8_E4M3)
+-            TEMP_TYPE v = TEMP_TYPE(e4m3_to_fp32(data_a[a_offset + i00]));
++                TEMP_TYPE v = TEMP_TYPE(e4m3_to_fp32(data_a[a_offset + i00]));
+ #else
+-            TEMP_TYPE v = TEMP_TYPE(data_a[a_offset + i00]);
++                TEMP_TYPE v = TEMP_TYPE(data_a[a_offset + i00]);
+ #endif
+ #ifndef OPTIMIZATION_ERROR_WORKAROUND
+-            data_d[d_offset + i00] = D_TYPE(v);
++                data_d[d_offset + i00] = D_TYPE(v);
+ #else
+-            data_d[d_offset + i00] = D_TYPE(v);
++                data_d[d_offset + i00] = D_TYPE(v);
+ #endif
++            }
+             gid_y += gl_WorkGroupSize.y * gl_NumWorkGroups.y;
+         }
+         gid_z += gl_WorkGroupSize.z * gl_NumWorkGroups.z;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/get_rows_quant.comp b/ggml/src/ggml-vulkan/vulkan-shaders/get_rows_quant.comp
+index 19af30a..ec3afa9 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/get_rows_quant.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/get_rows_quant.comp
+@@ -6,13 +6,15 @@
+ #include "generic_binary_head.glsl"
+ #include "dequant_funcs.glsl"
+ 
+-layout(local_size_x = 512, local_size_y = 1, local_size_z = 1) in;
++layout(constant_id = 1) const uint WG_X = 512;
++layout(constant_id = 2) const uint WG_Y = 1;
++layout(local_size_x_id = 1, local_size_y_id = 2, local_size_z = 1) in;
+ 
+ void main() {
+     const uint i00 = (gl_GlobalInvocationID.x)*2;
+ 
+ #ifdef NEEDS_INIT_IQ_SHMEM
+-    init_iq_shmem(gl_WorkGroupSize);
++    init_iq_shmem(uvec3(WG_X * WG_Y, 1, 1));
+ #endif
+ 
+     if (i00 >= p.ne00) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl
+index e080ff0..9062e58 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl
+@@ -253,3 +253,33 @@ void reduce_result(FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const in uint32_t d_offs
+ #endif
+ }
+ #endif
++
++// Row groups: with less superblocks per row than groups of 16 threads, group g computes the rows g%row_groups + n*row_groups.
++// temp[j][n] holds the partial sum of the row rs + n*row_groups. Move it to the slot of that row and reduce.
++#define MMV_MOVE_ROW_GROUPS(G)                                                       \
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {                                 \
++        [[unroll]] for (uint r = 0; r < NUM_ROWS; ++r) {                             \
++            rows[j][r] = (r % G == rs) ? temp[j][r / G] : FLOAT_TYPE(0);              \
++        }                                                                            \
++    }
++
++void reduce_result_row_groups(const in FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const in uint row_groups, const in uint rs, const in uint32_t d_offset, const in uint32_t first_row, const in uint32_t tid) {
++    FLOAT_TYPE rows[NUM_COLS][NUM_ROWS];
++    if (row_groups == 2) {
++        MMV_MOVE_ROW_GROUPS(2)
++    } else if (row_groups == 4) {
++        MMV_MOVE_ROW_GROUPS(4)
++    } else {
++        MMV_MOVE_ROW_GROUPS(8)
++    }
++    reduce_result(rows, d_offset, first_row, NUM_ROWS, tid);
++}
++
++// the number of row groups for a full workgroup of NUM_ROWS rows, 1 if every group of 16 threads has a superblock of each row
++uint mmv_row_groups(const uint num_blocks_per_row, const uint it_size, const uint num_rows) {
++    if (num_rows != NUM_ROWS || num_blocks_per_row >= it_size || it_size % num_blocks_per_row != 0) {
++        return 1;
++    }
++    const uint g = it_size / num_blocks_per_row;
++    return (g <= 8 && NUM_ROWS % g == 0) ? g : 1;
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q2_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q2_k.comp
+index 975cec8..6b6de7f 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q2_k.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q2_k.comp
+@@ -11,11 +11,11 @@ shared FLOAT_TYPE sccache2[2][BLOCK_SIZE/16][16];
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ uint csel = 0;
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint v_im, const uint ix, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const bool all_threads) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint v_im, const uint ix, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride, const bool all_threads) {
+     const uint y_idx = i * QUANT_K + y_offset;
+ 
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+-        const uint ib0 = a_offset + (first_row+n)*num_blocks_per_row;
++        const uint ib0 = a_offset + (first_row + n*row_stride)*num_blocks_per_row;
+         csel ^= 1;
+ 
+         if (!all_threads) { // when we don't have enough blocks to use all threads
+@@ -103,12 +103,20 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, it_size, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        calc_superblock(a_offset, b_offset, itid, v_im, ix, q_offset, y_offset, ix % num_blocks_per_row, num_blocks_per_row, first_row + rs, NUM_ROWS / row_groups, row_groups, true);
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     const uint nbr_par_th = num_blocks_per_row%it_size;
+     const uint nbr_all_th = num_blocks_per_row - nbr_par_th;
+     uint i0 = 0;
+     [[unroll]] for (; i0 < nbr_all_th; i0 += it_size)
+-        calc_superblock(a_offset, b_offset, itid, v_im, ix, q_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, true);
+-    calc_superblock(a_offset, b_offset, itid, v_im, ix, q_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, false);
++        calc_superblock(a_offset, b_offset, itid, v_im, ix, q_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, true);
++    calc_superblock(a_offset, b_offset, itid, v_im, ix, q_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, false);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q3_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q3_k.comp
+index 93e48b7..50d6cc3 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q3_k.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q3_k.comp
+@@ -10,11 +10,11 @@ shared FLOAT_TYPE sccache[2][BLOCK_SIZE/16][2][8];
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ uint csel = 0;
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint ix, const uint itid8, const uint v_im, const uint v_im4, const uint v_in, const uint32_t hm_m[4], const uint q_offset, const uint y_offset, const uint s_shift, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const bool all_threads) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint ix, const uint itid8, const uint v_im, const uint v_im4, const uint v_in, const uint32_t hm_m[4], const uint q_offset, const uint y_offset, const uint s_shift, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride, const bool all_threads) {
+     const uint y_idx = i * QUANT_K + y_offset;
+ 
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+-        const uint ib0 = a_offset + (first_row+n)*num_blocks_per_row;
++        const uint ib0 = a_offset + (first_row + n*row_stride)*num_blocks_per_row;
+         csel ^= 1;
+ 
+         if (!all_threads) { // when we don't have enough blocks to use all threads
+@@ -107,12 +107,20 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+ 
+     const uint s_shift = v_im4 + 2*(itid8/4);
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, it_size, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        calc_superblock(a_offset, b_offset, ix, itid8, v_im, v_im4, v_in, hm_m, q_offset, y_offset, s_shift, ix % num_blocks_per_row, num_blocks_per_row, first_row + rs, NUM_ROWS / row_groups, row_groups, true);
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     const uint nbr_par_th = num_blocks_per_row%it_size;
+     const uint nbr_all_th = num_blocks_per_row - nbr_par_th;
+     uint i0 = 0;
+     [[unroll]] for (; i0 < nbr_all_th; i0 += it_size)
+-        calc_superblock(a_offset, b_offset, ix, itid8, v_im, v_im4, v_in, hm_m, q_offset, y_offset, s_shift, i0 + ix, num_blocks_per_row, first_row, num_rows, true);
+-    calc_superblock(a_offset, b_offset, ix, itid8, v_im, v_im4, v_in, hm_m, q_offset, y_offset, s_shift, i0 + ix, num_blocks_per_row, first_row, num_rows, false);
++        calc_superblock(a_offset, b_offset, ix, itid8, v_im, v_im4, v_in, hm_m, q_offset, y_offset, s_shift, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, true);
++    calc_superblock(a_offset, b_offset, ix, itid8, v_im, v_im4, v_in, hm_m, q_offset, y_offset, s_shift, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, false);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q4_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q4_k.comp
+index 93fbacc..7d5d89f 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q4_k.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q4_k.comp
+@@ -8,12 +8,12 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint v_im, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint v_im, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y1_idx = i * QUANT_K + y_offset;
+     const uint y2_idx = y1_idx + 128;
+ 
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+-        const uint ib0 = a_offset + (first_row+n)*num_blocks_per_row;
++        const uint ib0 = a_offset + (first_row + n*row_stride)*num_blocks_per_row;
+         const FLOAT_TYPEV2 dm = FLOAT_TYPEV2(data_a[ib0 + i].dm);
+ 
+         const uint32_t scale0_u32 = data_a_packed16[ib0 + i].scales[v_im    ];
+@@ -113,8 +113,16 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, it_size, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        calc_superblock(a_offset, b_offset, v_im, q_offset, y_offset, ix % num_blocks_per_row, num_blocks_per_row, first_row + rs, NUM_ROWS / row_groups, row_groups);
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += it_size)
+-        calc_superblock(a_offset, b_offset, v_im, q_offset, y_offset, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, v_im, q_offset, y_offset, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q5_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q5_k.comp
+index 54d7e1b..4d1c15a 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q5_k.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q5_k.comp
+@@ -8,12 +8,12 @@ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint v_im, const uint l0, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint v_im, const uint l0, const uint q_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride) {
+     const uint y1_idx = i * QUANT_K + y_offset;
+     const uint y2_idx = y1_idx + 128;
+ 
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+-        const uint ib0 = a_offset + (first_row+n)*num_blocks_per_row;
++        const uint ib0 = a_offset + (first_row + n*row_stride)*num_blocks_per_row;
+         const FLOAT_TYPEV2 dm = FLOAT_TYPEV2(data_a[ib0 + i].dm);
+ 
+         const uint32_t scale0_u32 = data_a_packed16[ib0 + i].scales[v_im    ];
+@@ -144,8 +144,16 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, it_size, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        calc_superblock(a_offset, b_offset, v_im, l0, q_offset, y_offset, ix % num_blocks_per_row, num_blocks_per_row, first_row + rs, NUM_ROWS / row_groups, row_groups);
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += it_size)
+-        calc_superblock(a_offset, b_offset, v_im, l0, q_offset, y_offset, i, num_blocks_per_row, first_row, num_rows);
++        calc_superblock(a_offset, b_offset, v_im, l0, q_offset, y_offset, i, num_blocks_per_row, first_row, num_rows, 1);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q6_k.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q6_k.comp
+index 3e89d91..eb85306 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q6_k.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q6_k.comp
+@@ -11,11 +11,11 @@ shared FLOAT_TYPE sccache[2][BLOCK_SIZE/16][16];
+ FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
+ uint csel = 0;
+ 
+-void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint ix, const uint ql_offset, const uint qh_offset, const uint s_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const bool all_threads) {
++void calc_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint ix, const uint ql_offset, const uint qh_offset, const uint s_offset, const uint y_offset, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows, const uint row_stride, const bool all_threads) {
+     const uint y_idx = i * QUANT_K + y_offset;
+ 
+     [[unroll]] for (uint n = 0; n < num_rows; ++n) {
+-        const uint ib0 = a_offset + (first_row+n)*num_blocks_per_row;
++        const uint ib0 = a_offset + (first_row + n*row_stride)*num_blocks_per_row;
+         csel ^= 1;
+ 
+         if (!all_threads) { // when we don't have enough blocks to use all threads
+@@ -105,12 +105,20 @@ void compute_outputs(const uint first_row, const uint num_rows) {
+         }
+     }
+ 
++    const uint row_groups = mmv_row_groups(num_blocks_per_row, it_size, num_rows);
++    if (row_groups > 1) {
++        const uint rs = ix / num_blocks_per_row;
++        calc_superblock(a_offset, b_offset, itid, ix, ql_offset, qh_offset, s_offset, y_offset, ix % num_blocks_per_row, num_blocks_per_row, first_row + rs, NUM_ROWS / row_groups, row_groups, true);
++        reduce_result_row_groups(temp, row_groups, rs, d_offset, first_row, tid);
++        return;
++    }
++
+     const uint nbr_par_th = num_blocks_per_row%it_size;
+     const uint nbr_all_th = num_blocks_per_row - nbr_par_th;
+     uint i0 = 0;
+     [[unroll]] for (; i0 < nbr_all_th; i0 += it_size)
+-        calc_superblock(a_offset, b_offset, itid, ix, ql_offset, qh_offset, s_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, true);
+-    calc_superblock(a_offset, b_offset, itid, ix, ql_offset, qh_offset, s_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, false);
++        calc_superblock(a_offset, b_offset, itid, ix, ql_offset, qh_offset, s_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, true);
++    calc_superblock(a_offset, b_offset, itid, ix, ql_offset, qh_offset, s_offset, y_offset, i0 + ix, num_blocks_per_row, first_row, num_rows, 1, false);
+ 
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+index 3f6296b..406092c 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/topk_nary_search.comp
+@@ -11,6 +11,7 @@
+ layout(constant_id = 0) const int BLOCK_SIZE = 1024;
+ layout(constant_id = 1) const int SUBGROUP_SIZE = 32;
+ layout(constant_id = 2) const int SUBGROUP_SIZE_LOG2 = 5;
++layout(constant_id = 3) const int VALUES_PER_THREAD = 1;
+ 
+ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+ 
+@@ -31,14 +32,19 @@ layout (push_constant) uniform parameter {
+     uint last_pass;
+ } p;
+ 
++const int BLOCK_VALUES = BLOCK_SIZE * VALUES_PER_THREAD;
++const int NUM_SUBGROUPS = BLOCK_SIZE / SUBGROUP_SIZE;
++// one partial count per subgroup and value slot j, at j * NUM_SUBGROUPS + gl_SubgroupID
++const int NUM_PARTIALS = BLOCK_VALUES / SUBGROUP_SIZE;
++
+ // pairs of (gid, value)
+-shared ivec2 dst_row[BLOCK_SIZE];
++shared ivec2 dst_row[BLOCK_VALUES];
+ 
+ shared int counts[SUBGROUP_SIZE];
+ shared int sh_min_idx;
+ shared uint sh_total;
+-shared uint offset_partials[BLOCK_SIZE / SUBGROUP_SIZE];
+-shared uint eq_min_partials[BLOCK_SIZE / SUBGROUP_SIZE];
++// The ties path puts the counts of the values equal to range_min in the second half.
++shared uint partials[2 * NUM_PARTIALS];
+ 
+ // Map float values to uint such that comparisons still work.
+ // Positive values set the high bit, negative values are inverted.
+@@ -53,40 +59,64 @@ uint f2ui(float x) {
+     return y;
+ }
+ 
++// Replace partials[0, n) with their exclusive prefix sums, which are the store offsets.
++// The first subgroup does the scan, SUBGROUP_SIZE counts at a time.
++void scan_partials(const int n) {
++    if (gl_SubgroupID == 0) {
++        uint base = 0;
++        for (int i0 = 0; i0 < n; i0 += SUBGROUP_SIZE) {
++            const int i = i0 + int(gl_SubgroupInvocationID);
++            const uint c = i < n ? partials[i] : 0;
++            const uint c_incl = subgroupInclusiveAdd(c);
++            if (i < n) {
++                partials[i] = base + c_incl - c;
++            }
++            base += subgroupAdd(c);
++        }
++    }
++}
++
+ void topk(const uint row) {
+     const int tid = int(gl_LocalInvocationID.x);
+ 
+     // initialize indices
+-    if (gl_GlobalInvocationID.x < p.ncols_input) {
+-        if (p.first_pass != 0) {
+-            const uint row_offset = row * p.ncols_input;
+-            // NaN ranks lowest, like -inf, so that every value has a place in
+-            // the ordering the search below counts
+-            float a = float(data_a[row_offset + gl_GlobalInvocationID.x]);
+-            if (isnan(a)) {
+-                a = uintBitsToFloat(0xFF800000);
++    [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++        const int idx = tid + j * BLOCK_SIZE;
++        const uint gid = gl_WorkGroupID.x * BLOCK_VALUES + idx;
++        if (gid < p.ncols_input) {
++            if (p.first_pass != 0) {
++                const uint row_offset = row * p.ncols_input;
++                // NaN ranks lowest, like -inf, so that every value has a place in
++                // the ordering the search below counts
++                float a = float(data_a[row_offset + gid]);
++                if (isnan(a)) {
++                    a = uintBitsToFloat(0xFF800000);
++                }
++                dst_row[idx] = ivec2(gid, floatBitsToInt(a));
++            } else {
++                const uint row_offset = row * p.ncols_input;
++                dst_row[idx] = data_s[row_offset + gid];
+             }
+-            dst_row[tid] = ivec2(gl_GlobalInvocationID.x, floatBitsToInt(a));
+         } else {
+-            const uint row_offset = row * p.ncols_input;
+-            dst_row[tid] = data_s[row_offset + gl_GlobalInvocationID.x];
++            dst_row[idx] = ivec2(p.orig_ncols, 0xFF800000); // -inf
+         }
+-    } else {
+-        dst_row[tid] = ivec2(p.orig_ncols, 0xFF800000); // -inf
+     }
+     barrier();
+ 
+     if (p.k == 1) {
+         // Fast path for single output - just do a max reduction
+-        [[unroll]] for (int s = BLOCK_SIZE / 2; s >= 1; s /= 2) {
+-            if (tid < s) {
+-                ivec2 a = dst_row[tid];
+-                ivec2 b = dst_row[tid + s];
+-                // compare as floats: the bit patterns of negative values
+-                // order the other way as integers
+-                if (a.x >= p.orig_ncols ||
+-                    b.x < p.orig_ncols && intBitsToFloat(b.y) > intBitsToFloat(a.y)) {
+-                    dst_row[tid] = b;
++        [[unroll]] for (int s = BLOCK_VALUES / 2; s >= 1; s /= 2) {
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                const int idx = tid + j * BLOCK_SIZE;
++                if (idx < s) {
++                    ivec2 a = dst_row[idx];
++                    ivec2 b = dst_row[idx + s];
++                    // compare as floats: the bit patterns of negative values
++                    // order the other way as integers
++                    if (a.x >= p.orig_ncols ||
++                        b.x < p.orig_ncols && intBitsToFloat(b.y) > intBitsToFloat(a.y)) {
++                        dst_row[idx] = b;
++                    }
+                 }
+             }
+             barrier();
+@@ -99,6 +129,15 @@ void topk(const uint row) {
+         // largest value is in the middle of one of thee ranges then repeat
+         // and split again.
+ 
++        // This invocation's values and their remapped keys, kept in registers
++        // for the search and the compaction.
++        ivec2 v[VALUES_PER_THREAD];
++        uint fy[VALUES_PER_THREAD];
++        [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++            v[j] = dst_row[tid + j * BLOCK_SIZE];
++            fy[j] = f2ui(intBitsToFloat(v[j].y));
++        }
++
+         // Mask is the current set of bits we're searching. Shift is the LSB index.
+         int shift = 32 - SUBGROUP_SIZE_LOG2;
+         uint mask = ((1 << SUBGROUP_SIZE_LOG2) - 1) << shift;
+@@ -110,7 +149,7 @@ void topk(const uint row) {
+         uint range_max = 0xFFFFFFFF;
+         // How many are above the current range, and how many we need to find.
+         uint total = 0;
+-        uint limit = min(p.k, p.ncols_input - gl_WorkGroupID.x * BLOCK_SIZE);
++        uint limit = min(p.k, p.ncols_input - gl_WorkGroupID.x * BLOCK_VALUES);
+ 
+         while (mask != 0) {
+             barrier();
+@@ -120,12 +159,13 @@ void topk(const uint row) {
+             }
+             barrier();
+             // Count how many values are in each bucket.
+-            if (tid < p.ncols_input) {
+-                float y = intBitsToFloat(dst_row[tid].y);
+-                uint fy = f2ui(y);
+-                if (fy >= range_min && fy < range_max) {
+-                    uint bucket = (fy & mask) >> shift;
+-                    atomicAdd(counts[bucket], 1);
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                const int idx = tid + j * BLOCK_SIZE;
++                if (idx < p.ncols_input) {
++                    if (fy[j] >= range_min && fy[j] < range_max) {
++                        uint bucket = (fy[j] & mask) >> shift;
++                        atomicAdd(counts[bucket], 1);
++                    }
+                 }
+             }
+             barrier();
+@@ -134,11 +174,11 @@ void topk(const uint row) {
+             // many elements are in the top N buckets. Find the index of the first
+             // that is over the limit. Copy it to the other invocations through
+             // shared memory.
+-            if (tid < SUBGROUP_SIZE) {
+-                uint partial_sum = counts[SUBGROUP_SIZE - 1 - tid];
++            if (gl_SubgroupID == 0) {
++                uint partial_sum = counts[SUBGROUP_SIZE - 1 - gl_SubgroupInvocationID];
+                 partial_sum = subgroupInclusiveAdd(partial_sum) + total;
+                 uint t = subgroupBallotFindLSB(subgroupBallot(partial_sum >= limit));
+-                if (tid == t) {
++                if (gl_SubgroupInvocationID == t) {
+                     sh_min_idx = int(SUBGROUP_SIZE - 1 - t);
+                     sh_total = partial_sum;
+                 }
+@@ -166,8 +206,6 @@ void topk(const uint row) {
+             }
+         }
+ 
+-        ivec2 v = dst_row[tid];
+-
+         // We need to compact these values to the start of the dst_row array.
+         // Have each subgroup count how many items it'll store, so other
+         // subgroups can compute their base offset.
+@@ -176,76 +214,82 @@ void topk(const uint row) {
+         // an arbitrary subset of them.
+         // If total == p.k, have a fast path where we don't need to handle ties.
+         if (total == p.k) {
+-            bool top = f2ui(intBitsToFloat(v.y)) >= range_min;
+-            uvec4 b = subgroupBallot(top);
+-            uint bit_count = subgroupBallotBitCount(b);
+-            if ((tid % SUBGROUP_SIZE) == 0) {
+-                offset_partials[tid / SUBGROUP_SIZE] = bit_count;
++            bool top[VALUES_PER_THREAD];
++            uvec4 b[VALUES_PER_THREAD];
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                top[j] = fy[j] >= range_min;
++                b[j] = subgroupBallot(top[j]);
++                uint bit_count = subgroupBallotBitCount(b[j]);
++                if (gl_SubgroupInvocationID == 0) {
++                    partials[j * NUM_SUBGROUPS + gl_SubgroupID] = bit_count;
++                }
+             }
+             barrier();
++            scan_partials(NUM_PARTIALS);
++            barrier();
+ 
+-            uint out_idx = 0;
+-            [[unroll]] for (int i = 0; i < BLOCK_SIZE / SUBGROUP_SIZE; ++i) {
+-                if (i < tid / SUBGROUP_SIZE) {
+-                    out_idx += offset_partials[i];
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                uint out_idx = partials[j * NUM_SUBGROUPS + gl_SubgroupID];
++                uint bit_count_ex = subgroupBallotExclusiveBitCount(b[j]);
++                if (top[j]) {
++                    // TODO: Copy directly to the output?
++                    dst_row[out_idx + bit_count_ex] = v[j];
+                 }
+             }
+-
+-            uint bit_count_ex = subgroupBallotExclusiveBitCount(b);
+-            if (top) {
+-                // TODO: Copy directly to the output?
+-                dst_row[out_idx + bit_count_ex] = v;
+-            }
+         } else {
+-            bool top = f2ui(intBitsToFloat(v.y)) > range_min;
+-            bool eq_min = f2ui(intBitsToFloat(v.y)) == range_min;
+-            uvec4 b_top = subgroupBallot(top);
+-            uvec4 b_eq_min = subgroupBallot(eq_min);
+-            uint bit_count_top = subgroupBallotBitCount(b_top);
+-            uint bit_count_eq_min = subgroupBallotBitCount(b_eq_min);
+-            if ((tid % SUBGROUP_SIZE) == 0) {
+-                offset_partials[tid / SUBGROUP_SIZE] = bit_count_top;
+-                eq_min_partials[tid / SUBGROUP_SIZE] = bit_count_eq_min;
++            bool top[VALUES_PER_THREAD];
++            bool eq_min[VALUES_PER_THREAD];
++            uvec4 b_top[VALUES_PER_THREAD];
++            uvec4 b_eq_min[VALUES_PER_THREAD];
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                top[j] = fy[j] > range_min;
++                eq_min[j] = fy[j] == range_min;
++                b_top[j] = subgroupBallot(top[j]);
++                b_eq_min[j] = subgroupBallot(eq_min[j]);
++                uint bit_count_top = subgroupBallotBitCount(b_top[j]);
++                uint bit_count_eq_min = subgroupBallotBitCount(b_eq_min[j]);
++                if (gl_SubgroupInvocationID == 0) {
++                    partials[j * NUM_SUBGROUPS + gl_SubgroupID] = bit_count_top;
++                    partials[NUM_PARTIALS + j * NUM_SUBGROUPS + gl_SubgroupID] = bit_count_eq_min;
++                }
+             }
+             barrier();
++            // range_min values are stored at the end, because their counts come after all the others
++            scan_partials(2 * NUM_PARTIALS);
++            barrier();
+ 
+-            uint out_idx = 0;
+-            uint eq_min_base = 0;
+-            uint eq_min_idx = 0;
+-            [[unroll]] for (int i = 0; i < BLOCK_SIZE / SUBGROUP_SIZE; ++i) {
+-                if (i < tid / SUBGROUP_SIZE) {
+-                    out_idx += offset_partials[i];
+-                    eq_min_idx += eq_min_partials[i];
+-                }
+-                eq_min_base += offset_partials[i];
+-            }
+-            // range_min values are stored at the end
+-            eq_min_idx += eq_min_base;
++            [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++                uint out_idx = partials[j * NUM_SUBGROUPS + gl_SubgroupID];
++                uint eq_min_idx = partials[NUM_PARTIALS + j * NUM_SUBGROUPS + gl_SubgroupID];
+ 
+-            uint bit_count_ex_top = subgroupBallotExclusiveBitCount(b_top);
+-            uint bit_count_ex_eq_min = subgroupBallotExclusiveBitCount(b_eq_min);
+-            if (top) {
+-                // TODO: Copy directly to the output?
+-                dst_row[out_idx + bit_count_ex_top] = v;
+-            }
+-            if (eq_min && eq_min_idx + bit_count_ex_eq_min < p.k) {
+-                dst_row[eq_min_idx + bit_count_ex_eq_min] = v;
++                uint bit_count_ex_top = subgroupBallotExclusiveBitCount(b_top[j]);
++                uint bit_count_ex_eq_min = subgroupBallotExclusiveBitCount(b_eq_min[j]);
++                if (top[j]) {
++                    // TODO: Copy directly to the output?
++                    dst_row[out_idx + bit_count_ex_top] = v[j];
++                }
++                if (eq_min[j] && eq_min_idx + bit_count_ex_eq_min < p.k) {
++                    dst_row[eq_min_idx + bit_count_ex_eq_min] = v[j];
++                }
+             }
+         }
+ 
+         barrier();
+     }
+ 
+-    if (tid < p.k) {
+-        if (p.last_pass != 0) {
+-            if (gl_GlobalInvocationID.x < p.ncols_input) {
+-                const uint row_offset = row * p.k;
+-                data_d[row_offset + tid] = dst_row[tid].x;
+-            }
+-        } else {
+-            if (gl_WorkGroupID.x * p.k + tid < p.ncols_output) {
+-                const uint row_offset = row * p.ncols_output + gl_WorkGroupID.x * p.k;
+-                data_t[row_offset + tid] = dst_row[tid];
++    [[unroll]] for (int j = 0; j < VALUES_PER_THREAD; ++j) {
++        const int idx = tid + j * BLOCK_SIZE;
++        if (idx < p.k) {
++            if (p.last_pass != 0) {
++                if (gl_WorkGroupID.x * BLOCK_VALUES + idx < p.ncols_input) {
++                    const uint row_offset = row * p.k;
++                    data_d[row_offset + idx] = dst_row[idx].x;
++                }
++            } else {
++                if (gl_WorkGroupID.x * p.k + idx < p.ncols_output) {
++                    const uint row_offset = row * p.ncols_output + gl_WorkGroupID.x * p.k;
++                    data_t[row_offset + idx] = dst_row[idx];
++                }
+             }
+         }
+     }
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 9919741..a1f6e32 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -867,12 +867,19 @@ void process_shaders() {
+ 
+         shader = (tname == "f32" || tname == "f16" || tname == "bf16" || tname == "f8_e4m3") ? "get_rows.comp" : "get_rows_quant.comp";
+ 
++        // f32 and f16 rows can also be copied four values at a time
++        std::map<std::string, std::string> vec4_f16_dst, vec4_f32_dst;
++        if (tname == "f32" || tname == "f16") {
++            const std::string a_vec4 = tname == "f32" ? "vec4" : "f16vec4";
++            vec4_f16_dst = {{"A_TYPE_VEC4", a_vec4}, {"D_TYPE_VEC4", "f16vec4"}};
++            vec4_f32_dst = {{"A_TYPE_VEC4", a_vec4}, {"D_TYPE_VEC4", "vec4"}};
++        }
+         if (tname == "f16") {
+-            string_to_spv("get_rows_" + tname, shader, merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float16_t"}, {"OPTIMIZATION_ERROR_WORKAROUND", "1"}}));
++            string_to_spv("get_rows_" + tname, shader, merge_maps(merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float16_t"}, {"OPTIMIZATION_ERROR_WORKAROUND", "1"}}), vec4_f16_dst));
+         } else {
+-            string_to_spv("get_rows_" + tname, shader, merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float16_t"}}));
++            string_to_spv("get_rows_" + tname, shader, merge_maps(merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float16_t"}}), vec4_f16_dst));
+         }
+-        string_to_spv("get_rows_" + tname + "_f32", shader, merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float"}}));
++        string_to_spv("get_rows_" + tname + "_f32", shader, merge_maps(merge_maps(base_dict, {{"TEMP_TYPE", "FLOAT_TYPE"}, {data_a_key, "1"}, {"B_TYPE", "int"}, {"D_TYPE", "float"}}), vec4_f32_dst));
+     }
+ 
+     string_to_spv("get_rows_i32", "get_rows.comp", {{"TEMP_TYPE", "uint"}, {"A_TYPE", "uint"}, {"B_TYPE", "int"}, {"D_TYPE", "uint"}});
+@@ -1283,6 +1290,8 @@ void process_shaders() {
+     string_to_spv("conv2d_dw_cwhn_f32", "conv2d_dw.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"CWHN", "1"}}));
+     string_to_spv("conv2d_dw_whcn_f16_f32", "conv2d_dw.comp", merge_maps(base_dict, {{"A_TYPE", "float16_t"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"WHCN", "1"}}));
+     string_to_spv("conv2d_dw_cwhn_f16_f32", "conv2d_dw.comp", merge_maps(base_dict, {{"A_TYPE", "float16_t"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"CWHN", "1"}}));
++    string_to_spv("conv2d_dw_whcn_bf16_f32", "conv2d_dw.comp", merge_maps(base_dict, {{"A_TYPE", "uint16_t"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"DATA_A_BF16", "1"}, {"WHCN", "1"}}));
++    string_to_spv("conv2d_dw_cwhn_bf16_f32", "conv2d_dw.comp", merge_maps(base_dict, {{"A_TYPE", "uint16_t"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"DATA_A_BF16", "1"}, {"CWHN", "1"}}));
+ 
+     string_to_spv("roll_f32", "roll.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"D_TYPE", "float"}}));
+ 
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index dff523f..b2d3233 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -13271,6 +13271,15 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+             }
+         }
+     }
++    // i32 rows longer than one 512-wide workgroup
++    for (int n : {600, 1500}) {
++        test_cases.emplace_back(new test_get_rows(GGML_TYPE_I32, n, 5, 4, 1, 1, false, false));
++        test_cases.emplace_back(new test_get_rows(GGML_TYPE_I32, n, 5, 4, 2, 1, true, true, 3));
++    }
++    // quantized rows shorter than one workgroup
++    test_cases.emplace_back(new test_get_rows(GGML_TYPE_Q8_0, 96, 70, 50, 1, 1, true));
++    test_cases.emplace_back(new test_get_rows(GGML_TYPE_Q4_K, 512, 70, 50, 2, 1, false));
++    test_cases.emplace_back(new test_get_rows(GGML_TYPE_IQ2_XXS, 256, 70, 50, 1, 1, false));
+     test_cases.emplace_back(new test_get_rows(GGML_TYPE_F32, 256, 8, 2, 1, 1, false, true, 3));
+     test_cases.emplace_back(new test_get_rows(GGML_TYPE_F16, 256, 8, 2, 1, 1, false, true, 3));
+     for (int n : { 31, 33, 64, 128, 256 }) {
+@@ -15054,6 +15063,16 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+         test_cases.emplace_back(new test_mul_mat_id(type_a, GGML_TYPE_F32, 8, 1, false, 512, 1, 256));
+     }
+ 
++    // K-quant mat-vec with less superblocks per row than groups of threads, m = 70 leaves a partial last workgroup
++    for (ggml_type type_a : {GGML_TYPE_Q2_K, GGML_TYPE_Q3_K, GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K}) {
++        for (int64_t k : {256, 512, 768}) {
++            for (int n : {1, 2, 8}) {
++                test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, 70, n, k, {1, 1}, {1, 1}));
++            }
++            test_cases.emplace_back(new test_mul_mat_id(type_a, GGML_TYPE_F32, 8, 4, false, 70, 2, k));
++        }
++    }
++
+     for (ggml_type type_a : other_types) {
+         for (ggml_type type_b : {GGML_TYPE_F32}) {
+             if (ggml_blck_size(type_a) != 256) {
+@@ -16928,6 +16947,10 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_perf() {
+     for (int r : {1, 2048}) {
+         test_cases.emplace_back(new test_get_rows(GGML_TYPE_F16, 2560, 65536, r, 1, 1, false));
+     }
++    // short rows: the qwen4exp QSA pooled-key gather reads 128 of every 256 idx cache columns
++    for (int r : {512, 8256}) {
++        test_cases.emplace_back(new test_get_rows(GGML_TYPE_F16, 128, 33024, r, 1, 1, false, true, 128));
++    }
+ 
+     // LoRA at prefill: B is [rank, n_out], so K = rank
+     for (int64_t k : {16, 32, 48, 64}) {
+@@ -17586,6 +17609,16 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_perf() {
+             test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {cols, nrows, 1, 1}, 2048, true));
+         }
+     }
++    // qwen4exp pooled indexer: k = min(n_pool, 512) of n_pool = n_kv/4 pooled keys, one row per token
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {   192,   1, 1, 1},  192)); // short context: every pool
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {  1088,   1, 1, 1},  512)); // 4k context
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {  8256,   1, 1, 1},  512)); // 32k decode
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, { 32832,   1, 1, 1},  512)); // 128k decode
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {131136,   1, 1, 1},  512)); // 512k decode
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, { 32832,   8, 1, 1},  512)); // 128k, 8-token batch
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {  8384, 512, 1, 1},  512)); // 32k prefill
++    // large k with a row of just over 4096 values
++    test_cases.emplace_back(new test_top_k(GGML_TYPE_F32, {  4160,   1, 1, 1}, 1000));
+     for (int n_tps : {1, 16, 64}) {
+         test_cases.emplace_back(new test_topk_qsa(516, 33024, n_tps, 1, 2051, true));
+         test_cases.emplace_back(new test_topk_qsa(2064, 132096, n_tps, 1, 2051, true));

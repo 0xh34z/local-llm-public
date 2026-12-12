@@ -1,0 +1,3050 @@
+{
+  "phase": "server-flags",
+  "backend": "vulkan",
+  "runs": [
+    {
+      "label": "lzm-auto-mtp2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "auto",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 11.02,
+      "sensors_start": {
+        "ts": 1797090092.36,
+        "ac_online": true,
+        "battery_pct": 84,
+        "battery_status": "Charging",
+        "gpu_temp_c": 46.0,
+        "gpu_power_w": 6.68,
+        "gpu_sclk": "1: 739Mhz *",
+        "gpu_mclk": "0: 1000Mhz *",
+        "gpu_fclk": "0: 500Mhz *",
+        "mem_avail_mib": 27039
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943241,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.699,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 516.195,
+            "prompt_per_token_ms": 19.118333333333336,
+            "prompt_per_second": 52.30581466306337,
+            "predicted_n": 3,
+            "predicted_ms": 179.723,
+            "predicted_per_token_ms": 89.8615,
+            "predicted_per_second": 11.128236230198693,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090103.38,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 57.0,
+            "gpu_power_w": 20.21,
+            "gpu_sclk": "1: 844Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15497
+          },
+          "sensors_after": {
+            "ts": 1797090104.08,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.93,
+            "gpu_sclk": "1: 1803Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15188
+          },
+          "proc_delta": {
+            "minflt": 41556,
+            "majflt": 0,
+            "vm_rss_mib": 11385
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 5.971,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 443.683,
+            "prompt_per_token_ms": 12.676657142857144,
+            "prompt_per_second": 78.88514998320873,
+            "predicted_n": 192,
+            "predicted_ms": 5524.95,
+            "predicted_per_token_ms": 28.926439790575916,
+            "predicted_per_second": 34.57044860134481,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090104.08,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.93,
+            "gpu_sclk": "1: 1803Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15188
+          },
+          "sensors_after": {
+            "ts": 1797090110.05,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 35.03,
+            "gpu_sclk": "1: 2973Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15169
+          },
+          "proc_delta": {
+            "minflt": 34979,
+            "majflt": 0,
+            "vm_rss_mib": 11382
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.965,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 481.884,
+            "prompt_per_token_ms": 10.475739130434784,
+            "prompt_per_second": 95.4586581002897,
+            "predicted_n": 320,
+            "predicted_ms": 11448.84,
+            "predicted_per_token_ms": 35.889780564263326,
+            "predicted_per_second": 27.86308481907337,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090110.06,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 35.03,
+            "gpu_sclk": "1: 2973Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15169
+          },
+          "sensors_after": {
+            "ts": 1797090122.02,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 34.65,
+            "gpu_sclk": "1: 2948Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14956
+          },
+          "proc_delta": {
+            "minflt": 55992,
+            "majflt": 0,
+            "vm_rss_mib": 11595
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.473,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17380.069,
+            "prompt_per_token_ms": 3.460097352179972,
+            "prompt_per_second": 289.0092093420343,
+            "predicted_n": 320,
+            "predicted_ms": 10058.098,
+            "predicted_per_token_ms": 31.53008777429467,
+            "predicted_per_second": 31.71573790591422,
+            "draft_n": 226,
+            "draft_n_accepted": 206
+          },
+          "text_sha256": "aa0297fc52ae8542",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090122.02,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 34.65,
+            "gpu_sclk": "1: 2948Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14956
+          },
+          "sensors_after": {
+            "ts": 1797090149.5,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 34.97,
+            "gpu_sclk": "1: 2969Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14612
+          },
+          "proc_delta": {
+            "minflt": 80933,
+            "majflt": 93,
+            "vm_rss_mib": 11901
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090150.19,
+        "ac_online": true,
+        "battery_pct": 84,
+        "battery_status": "Charging",
+        "gpu_temp_c": 66.0,
+        "gpu_power_w": 28.74,
+        "gpu_sclk": "1: 2509Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27013
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2945995,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.695,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 512.625,
+            "prompt_per_token_ms": 18.98611111111111,
+            "prompt_per_second": 52.67008046817849,
+            "predicted_n": 3,
+            "predicted_ms": 178.95,
+            "predicted_per_token_ms": 89.475,
+            "predicted_per_second": 11.176306230790724,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090161.2,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 64.0,
+            "gpu_power_w": 21.9,
+            "gpu_sclk": "1: 805Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15500
+          },
+          "sensors_after": {
+            "ts": 1797090161.9,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 31.12,
+            "gpu_sclk": "1: 1785Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15204
+          },
+          "proc_delta": {
+            "minflt": 41559,
+            "majflt": 0,
+            "vm_rss_mib": 11385
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 5.971,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 442.802,
+            "prompt_per_token_ms": 12.651485714285714,
+            "prompt_per_second": 79.04210008084877,
+            "predicted_n": 192,
+            "predicted_ms": 5525.647,
+            "predicted_per_token_ms": 28.9300890052356,
+            "predicted_per_second": 34.56608791694439,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090161.9,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 31.12,
+            "gpu_sclk": "1: 1785Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15204
+          },
+          "sensors_after": {
+            "ts": 1797090167.87,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 35.05,
+            "gpu_sclk": "1: 2965Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15149
+          },
+          "proc_delta": {
+            "minflt": 34977,
+            "majflt": 0,
+            "vm_rss_mib": 11386
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.908,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 482.343,
+            "prompt_per_token_ms": 10.485717391304348,
+            "prompt_per_second": 95.36781916602914,
+            "predicted_n": 320,
+            "predicted_ms": 11392.536,
+            "predicted_per_token_ms": 35.713278996865206,
+            "predicted_per_second": 28.000789288706223,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090167.87,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 35.05,
+            "gpu_sclk": "1: 2965Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15149
+          },
+          "sensors_after": {
+            "ts": 1797090179.78,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 34.66,
+            "gpu_sclk": "1: 2949Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14922
+          },
+          "proc_delta": {
+            "minflt": 55992,
+            "majflt": 0,
+            "vm_rss_mib": 11599
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.496,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17393.611,
+            "prompt_per_token_ms": 3.4627933505872988,
+            "prompt_per_second": 288.78419782988135,
+            "predicted_n": 320,
+            "predicted_ms": 10069.23,
+            "predicted_per_token_ms": 31.564984326018806,
+            "predicted_per_second": 31.680674689127176,
+            "draft_n": 226,
+            "draft_n_accepted": 206
+          },
+          "text_sha256": "aa0297fc52ae8542",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090179.78,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 34.66,
+            "gpu_sclk": "1: 2949Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14922
+          },
+          "sensors_after": {
+            "ts": 1797090207.28,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 35.0,
+            "gpu_sclk": "1: 2968Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14603
+          },
+          "proc_delta": {
+            "minflt": 80930,
+            "majflt": 95,
+            "vm_rss_mib": 11904
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp0",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090207.97,
+        "ac_online": true,
+        "battery_pct": 84,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 28.61,
+        "gpu_sclk": "1: 2512Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27020
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11196,
+        "vm_swap_mib": 0,
+        "minflt": 2924452,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.507,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 451.617,
+            "prompt_per_token_ms": 16.726555555555557,
+            "prompt_per_second": 59.78517194879732,
+            "predicted_n": 2,
+            "predicted_ms": 52.839,
+            "predicted_per_token_ms": 52.839,
+            "predicted_per_second": 18.925414939722554
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797090218.98,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 64.0,
+            "gpu_power_w": 20.91,
+            "gpu_sclk": "1: 872Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15511
+          },
+          "sensors_after": {
+            "ts": 1797090219.49,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 87.0,
+            "gpu_power_w": 28.66,
+            "gpu_sclk": "1: 1618Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15431
+          },
+          "proc_delta": {
+            "minflt": 35029,
+            "majflt": 0,
+            "vm_rss_mib": 11328
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 9.388,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 411.402,
+            "prompt_per_token_ms": 11.754342857142857,
+            "prompt_per_second": 85.07493886757965,
+            "predicted_n": 192,
+            "predicted_ms": 8973.999,
+            "predicted_per_token_ms": 46.98428795811518,
+            "predicted_per_second": 21.283710862905156
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090219.49,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 87.0,
+            "gpu_power_w": 28.66,
+            "gpu_sclk": "1: 1618Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15431
+          },
+          "sensors_after": {
+            "ts": 1797090228.88,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 35.09,
+            "gpu_sclk": "2: 3000Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15357
+          },
+          "proc_delta": {
+            "minflt": 33597,
+            "majflt": 0,
+            "vm_rss_mib": 11332
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 15.541,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 452.32,
+            "prompt_per_token_ms": 9.833043478260869,
+            "prompt_per_second": 101.69791298195966,
+            "predicted_n": 320,
+            "predicted_ms": 15065.399,
+            "predicted_per_token_ms": 47.22695611285266,
+            "predicted_per_second": 21.174347921352766
+          },
+          "text_sha256": "45411215447e465f",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 bucket.py          # Core token-bucket implementation\n\u251c\u2500\u2500 limiter.py         # Per-",
+          "sensors_before": {
+            "ts": 1797090228.88,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 35.09,
+            "gpu_sclk": "2: 3000Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15357
+          },
+          "sensors_after": {
+            "ts": 1797090244.42,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 35.17,
+            "gpu_sclk": "2: 3000Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15160
+          },
+          "proc_delta": {
+            "minflt": 51581,
+            "majflt": 0,
+            "vm_rss_mib": 11529
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 31.995,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 16396.899,
+            "prompt_per_token_ms": 3.2643637268564607,
+            "prompt_per_second": 306.33841191557013,
+            "predicted_n": 320,
+            "predicted_ms": 15572.19,
+            "predicted_per_token_ms": 48.81564263322884,
+            "predicted_per_second": 20.48523682282325
+          },
+          "text_sha256": "8460d925a8afbead",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090244.42,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 35.17,
+            "gpu_sclk": "2: 3000Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15160
+          },
+          "sensors_after": {
+            "ts": 1797090276.42,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 34.64,
+            "gpu_sclk": "1: 2987Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14880
+          },
+          "proc_delta": {
+            "minflt": 74103,
+            "majflt": 55,
+            "vm_rss_mib": 11809
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "1"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090277.06,
+        "ac_online": true,
+        "battery_pct": 84,
+        "battery_status": "Charging",
+        "gpu_temp_c": 69.0,
+        "gpu_power_w": 29.28,
+        "gpu_sclk": "1: 2555Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27054
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943216,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.652,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 504.573,
+            "prompt_per_token_ms": 18.68788888888889,
+            "prompt_per_second": 53.51059212442997,
+            "predicted_n": 3,
+            "predicted_ms": 144.675,
+            "predicted_per_token_ms": 72.3375,
+            "predicted_per_second": 13.824088474166233,
+            "draft_n": 2,
+            "draft_n_accepted": 1
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090288.07,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 24.19,
+            "gpu_sclk": "1: 833Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15516
+          },
+          "sensors_after": {
+            "ts": 1797090288.72,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 31.54,
+            "gpu_sclk": "1: 1752Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15194
+          },
+          "proc_delta": {
+            "minflt": 41744,
+            "majflt": 0,
+            "vm_rss_mib": 11392
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.977,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 448.155,
+            "prompt_per_token_ms": 12.80442857142857,
+            "prompt_per_second": 78.09797949370196,
+            "predicted_n": 192,
+            "predicted_ms": 6525.79,
+            "predicted_per_token_ms": 34.166439790575915,
+            "predicted_per_second": 29.268487033753768,
+            "draft_n": 96,
+            "draft_n_accepted": 95
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090288.73,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 86.0,
+            "gpu_power_w": 31.54,
+            "gpu_sclk": "1: 1752Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15194
+          },
+          "sensors_after": {
+            "ts": 1797090295.7,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 34.16,
+            "gpu_sclk": "1: 2980Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15138
+          },
+          "proc_delta": {
+            "minflt": 34163,
+            "majflt": 0,
+            "vm_rss_mib": 11392
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 12.38,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 487.128,
+            "prompt_per_token_ms": 10.589739130434783,
+            "prompt_per_second": 94.43103250069798,
+            "predicted_n": 320,
+            "predicted_ms": 11861.259,
+            "predicted_per_token_ms": 37.18263009404389,
+            "predicted_per_second": 26.894278254947473,
+            "draft_n": 174,
+            "draft_n_accepted": 144
+          },
+          "text_sha256": "9956cf8f09a945c2",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797090295.7,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 80.0,
+            "gpu_power_w": 34.16,
+            "gpu_sclk": "1: 2980Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15138
+          },
+          "sensors_after": {
+            "ts": 1797090308.08,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 33.8,
+            "gpu_sclk": "1: 2963Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14920
+          },
+          "proc_delta": {
+            "minflt": 53842,
+            "majflt": 0,
+            "vm_rss_mib": 11598
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 29.062,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17621.834,
+            "prompt_per_token_ms": 3.508228946844515,
+            "prompt_per_second": 285.0441106186791,
+            "predicted_n": 320,
+            "predicted_ms": 11409.42,
+            "predicted_per_token_ms": 35.76620689655172,
+            "predicted_per_second": 27.95935288559804,
+            "draft_n": 161,
+            "draft_n_accepted": 157
+          },
+          "text_sha256": "bce41c745421f873",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090308.09,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 33.8,
+            "gpu_sclk": "1: 2963Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14920
+          },
+          "sensors_after": {
+            "ts": 1797090337.15,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 32.56,
+            "gpu_sclk": "1: 2937Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14655
+          },
+          "proc_delta": {
+            "minflt": 78892,
+            "majflt": 94,
+            "vm_rss_mib": 11895
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp3",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090337.84,
+        "ac_online": true,
+        "battery_pct": 84,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 27.75,
+        "gpu_sclk": "1: 2485Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27044
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943284,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.729,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 511.428,
+            "prompt_per_token_ms": 18.941777777777776,
+            "prompt_per_second": 52.79335507637438,
+            "predicted_n": 3,
+            "predicted_ms": 214.415,
+            "predicted_per_token_ms": 107.2075,
+            "predicted_per_second": 9.32770561761071,
+            "draft_n": 6,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090348.85,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 24.86,
+            "gpu_sclk": "1: 855Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15454
+          },
+          "sensors_after": {
+            "ts": 1797090349.58,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 32.4,
+            "gpu_sclk": "1: 1851Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15175
+          },
+          "proc_delta": {
+            "minflt": 43692,
+            "majflt": 0,
+            "vm_rss_mib": 11399
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 5.602,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 464.588,
+            "prompt_per_token_ms": 13.273942857142858,
+            "prompt_per_second": 75.33556613601729,
+            "predicted_n": 192,
+            "predicted_ms": 5135.183,
+            "predicted_per_token_ms": 26.885774869109948,
+            "predicted_per_second": 37.194390151237066,
+            "draft_n": 147,
+            "draft_n_accepted": 141
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090349.58,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 32.4,
+            "gpu_sclk": "1: 1851Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15175
+          },
+          "sensors_after": {
+            "ts": 1797090355.19,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 32.64,
+            "gpu_sclk": "1: 2837Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15133
+          },
+          "proc_delta": {
+            "minflt": 35791,
+            "majflt": 0,
+            "vm_rss_mib": 11399
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 10.473,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 496.33,
+            "prompt_per_token_ms": 10.789782608695651,
+            "prompt_per_second": 92.6802732053271,
+            "predicted_n": 320,
+            "predicted_ms": 9948.051,
+            "predicted_per_token_ms": 31.185112852664574,
+            "predicted_per_second": 32.06658269041846,
+            "draft_n": 287,
+            "draft_n_accepted": 223
+          },
+          "text_sha256": "06d39fe421b035ee",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_lim",
+          "sensors_before": {
+            "ts": 1797090355.19,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 32.64,
+            "gpu_sclk": "1: 2837Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15133
+          },
+          "sensors_after": {
+            "ts": 1797090365.66,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 33.23,
+            "gpu_sclk": "1: 2861Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14922
+          },
+          "proc_delta": {
+            "minflt": 57456,
+            "majflt": 0,
+            "vm_rss_mib": 11617
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.164,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17621.442,
+            "prompt_per_token_ms": 3.5081509058331672,
+            "prompt_per_second": 285.05045160322294,
+            "predicted_n": 320,
+            "predicted_ms": 9508.178,
+            "predicted_per_token_ms": 29.806200626959246,
+            "predicted_per_second": 33.55006605892317,
+            "draft_n": 264,
+            "draft_n_accepted": 230
+          },
+          "text_sha256": "aa0297fc52ae8542",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090365.66,
+            "ac_online": true,
+            "battery_pct": 84,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 33.23,
+            "gpu_sclk": "1: 2861Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14922
+          },
+          "sensors_after": {
+            "ts": 1797090392.83,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 33.07,
+            "gpu_sclk": "1: 2869Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14619
+          },
+          "proc_delta": {
+            "minflt": 79078,
+            "majflt": 98,
+            "vm_rss_mib": 11918
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp4",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "4"
+      ],
+      "load_s": 12.02,
+      "sensors_start": {
+        "ts": 1797090393.52,
+        "ac_online": true,
+        "battery_pct": 85,
+        "battery_status": "Charging",
+        "gpu_temp_c": 67.0,
+        "gpu_power_w": 27.61,
+        "gpu_sclk": "1: 2446Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26992
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11230,
+        "vm_swap_mib": 0,
+        "minflt": 2943951,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 1.07,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 509.099,
+            "prompt_per_token_ms": 18.85551851851852,
+            "prompt_per_second": 53.034871410079376,
+            "predicted_n": 3,
+            "predicted_ms": 557.674,
+            "predicted_per_token_ms": 278.837,
+            "predicted_per_second": 3.586324626932581,
+            "draft_n": 8,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090405.54,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 62.0,
+            "gpu_power_w": 13.61,
+            "gpu_sclk": "1: 703Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15481
+          },
+          "sensors_after": {
+            "ts": 1797090406.61,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 26.35,
+            "gpu_sclk": "1: 1622Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15114
+          },
+          "proc_delta": {
+            "minflt": 50145,
+            "majflt": 0,
+            "vm_rss_mib": 11415
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 5.419,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 435.248,
+            "prompt_per_token_ms": 12.435657142857142,
+            "prompt_per_second": 80.41392493474984,
+            "predicted_n": 192,
+            "predicted_ms": 4980.636,
+            "predicted_per_token_ms": 26.076628272251313,
+            "predicted_per_second": 38.34851613328097,
+            "draft_n": 162,
+            "draft_n_accepted": 150
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090406.61,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 85.0,
+            "gpu_power_w": 26.35,
+            "gpu_sclk": "1: 1622Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15114
+          },
+          "sensors_after": {
+            "ts": 1797090412.03,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.97,
+            "gpu_sclk": "1: 2858Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15013
+          },
+          "proc_delta": {
+            "minflt": 36648,
+            "majflt": 0,
+            "vm_rss_mib": 11415
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 10.885,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 494.028,
+            "prompt_per_token_ms": 10.739739130434783,
+            "prompt_per_second": 93.11213129620182,
+            "predicted_n": 320,
+            "predicted_ms": 10358.448,
+            "predicted_per_token_ms": 32.47162382445141,
+            "predicted_per_second": 30.79611926419865,
+            "draft_n": 340,
+            "draft_n_accepted": 234
+          },
+          "text_sha256": "66f131ad0d975e2f",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_lim",
+          "sensors_before": {
+            "ts": 1797090412.03,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.97,
+            "gpu_sclk": "1: 2858Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15013
+          },
+          "sensors_after": {
+            "ts": 1797090422.91,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 32.19,
+            "gpu_sclk": "1: 2882Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14860
+          },
+          "proc_delta": {
+            "minflt": 57755,
+            "majflt": 0,
+            "vm_rss_mib": 11636
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.747,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17727.96,
+            "prompt_per_token_ms": 3.529356957993231,
+            "prompt_per_second": 283.33773316275534,
+            "predicted_n": 320,
+            "predicted_ms": 9986.765,
+            "predicted_per_token_ms": 31.306473354231972,
+            "predicted_per_second": 31.94227560175893,
+            "draft_n": 312,
+            "draft_n_accepted": 241
+          },
+          "text_sha256": "0ea106fee26a8216",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090422.92,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 32.19,
+            "gpu_sclk": "1: 2882Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14860
+          },
+          "sensors_after": {
+            "ts": 1797090450.66,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.5,
+            "gpu_sclk": "1: 2873Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14561
+          },
+          "proc_delta": {
+            "minflt": 77974,
+            "majflt": 94,
+            "vm_rss_mib": 11932
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-ngram-mod-mtp2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "ngram-mod,draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090451.35,
+        "ac_online": true,
+        "battery_pct": 85,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 26.71,
+        "gpu_sclk": "1: 2442Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26987
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11246,
+        "vm_swap_mib": 0,
+        "minflt": 2947988,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.687,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 503.688,
+            "prompt_per_token_ms": 18.65511111111111,
+            "prompt_per_second": 53.60461237909182,
+            "predicted_n": 3,
+            "predicted_ms": 180.381,
+            "predicted_per_token_ms": 90.1905,
+            "predicted_per_second": 11.087642268309855,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090462.37,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 25.51,
+            "gpu_sclk": "1: 862Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15433
+          },
+          "sensors_after": {
+            "ts": 1797090463.05,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 31.35,
+            "gpu_sclk": "1: 1819Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15179
+          },
+          "proc_delta": {
+            "minflt": 41514,
+            "majflt": 0,
+            "vm_rss_mib": 11393
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.028,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 460.651,
+            "prompt_per_token_ms": 13.161457142857143,
+            "prompt_per_second": 75.97942911227805,
+            "predicted_n": 192,
+            "predicted_ms": 5565.045,
+            "predicted_per_token_ms": 29.136361256544504,
+            "predicted_per_second": 34.32137565823816,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090463.06,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 31.35,
+            "gpu_sclk": "1: 1819Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15179
+          },
+          "sensors_after": {
+            "ts": 1797090469.08,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.78,
+            "gpu_sclk": "1: 2869Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15152
+          },
+          "proc_delta": {
+            "minflt": 35682,
+            "majflt": 0,
+            "vm_rss_mib": 11396
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.972,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 491.61,
+            "prompt_per_token_ms": 10.687173913043479,
+            "prompt_per_second": 93.5701063851427,
+            "predicted_n": 320,
+            "predicted_ms": 11447.341,
+            "predicted_per_token_ms": 35.88508150470219,
+            "predicted_per_second": 27.866733418703962,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090469.09,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.78,
+            "gpu_sclk": "1: 2869Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15152
+          },
+          "sensors_after": {
+            "ts": 1797090481.06,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 31.54,
+            "gpu_sclk": "1: 2860Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14925
+          },
+          "proc_delta": {
+            "minflt": 55112,
+            "majflt": 0,
+            "vm_rss_mib": 11606
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 28.39,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17693.197,
+            "prompt_per_token_ms": 3.5224361935098547,
+            "prompt_per_second": 283.89442563715306,
+            "predicted_n": 320,
+            "predicted_ms": 10663.293,
+            "predicted_per_token_ms": 33.42725078369906,
+            "predicted_per_second": 29.915711778716013,
+            "draft_n": 360,
+            "draft_n_accepted": 229
+          },
+          "text_sha256": "d81a2f010c7aa0a3",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090481.06,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 31.54,
+            "gpu_sclk": "1: 2860Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14925
+          },
+          "sensors_after": {
+            "ts": 1797090509.45,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 31.14,
+            "gpu_sclk": "1: 2845Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14448
+          },
+          "proc_delta": {
+            "minflt": 107137,
+            "majflt": 96,
+            "vm_rss_mib": 12012
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-ngram-mod-mtp3",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "ngram-mod,draft-mtp",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090510.14,
+        "ac_online": true,
+        "battery_pct": 85,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 27.05,
+        "gpu_sclk": "1: 2444Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27024
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11254,
+        "vm_swap_mib": 0,
+        "minflt": 2947384,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.729,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 509.117,
+            "prompt_per_token_ms": 18.856185185185186,
+            "prompt_per_second": 53.032996344651615,
+            "predicted_n": 3,
+            "predicted_ms": 216.227,
+            "predicted_per_token_ms": 108.1135,
+            "predicted_per_second": 9.249538679258372,
+            "draft_n": 6,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090521.15,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 25.28,
+            "gpu_sclk": "1: 860Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15431
+          },
+          "sensors_after": {
+            "ts": 1797090521.88,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 31.34,
+            "gpu_sclk": "1: 1862Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15067
+          },
+          "proc_delta": {
+            "minflt": 42558,
+            "majflt": 0,
+            "vm_rss_mib": 11405
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 5.641,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 477.412,
+            "prompt_per_token_ms": 13.640342857142857,
+            "prompt_per_second": 73.31194021097082,
+            "predicted_n": 192,
+            "predicted_ms": 5160.869,
+            "predicted_per_token_ms": 27.020256544502615,
+            "predicted_per_second": 37.009271113062546,
+            "draft_n": 147,
+            "draft_n_accepted": 141
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090521.89,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 31.34,
+            "gpu_sclk": "1: 1862Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15067
+          },
+          "sensors_after": {
+            "ts": 1797090527.53,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 31.08,
+            "gpu_sclk": "1: 2795Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15064
+          },
+          "proc_delta": {
+            "minflt": 35806,
+            "majflt": 0,
+            "vm_rss_mib": 11405
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 10.528,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 498.775,
+            "prompt_per_token_ms": 10.842934782608696,
+            "prompt_per_second": 92.22595358628641,
+            "predicted_n": 320,
+            "predicted_ms": 9998.171,
+            "predicted_per_token_ms": 31.342228840125394,
+            "predicted_per_second": 31.905835577327093,
+            "draft_n": 287,
+            "draft_n_accepted": 223
+          },
+          "text_sha256": "06d39fe421b035ee",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_lim",
+          "sensors_before": {
+            "ts": 1797090527.53,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 31.08,
+            "gpu_sclk": "1: 2795Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15064
+          },
+          "sensors_after": {
+            "ts": 1797090538.06,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.14,
+            "gpu_sclk": "1: 2801Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14860
+          },
+          "proc_delta": {
+            "minflt": 58037,
+            "majflt": 0,
+            "vm_rss_mib": 11625
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 27.634,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17754.52,
+            "prompt_per_token_ms": 3.53464463468047,
+            "prompt_per_second": 282.91387207313966,
+            "predicted_n": 320,
+            "predicted_ms": 9847.071,
+            "predicted_per_token_ms": 30.868561128526647,
+            "predicted_per_second": 32.39541991725255,
+            "draft_n": 381,
+            "draft_n_accepted": 250
+          },
+          "text_sha256": "724bb65836a95f69",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090538.06,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 78.0,
+            "gpu_power_w": 31.14,
+            "gpu_sclk": "1: 2801Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14860
+          },
+          "sensors_after": {
+            "ts": 1797090565.69,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.89,
+            "gpu_sclk": "1: 2793Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14439
+          },
+          "proc_delta": {
+            "minflt": 99429,
+            "majflt": 92,
+            "vm_rss_mib": 11998
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-ngram-cache-mtp2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "ngram-cache,draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090566.38,
+        "ac_online": true,
+        "battery_pct": 85,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 26.42,
+        "gpu_sclk": "1: 2400Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26968
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943248,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.869,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 510.1,
+            "prompt_per_token_ms": 18.892592592592592,
+            "prompt_per_second": 52.93079788276808,
+            "predicted_n": 3,
+            "predicted_ms": 356.222,
+            "predicted_per_token_ms": 178.111,
+            "predicted_per_second": 5.614476365861738,
+            "draft_n": 10,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090577.4,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 25.04,
+            "gpu_sclk": "1: 863Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15494
+          },
+          "sensors_after": {
+            "ts": 1797090578.27,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 31.25,
+            "gpu_sclk": "1: 1953Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15107
+          },
+          "proc_delta": {
+            "minflt": 60169,
+            "majflt": 0,
+            "vm_rss_mib": 11454
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 8.806,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 473.944,
+            "prompt_per_token_ms": 13.541257142857143,
+            "prompt_per_second": 73.84838715122461,
+            "predicted_n": 192,
+            "predicted_ms": 8329.246,
+            "predicted_per_token_ms": 43.60861780104712,
+            "predicted_per_second": 22.931247318184624,
+            "draft_n": 194,
+            "draft_n_accepted": 118
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090578.27,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 31.25,
+            "gpu_sclk": "1: 1953Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15107
+          },
+          "sensors_after": {
+            "ts": 1797090587.08,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 28.6,
+            "gpu_sclk": "1: 2011Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15033
+          },
+          "proc_delta": {
+            "minflt": 45481,
+            "majflt": 0,
+            "vm_rss_mib": 11500
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 15.234,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 486.034,
+            "prompt_per_token_ms": 10.56595652173913,
+            "prompt_per_second": 94.64358460519223,
+            "predicted_n": 320,
+            "predicted_ms": 14725.227,
+            "predicted_per_token_ms": 46.160586206896554,
+            "predicted_per_second": 21.66350304820428,
+            "draft_n": 342,
+            "draft_n_accepted": 173
+          },
+          "text_sha256": "fea5d4eb278f6b31",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u251c\u2500\u2500 exceptions.py\ntests/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 test_token_bucket.py\n`",
+          "sensors_before": {
+            "ts": 1797090587.08,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 79.0,
+            "gpu_power_w": 28.6,
+            "gpu_sclk": "1: 2011Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15033
+          },
+          "sensors_after": {
+            "ts": 1797090602.31,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.94,
+            "gpu_sclk": "1: 2811Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14799
+          },
+          "proc_delta": {
+            "minflt": 55202,
+            "majflt": 0,
+            "vm_rss_mib": 11711
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 32.296,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17834.696,
+            "prompt_per_token_ms": 3.5506064105116466,
+            "prompt_per_second": 281.64203079211444,
+            "predicted_n": 320,
+            "predicted_ms": 14432.617,
+            "predicted_per_token_ms": 45.24331347962382,
+            "predicted_per_second": 22.10271359657088,
+            "draft_n": 391,
+            "draft_n_accepted": 226
+          },
+          "text_sha256": "d63718bb7068c7a7",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090602.31,
+            "ac_online": true,
+            "battery_pct": 85,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.94,
+            "gpu_sclk": "1: 2811Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14799
+          },
+          "sensors_after": {
+            "ts": 1797090634.61,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 74.0,
+            "gpu_power_w": 30.48,
+            "gpu_sclk": "1: 2757Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14537
+          },
+          "proc_delta": {
+            "minflt": 75164,
+            "majflt": 97,
+            "vm_rss_mib": 11994
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp2-bs",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2",
+        "--backend-sampling"
+      ],
+      "load_s": 12.02,
+      "sensors_start": {
+        "ts": 1797090635.3,
+        "ac_online": true,
+        "battery_pct": 86,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 26.66,
+        "gpu_sclk": "1: 2399Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27004
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11264,
+        "vm_swap_mib": 0,
+        "minflt": 2948414,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.677,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 495.726,
+            "prompt_per_token_ms": 18.360222222222223,
+            "prompt_per_second": 54.465571706951025,
+            "predicted_n": 3,
+            "predicted_ms": 177.874,
+            "predicted_per_token_ms": 88.937,
+            "predicted_per_second": 11.243914231422243,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090647.32,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 60.0,
+            "gpu_power_w": 13.56,
+            "gpu_sclk": "1: 697Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15444
+          },
+          "sensors_after": {
+            "ts": 1797090648.0,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 26.52,
+            "gpu_sclk": "1: 1724Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15147
+          },
+          "proc_delta": {
+            "minflt": 40661,
+            "majflt": 0,
+            "vm_rss_mib": 11404
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.013,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 459.522,
+            "prompt_per_token_ms": 13.129199999999999,
+            "prompt_per_second": 76.16610303750419,
+            "predicted_n": 192,
+            "predicted_ms": 5550.747,
+            "predicted_per_token_ms": 29.06150261780105,
+            "predicted_per_second": 34.40978304361557,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090648.0,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 26.52,
+            "gpu_sclk": "1: 1724Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 15147
+          },
+          "sensors_after": {
+            "ts": 1797090654.01,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 30.77,
+            "gpu_sclk": "1: 2839Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15062
+          },
+          "proc_delta": {
+            "minflt": 34957,
+            "majflt": 0,
+            "vm_rss_mib": 11404
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.941,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 513.298,
+            "prompt_per_token_ms": 11.158652173913044,
+            "prompt_per_second": 89.61655802282495,
+            "predicted_n": 320,
+            "predicted_ms": 11393.866,
+            "predicted_per_token_ms": 35.71744827586207,
+            "predicted_per_second": 27.997520771264117,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090654.01,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 30.77,
+            "gpu_sclk": "1: 2839Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15062
+          },
+          "sensors_after": {
+            "ts": 1797090665.95,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.59,
+            "gpu_sclk": "1: 2827Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14885
+          },
+          "proc_delta": {
+            "minflt": 61805,
+            "majflt": 0,
+            "vm_rss_mib": 11640
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 28.134,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17936.395,
+            "prompt_per_token_ms": 3.570853075851085,
+            "prompt_per_second": 280.0451261248428,
+            "predicted_n": 320,
+            "predicted_ms": 10163.861,
+            "predicted_per_token_ms": 31.861633228840127,
+            "predicted_per_second": 31.385710607415824,
+            "draft_n": 226,
+            "draft_n_accepted": 206
+          },
+          "text_sha256": "aa0297fc52ae8542",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090665.96,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.59,
+            "gpu_sclk": "1: 2827Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14885
+          },
+          "sensors_after": {
+            "ts": 1797090694.09,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 76.0,
+            "gpu_power_w": 30.48,
+            "gpu_sclk": "1: 2847Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14595
+          },
+          "proc_delta": {
+            "minflt": 79320,
+            "majflt": 98,
+            "vm_rss_mib": 11939
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp2-ub1024",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 12.02,
+      "sensors_start": {
+        "ts": 1797090694.78,
+        "ac_online": true,
+        "battery_pct": 86,
+        "battery_status": "Charging",
+        "gpu_temp_c": 64.0,
+        "gpu_power_w": 26.9,
+        "gpu_sclk": "1: 2464Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27020
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943258,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.691,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 509.258,
+            "prompt_per_token_ms": 18.861407407407405,
+            "prompt_per_second": 53.01831291801013,
+            "predicted_n": 3,
+            "predicted_ms": 178.582,
+            "predicted_per_token_ms": 89.291,
+            "predicted_per_second": 11.199336999249645,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090706.8,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 60.0,
+            "gpu_power_w": 14.0,
+            "gpu_sclk": "1: 719Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15256
+          },
+          "sensors_after": {
+            "ts": 1797090707.49,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 27.08,
+            "gpu_sclk": "1: 1738Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 14972
+          },
+          "proc_delta": {
+            "minflt": 41576,
+            "majflt": 0,
+            "vm_rss_mib": 11386
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.016,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 446.505,
+            "prompt_per_token_ms": 12.757285714285715,
+            "prompt_per_second": 78.38658021746677,
+            "predicted_n": 192,
+            "predicted_ms": 5567.237,
+            "predicted_per_token_ms": 29.147837696335078,
+            "predicted_per_second": 34.30786223040262,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090707.49,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 27.08,
+            "gpu_sclk": "1: 1738Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 14972
+          },
+          "sensors_after": {
+            "ts": 1797090713.51,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.66,
+            "gpu_sclk": "1: 2839Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14967
+          },
+          "proc_delta": {
+            "minflt": 34967,
+            "majflt": 0,
+            "vm_rss_mib": 11386
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.992,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 496.717,
+            "prompt_per_token_ms": 10.798195652173913,
+            "prompt_per_second": 92.60806455184743,
+            "predicted_n": 320,
+            "predicted_ms": 11462.897,
+            "predicted_per_token_ms": 35.93384639498433,
+            "predicted_per_second": 27.828916198060575,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090713.51,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 30.66,
+            "gpu_sclk": "1: 2839Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14967
+          },
+          "sensors_after": {
+            "ts": 1797090725.5,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.29,
+            "gpu_sclk": "1: 2820Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14794
+          },
+          "proc_delta": {
+            "minflt": 55992,
+            "majflt": 0,
+            "vm_rss_mib": 11600
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 25.874,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 15574.648,
+            "prompt_per_token_ms": 3.100666533943858,
+            "prompt_per_second": 322.5113017000449,
+            "predicted_n": 320,
+            "predicted_ms": 10266.341,
+            "predicted_per_token_ms": 32.18288714733542,
+            "predicted_per_second": 31.072414212619666,
+            "draft_n": 228,
+            "draft_n_accepted": 204
+          },
+          "text_sha256": "c462e6504816ba5c",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090725.5,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.29,
+            "gpu_sclk": "1: 2820Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14794
+          },
+          "sensors_after": {
+            "ts": 1797090751.38,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 29.96,
+            "gpu_sclk": "1: 2818Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14470
+          },
+          "proc_delta": {
+            "minflt": 82391,
+            "majflt": 208,
+            "vm_rss_mib": 11909
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp2-q8kv",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 11.01,
+      "sensors_start": {
+        "ts": 1797090752.07,
+        "ac_online": true,
+        "battery_pct": 86,
+        "battery_status": "Charging",
+        "gpu_temp_c": 65.0,
+        "gpu_power_w": 26.89,
+        "gpu_sclk": "1: 2469Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 27011
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11259,
+        "vm_swap_mib": 0,
+        "minflt": 2926761,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.671,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 565.701,
+            "prompt_per_token_ms": 20.951888888888888,
+            "prompt_per_second": 47.72839362136535,
+            "predicted_n": 2,
+            "predicted_ms": 102.999,
+            "predicted_per_token_ms": 102.999,
+            "predicted_per_second": 9.708832124583735,
+            "draft_n": 2,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797090763.08,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 26.04,
+            "gpu_sclk": "1: 879Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15473
+          },
+          "sensors_after": {
+            "ts": 1797090763.76,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 29.93,
+            "gpu_sclk": "1: 1729Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15140
+          },
+          "proc_delta": {
+            "minflt": 43152,
+            "majflt": 0,
+            "vm_rss_mib": 11413
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.012,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 469.567,
+            "prompt_per_token_ms": 13.4162,
+            "prompt_per_second": 74.53675407343361,
+            "predicted_n": 192,
+            "predicted_ms": 5539.352,
+            "predicted_per_token_ms": 29.001842931937173,
+            "predicted_per_second": 34.48056740210769,
+            "draft_n": 128,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090763.76,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 77.0,
+            "gpu_power_w": 29.93,
+            "gpu_sclk": "1: 1729Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 15140
+          },
+          "sensors_after": {
+            "ts": 1797090769.77,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 29.89,
+            "gpu_sclk": "1: 2794Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15135
+          },
+          "proc_delta": {
+            "minflt": 34959,
+            "majflt": 0,
+            "vm_rss_mib": 11413
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 11.415,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 498.373,
+            "prompt_per_token_ms": 10.834195652173912,
+            "prompt_per_second": 92.30034532368327,
+            "predicted_n": 320,
+            "predicted_ms": 10887.407,
+            "predicted_per_token_ms": 34.12980250783699,
+            "predicted_per_second": 29.29990584534959,
+            "draft_n": 253,
+            "draft_n_accepted": 192
+          },
+          "text_sha256": "96ed24c55bab3b6c",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797090769.77,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 29.89,
+            "gpu_sclk": "1: 2794Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15135
+          },
+          "sensors_after": {
+            "ts": 1797090781.19,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2808Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14921
+          },
+          "proc_delta": {
+            "minflt": 54632,
+            "majflt": 0,
+            "vm_rss_mib": 11620
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 28.023,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 18017.929,
+            "prompt_per_token_ms": 3.587085208043002,
+            "prompt_per_second": 278.7778773021028,
+            "predicted_n": 320,
+            "predicted_ms": 9971.265,
+            "predicted_per_token_ms": 31.257884012539183,
+            "predicted_per_second": 31.99192880742815,
+            "draft_n": 224,
+            "draft_n_accepted": 207
+          },
+          "text_sha256": "5e021cb46e89066e",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090781.19,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2808Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14921
+          },
+          "sensors_after": {
+            "ts": 1797090809.21,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 74.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2819Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14595
+          },
+          "proc_delta": {
+            "minflt": 74907,
+            "majflt": 99,
+            "vm_rss_mib": 11905
+          }
+        }
+      ]
+    },
+    {
+      "label": "lzm-off-mtp2-ctrl-end",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "b13171",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "load_s": 12.02,
+      "sensors_start": {
+        "ts": 1797090809.9,
+        "ac_online": true,
+        "battery_pct": 86,
+        "battery_status": "Charging",
+        "gpu_temp_c": 63.0,
+        "gpu_power_w": 26.0,
+        "gpu_sclk": "1: 2382Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 26997
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11238,
+        "vm_swap_mib": 0,
+        "minflt": 2943257,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.689,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 505.328,
+            "prompt_per_token_ms": 18.715851851851852,
+            "prompt_per_second": 53.430643067473014,
+            "predicted_n": 3,
+            "predicted_ms": 180.873,
+            "predicted_per_token_ms": 90.4365,
+            "predicted_per_second": 11.057482321850138,
+            "draft_n": 4,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "2a564d80bb200cd7",
+          "text_preview": "\n---\nOK.",
+          "sensors_before": {
+            "ts": 1797090821.92,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 60.0,
+            "gpu_power_w": 13.38,
+            "gpu_sclk": "1: 711Mhz *",
+            "gpu_mclk": "0: 1000Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 15388
+          },
+          "sensors_after": {
+            "ts": 1797090822.61,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 26.77,
+            "gpu_sclk": "1: 1743Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15129
+          },
+          "proc_delta": {
+            "minflt": 41553,
+            "majflt": 0,
+            "vm_rss_mib": 11386
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 6.034,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 450.543,
+            "prompt_per_token_ms": 12.872657142857143,
+            "prompt_per_second": 77.68403903733939,
+            "predicted_n": 192,
+            "predicted_ms": 5580.606,
+            "predicted_per_token_ms": 29.217832460732982,
+            "predicted_per_second": 34.22567369923625,
+            "draft_n": 130,
+            "draft_n_accepted": 126
+          },
+          "text_sha256": "76f4037094dc4e9e",
+          "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    ",
+          "sensors_before": {
+            "ts": 1797090822.61,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 26.77,
+            "gpu_sclk": "1: 1743Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 15128
+          },
+          "sensors_after": {
+            "ts": 1797090828.65,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.33,
+            "gpu_sclk": "1: 2830Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15120
+          },
+          "proc_delta": {
+            "minflt": 34990,
+            "majflt": 0,
+            "vm_rss_mib": 11386
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 12.008,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 503.251,
+            "prompt_per_token_ms": 10.940239130434781,
+            "prompt_per_second": 91.4056802669046,
+            "predicted_n": 320,
+            "predicted_ms": 11471.756,
+            "predicted_per_token_ms": 35.96161755485893,
+            "predicted_per_second": 27.807425471741205,
+            "draft_n": 266,
+            "draft_n_accepted": 185
+          },
+          "text_sha256": "91fa62e640670844",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 token_bucket.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_token_bucket.py\n```\n\n---\n\n## Source: `rate_",
+          "sensors_before": {
+            "ts": 1797090828.65,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.33,
+            "gpu_sclk": "1: 2830Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15120
+          },
+          "sensors_after": {
+            "ts": 1797090840.65,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 74.0,
+            "gpu_power_w": 30.29,
+            "gpu_sclk": "1: 2820Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14884
+          },
+          "proc_delta": {
+            "minflt": 55991,
+            "majflt": 0,
+            "vm_rss_mib": 11600
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 28.164,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 5023,
+            "prompt_ms": 17968.954,
+            "prompt_per_token_ms": 3.577335058729843,
+            "prompt_per_second": 279.5376959616013,
+            "predicted_n": 320,
+            "predicted_ms": 10162.137,
+            "predicted_per_token_ms": 31.856228840125393,
+            "predicted_per_second": 31.39103517301528,
+            "draft_n": 226,
+            "draft_n_accepted": 206
+          },
+          "text_sha256": "aa0297fc52ae8542",
+          "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend",
+          "sensors_before": {
+            "ts": 1797090840.66,
+            "ac_online": true,
+            "battery_pct": 86,
+            "battery_status": "Charging",
+            "gpu_temp_c": 74.0,
+            "gpu_power_w": 30.29,
+            "gpu_sclk": "1: 2820Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 14884
+          },
+          "sensors_after": {
+            "ts": 1797090868.82,
+            "ac_online": true,
+            "battery_pct": 87,
+            "battery_status": "Charging",
+            "gpu_temp_c": 75.0,
+            "gpu_power_w": 30.05,
+            "gpu_sclk": "1: 2828Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 14588
+          },
+          "proc_delta": {
+            "minflt": 80893,
+            "majflt": 106,
+            "vm_rss_mib": 11905
+          }
+        }
+      ]
+    }
+  ]
+}

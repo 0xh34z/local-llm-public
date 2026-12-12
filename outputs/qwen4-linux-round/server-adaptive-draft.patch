@@ -1,0 +1,98 @@
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index e00c3a5..cf36b0d 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2386,7 +2386,8 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+                     dp.result_q->emplace_back(cur_p->data, cur_p->data + cur_p->size);
+                 }
+ 
+-                if (params.n_max <= (int) result.size()) {
++                if (params.n_max <= (int) result.size() ||
++                    (dp.n_max > 0 && dp.n_max <= (int) result.size())) {
+                     drafting[seq_id] = false;
+                     n_drafting--;
+                     continue;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 7f00b9b..899b2c4 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -306,6 +306,12 @@ struct server_slot {
+ 
+     llama_tokens spec_draft;
+ 
++    // adaptive draft length: shrink the draft when the drafter keeps missing (e.g. non-English prose),
++    // grow it back when it keeps hitting (code). 0 = not initialised yet (start at the configured max).
++    int32_t spec_adapt_n     = 0;
++    float   spec_adapt_rate  = 0.6f;
++    int32_t spec_adapt_steps = 0;
++
+     // draft candidates per token in spec_draft; only draft-simple and draft-mtp fill it
+     std::vector<std::vector<llama_token_data>> spec_draft_q;
+     llama_tokens spec_prompt;
+@@ -456,6 +462,9 @@ struct server_slot {
+             spec_i_batch.clear();
+             spec_ckpt.clear();
+         }
++        spec_adapt_n     = 0;
++        spec_adapt_rate  = 0.6f;
++        spec_adapt_steps = 0;
+         generated_tokens.clear();
+         generated_token_probs.clear();
+         json_schema = json();
+@@ -1130,6 +1139,12 @@ private:
+ 
+     common_speculative_ptr spec;
+ 
++    // adaptive draft length (see server_slot::spec_adapt_n); disable with LLAMA_SPEC_ADAPTIVE=0
++    const bool spec_adaptive = [] {
++        const char * v = getenv("LLAMA_SPEC_ADAPTIVE");
++        return !(v && v[0] == '0');
++    }();
++
+     bool add_bos_token = true;
+ 
+     int32_t n_ctx; // total context for all clients / slots
+@@ -3879,7 +3894,11 @@ private:
+                 const bool use_ckpt_tgt = ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+                 const bool use_ckpt_dft = ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+ 
+-                const int n_draft_max = slot.get_n_draft_max();
++                int n_draft_max = slot.get_n_draft_max();
++
++                if (n_draft_max > 0 && spec_adaptive && slot.spec_adapt_n > 0) {
++                    n_draft_max = std::min(n_draft_max, slot.spec_adapt_n);
++                }
+ 
+                 if (n_draft_max > 0) {
+                     GGML_ASSERT(slot.can_speculate());
+@@ -4954,6 +4973,30 @@ private:
+ 
+                 GGML_ASSERT(accepted.size() >= 1);
+ 
++                if (spec_adaptive && !slot.spec_is_replay && synth_probs.empty()) {
++                    const int32_t n_cfg = std::max<int32_t>(1, common_speculative_n_max(spec.get()));
++                    if (slot.spec_adapt_n <= 0) {
++                        slot.spec_adapt_n = n_cfg;
++                    }
++                    const float r = (float) (accepted.size() - 1) / (float) n_draft;
++                    slot.spec_adapt_rate  = 0.85f * slot.spec_adapt_rate + 0.15f * r;
++                    slot.spec_adapt_steps++;
++                    if (slot.spec_adapt_steps >= 8) {
++                        int32_t n_new = slot.spec_adapt_n;
++                        if (slot.spec_adapt_rate < 0.45f && n_new > 1) {
++                            n_new--;
++                        } else if (slot.spec_adapt_rate > 0.75f && n_new < n_cfg) {
++                            n_new++;
++                        }
++                        if (n_new != slot.spec_adapt_n) {
++                            SLT_DBG(slot, "adaptive draft: n_max %d -> %d (rate %.2f)\n", slot.spec_adapt_n, n_new, slot.spec_adapt_rate);
++                            slot.spec_adapt_n     = n_new;
++                            slot.spec_adapt_rate  = 0.6f;
++                            slot.spec_adapt_steps = 0;
++                        }
++                    }
++                }
++
+                 const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+ 
+                 // the recurrent snapshots are only guaranteed for batches of up to n_rs_seq + 1 tokens, so a longer draft uses its checkpoint

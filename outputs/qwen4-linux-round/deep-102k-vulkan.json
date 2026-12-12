@@ -1,0 +1,485 @@
+{
+  "mode": "vulkan",
+  "backend": "vulkan",
+  "kv": "f16",
+  "tag": "b13171",
+  "cold": {
+    "load_s": 11.02,
+    "args": [
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-ub",
+      "1024",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "3"
+    ],
+    "request": {
+      "name": "cold_102k_needle",
+      "wall_s": 533.144,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 105116,
+        "prompt_ms": 528832.576,
+        "prompt_per_token_ms": 5.030942729936451,
+        "prompt_per_second": 198.7699033124616,
+        "predicted_n": 127,
+        "predicted_ms": 4289.741,
+        "predicted_per_token_ms": 34.04556349206349,
+        "predicted_per_second": 29.372402669531798,
+        "draft_n": 105,
+        "draft_n_accepted": 91
+      },
+      "text_sha256": "41e2c7350723bcf4",
+      "text_preview": "\n---\n**Answer:**\n\n| Function | Default `scale` | Additive constant |\n|---|---|---|\n| `compute_metric_42` | `9.6` | `3` |\n| `compute_metric_777` | `13.3` | `10` |\n\n```python\ndef run_metrics(values: list[float]) -> tuple[float, float]:\n    \"\"\"Run compute_metric_42 and compute_metric_777 with their def",
+      "sensors_before": {
+        "ts": 1797090962.48,
+        "ac_online": true,
+        "battery_pct": 87,
+        "battery_status": "Charging",
+        "gpu_temp_c": 61.0,
+        "gpu_power_w": 25.61,
+        "gpu_sclk": "1: 901Mhz *",
+        "gpu_mclk": "1: 2400Mhz *",
+        "gpu_fclk": "3: 1400Mhz *",
+        "mem_avail_mib": 15321
+      },
+      "sensors_after": {
+        "ts": 1797091495.62,
+        "ac_online": true,
+        "battery_pct": 89,
+        "battery_status": "Charging",
+        "gpu_temp_c": 72.0,
+        "gpu_power_w": 30.02,
+        "gpu_sclk": "1: 2815Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "4: 1500Mhz *",
+        "mem_avail_mib": 14830
+      },
+      "proc_delta": {
+        "majflt": 216,
+        "vm_rss_mib": 11516
+      }
+    },
+    "slot_save_s": 0.937,
+    "slot_bytes": 3267083348,
+    "save_resp": {
+      "id_slot": 0,
+      "filename": "vk-102k-f16.bin",
+      "n_saved": 105242,
+      "n_written": 3267083348,
+      "timings": {
+        "save_ms": 935.875
+      }
+    }
+  },
+  "restored": [
+    {
+      "label": "vk-102k-mtp3-start",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 12.01,
+      "slot_restore_s": 0.95,
+      "restore_resp": {
+        "id_slot": 0,
+        "filename": "vk-102k-f16.bin",
+        "n_restored": 105242,
+        "n_read": 3267083348,
+        "timings": {
+          "restore_ms": 949.064
+        }
+      },
+      "greedy": {
+        "name": "followup_greedy",
+        "wall_s": 3.653,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 85,
+          "prompt_ms": 1918.498,
+          "prompt_per_token_ms": 22.570564705882354,
+          "prompt_per_second": 44.30549315141324,
+          "predicted_n": 42,
+          "predicted_ms": 1713.303,
+          "predicted_per_token_ms": 41.78787804878049,
+          "predicted_per_second": 23.930384759730178,
+          "draft_n": 42,
+          "draft_n_accepted": 27
+        },
+        "text_sha256": "88f676346eb8db5e",
+        "text_preview": "\n---\nI have kept the codebase in mind. I'll write a clean Python dataclass `PipelineStage` and function `run_stages(values)` with type hints and 3 asserts. Output code only.",
+        "sensors_before": {
+          "ts": 1797091510.42,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 63.0,
+          "gpu_power_w": 29.39,
+          "gpu_sclk": "1: 661Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "3: 1400Mhz *",
+          "mem_avail_mib": 15001
+        },
+        "sensors_after": {
+          "ts": 1797091514.07,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 73.0,
+          "gpu_power_w": 30.1,
+          "gpu_sclk": "1: 2753Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14660
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11658
+        }
+      },
+      "sampled": {
+        "name": "followup_sampled",
+        "wall_s": 10.316,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1567.554,
+          "prompt_per_token_ms": 20.096846153846155,
+          "prompt_per_second": 49.75905136282387,
+          "predicted_n": 256,
+          "predicted_ms": 8727.798,
+          "predicted_per_token_ms": 34.22665882352941,
+          "predicted_per_second": 29.21699150232395,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797091514.61,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 62.0,
+          "gpu_power_w": 24.74,
+          "gpu_sclk": "1: 1853Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 14568
+        },
+        "sensors_after": {
+          "ts": 1797091524.93,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 73.0,
+          "gpu_power_w": 29.92,
+          "gpu_sclk": "1: 2817Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14513
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11677
+        }
+      }
+    },
+    {
+      "label": "vk-102k-mtp2",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "2"
+      ],
+      "error": "HTTP Error 400: Bad Request"
+    },
+    {
+      "label": "vk-102k-mtp4",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "4"
+      ],
+      "error": "HTTP Error 400: Bad Request"
+    },
+    {
+      "label": "vk-102k-mtp0",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024"
+      ],
+      "error": "HTTP Error 400: Bad Request"
+    },
+    {
+      "label": "vk-102k-mtp3-ub512",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "512",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 11.01,
+      "slot_restore_s": 0.997,
+      "restore_resp": {
+        "id_slot": 0,
+        "filename": "vk-102k-f16.bin",
+        "n_restored": 105242,
+        "n_read": 3267083348,
+        "timings": {
+          "restore_ms": 995.539
+        }
+      },
+      "greedy": {
+        "name": "followup_greedy",
+        "wall_s": 3.6,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 85,
+          "prompt_ms": 1872.914,
+          "prompt_per_token_ms": 22.034282352941176,
+          "prompt_per_second": 45.38382435071765,
+          "predicted_n": 42,
+          "predicted_ms": 1705.387,
+          "predicted_per_token_ms": 41.59480487804878,
+          "predicted_per_second": 24.041463902328328,
+          "draft_n": 42,
+          "draft_n_accepted": 27
+        },
+        "text_sha256": "88f676346eb8db5e",
+        "text_preview": "\n---\nI have kept the codebase in mind. I'll write a clean Python dataclass `PipelineStage` and function `run_stages(values)` with type hints and 3 asserts. Output code only.",
+        "sensors_before": {
+          "ts": 1797091575.48,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 64.0,
+          "gpu_power_w": 30.89,
+          "gpu_sclk": "1: 697Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 15070
+        },
+        "sensors_after": {
+          "ts": 1797091579.08,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 74.0,
+          "gpu_power_w": 31.16,
+          "gpu_sclk": "1: 2779Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14780
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11658
+        }
+      },
+      "sampled": {
+        "name": "followup_sampled",
+        "wall_s": 10.28,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1570.336,
+          "prompt_per_token_ms": 20.132512820512822,
+          "prompt_per_second": 49.6708984574002,
+          "predicted_n": 256,
+          "predicted_ms": 8690.521,
+          "predicted_per_token_ms": 34.08047450980392,
+          "predicted_per_second": 29.342314459627907,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797091579.63,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 63.0,
+          "gpu_power_w": 25.39,
+          "gpu_sclk": "1: 1864Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 14684
+        },
+        "sensors_after": {
+          "ts": 1797091589.91,
+          "ac_online": true,
+          "battery_pct": 89,
+          "battery_status": "Charging",
+          "gpu_temp_c": 74.0,
+          "gpu_power_w": 30.71,
+          "gpu_sclk": "1: 2842Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14679
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11677
+        }
+      }
+    },
+    {
+      "label": "vk-102k-mtp3-end",
+      "args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3"
+      ],
+      "load_s": 12.01,
+      "slot_restore_s": 1.026,
+      "restore_resp": {
+        "id_slot": 0,
+        "filename": "vk-102k-f16.bin",
+        "n_restored": 105242,
+        "n_read": 3267083348,
+        "timings": {
+          "restore_ms": 1024.753
+        }
+      },
+      "greedy": {
+        "name": "followup_greedy",
+        "wall_s": 3.623,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 85,
+          "prompt_ms": 1886.849,
+          "prompt_per_token_ms": 22.198223529411763,
+          "prompt_per_second": 45.04864989196274,
+          "predicted_n": 42,
+          "predicted_ms": 1717.902,
+          "predicted_per_token_ms": 41.90004878048781,
+          "predicted_per_second": 23.866320663227587,
+          "draft_n": 42,
+          "draft_n_accepted": 27
+        },
+        "text_sha256": "88f676346eb8db5e",
+        "text_preview": "\n---\nI have kept the codebase in mind. I'll write a clean Python dataclass `PipelineStage` and function `run_stages(values)` with type hints and 3 asserts. Output code only.",
+        "sensors_before": {
+          "ts": 1797091603.64,
+          "ac_online": true,
+          "battery_pct": 90,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 63.0,
+          "gpu_power_w": 29.87,
+          "gpu_sclk": "1: 652Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14987
+        },
+        "sensors_after": {
+          "ts": 1797091607.27,
+          "ac_online": true,
+          "battery_pct": 90,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 30.48,
+          "gpu_sclk": "1: 2767Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14725
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11658
+        }
+      },
+      "sampled": {
+        "name": "followup_sampled",
+        "wall_s": 10.324,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1587.146,
+          "prompt_per_token_ms": 20.34802564102564,
+          "prompt_per_second": 49.144817174979494,
+          "predicted_n": 256,
+          "predicted_ms": 8715.197,
+          "predicted_per_token_ms": 34.177243137254905,
+          "predicted_per_second": 29.259235333406693,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797091607.81,
+          "ac_online": true,
+          "battery_pct": 90,
+          "battery_status": "Charging",
+          "gpu_temp_c": 62.0,
+          "gpu_power_w": 24.95,
+          "gpu_sclk": "1: 1855Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 14634
+        },
+        "sensors_after": {
+          "ts": 1797091618.14,
+          "ac_online": true,
+          "battery_pct": 90,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 30.17,
+          "gpu_sclk": "1: 2826Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 14580
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11677
+        }
+      }
+    }
+  ]
+}

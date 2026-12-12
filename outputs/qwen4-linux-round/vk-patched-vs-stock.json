@@ -1,0 +1,773 @@
+{
+  "phase": "vulkan-patched-vs-stock",
+  "runs": [
+    {
+      "label": "stock-1",
+      "dir": "work/backends/llama-b13171-bin-ubuntu-vulkan-x64/llama-b13171",
+      "105k_sampled": {
+        "name": "stock-1_105k",
+        "wall_s": 10.606,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1748.576,
+          "prompt_per_token_ms": 22.417641025641025,
+          "prompt_per_second": 44.60772651574767,
+          "predicted_n": 256,
+          "predicted_ms": 8838.221,
+          "predicted_per_token_ms": 34.65969019607843,
+          "predicted_per_second": 28.851960139942193,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797095548.51,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 66.0,
+          "gpu_power_w": 31.75,
+          "gpu_sclk": "1: 698Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11442
+        },
+        "sensors_after": {
+          "ts": 1797095559.11,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 76.0,
+          "gpu_power_w": 31.49,
+          "gpu_sclk": "1: 2718Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 11841
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11654
+        }
+      },
+      "greedy_sanity": {
+        "name": "stock-1_greedy_sanity",
+        "wall_s": 6.54,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 35,
+          "prompt_ms": 543.639,
+          "prompt_per_token_ms": 15.532542857142857,
+          "prompt_per_second": 64.38095868765853,
+          "predicted_n": 192,
+          "predicted_ms": 5168.041,
+          "predicted_per_token_ms": 27.057806282722513,
+          "predicted_per_second": 36.95791113112299,
+          "draft_n": 147,
+          "draft_n_accepted": 142
+        },
+        "text_sha256": "76f4037094dc4e9e",
+        "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merge",
+        "sensors_before": {
+          "ts": 1797095559.12,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 76.0,
+          "gpu_power_w": 31.49,
+          "gpu_sclk": "1: 2718Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 11841
+        },
+        "sensors_after": {
+          "ts": 1797095565.66,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 30.8,
+          "gpu_sclk": "1: 2635Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 11789
+        },
+        "proc_delta": {
+          "majflt": 5,
+          "vm_rss_mib": 14628
+        }
+      },
+      "code_novel": {
+        "name": "stock-1_code_novel",
+        "wall_s": 11.724,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 46,
+          "prompt_ms": 1074.112,
+          "prompt_per_token_ms": 23.35026086956522,
+          "prompt_per_second": 42.82607400345587,
+          "predicted_n": 320,
+          "predicted_ms": 10611.071,
+          "predicted_per_token_ms": 33.26354545454545,
+          "predicted_per_second": 30.06294086619532,
+          "draft_n": 297,
+          "draft_n_accepted": 219
+        },
+        "text_sha256": "cc36e445bb1cf73a",
+        "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_limiter/__init__.py`\n\n```python\nfrom .limiter import TokenBucketRateLimiter, BucketConfig\n\n__all__ = [\"",
+        "sensors_before": {
+          "ts": 1797095565.66,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 30.8,
+          "gpu_sclk": "1: 2635Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 11789
+        },
+        "sensors_after": {
+          "ts": 1797095577.38,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 77.0,
+          "gpu_power_w": 30.86,
+          "gpu_sclk": "1: 2690Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11494
+        },
+        "proc_delta": {
+          "majflt": 29,
+          "vm_rss_mib": 14611
+        }
+      },
+      "code_edit_reuse": {
+        "name": "stock-1_code_edit_reuse",
+        "wall_s": 26.688,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 5184,
+          "prompt_ms": 17185.185,
+          "prompt_per_token_ms": 3.315043402777778,
+          "prompt_per_second": 301.6551756643876,
+          "predicted_n": 320,
+          "predicted_ms": 9467.817,
+          "predicted_per_token_ms": 29.67967711598746,
+          "predicted_per_second": 33.69308891373799,
+          "draft_n": 256,
+          "draft_n_accepted": 233
+        },
+        "text_sha256": "385e69993594a43a",
+        "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend-dir override.\n    if backend_dir:\n        exe = Path(backend_dir).expanduser().resolve() / SERVER_B",
+        "sensors_before": {
+          "ts": 1797095577.38,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 77.0,
+          "gpu_power_w": 30.86,
+          "gpu_sclk": "1: 2690Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11494
+        },
+        "sensors_after": {
+          "ts": 1797095604.07,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 76.0,
+          "gpu_power_w": 29.98,
+          "gpu_sclk": "1: 2601Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 11138
+        },
+        "proc_delta": {
+          "majflt": 438,
+          "vm_rss_mib": 14907
+        }
+      }
+    },
+    {
+      "label": "patched-1",
+      "dir": "work/llama.cpp-vk-patched/build/bin",
+      "105k_sampled": {
+        "name": "patched-1_105k",
+        "wall_s": 10.741,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1981.872,
+          "prompt_per_token_ms": 25.408615384615384,
+          "prompt_per_second": 39.35672939523844,
+          "predicted_n": 256,
+          "predicted_ms": 8741.193,
+          "predicted_per_token_ms": 34.279188235294114,
+          "predicted_per_second": 29.172219398427654,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797095618.57,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 67.0,
+          "gpu_power_w": 29.59,
+          "gpu_sclk": "1: 654Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 15980
+        },
+        "sensors_after": {
+          "ts": 1797095629.31,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 29.9,
+          "gpu_sclk": "1: 2611Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 15684
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11702
+        }
+      },
+      "greedy_sanity": {
+        "name": "patched-1_greedy_sanity",
+        "wall_s": 6.522,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 35,
+          "prompt_ms": 512.665,
+          "prompt_per_token_ms": 14.647571428571428,
+          "prompt_per_second": 68.27070309071226,
+          "predicted_n": 192,
+          "predicted_ms": 5088.374,
+          "predicted_per_token_ms": 26.640701570680626,
+          "predicted_per_second": 37.53654900366993,
+          "draft_n": 147,
+          "draft_n_accepted": 142
+        },
+        "text_sha256": "76f4037094dc4e9e",
+        "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merge",
+        "sensors_before": {
+          "ts": 1797095629.31,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 29.9,
+          "gpu_sclk": "1: 2611Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "6: 1800Mhz *",
+          "mem_avail_mib": 15684
+        },
+        "sensors_after": {
+          "ts": 1797095635.84,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 30.04,
+          "gpu_sclk": "1: 2706Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11646
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14752
+        }
+      },
+      "code_novel": {
+        "name": "patched-1_code_novel",
+        "wall_s": 10.824,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 46,
+          "prompt_ms": 500.412,
+          "prompt_per_token_ms": 10.878521739130434,
+          "prompt_per_second": 91.92425441436257,
+          "predicted_n": 320,
+          "predicted_ms": 10296.734,
+          "predicted_per_token_ms": 32.27816300940439,
+          "predicted_per_second": 30.98069737452672,
+          "draft_n": 297,
+          "draft_n_accepted": 219
+        },
+        "text_sha256": "cc36e445bb1cf73a",
+        "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_limiter/__init__.py`\n\n```python\nfrom .limiter import TokenBucketRateLimiter, BucketConfig\n\n__all__ = [\"",
+        "sensors_before": {
+          "ts": 1797095635.84,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 30.04,
+          "gpu_sclk": "1: 2706Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11646
+        },
+        "sensors_after": {
+          "ts": 1797095646.66,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.97,
+          "gpu_sclk": "1: 2715Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11444
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14968
+        }
+      },
+      "code_edit_reuse": {
+        "name": "patched-1_code_edit_reuse",
+        "wall_s": 25.937,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 5184,
+          "prompt_ms": 16708.733,
+          "prompt_per_token_ms": 3.223135223765432,
+          "prompt_per_second": 310.2569177447506,
+          "predicted_n": 320,
+          "predicted_ms": 9193.991,
+          "predicted_per_token_ms": 28.82128840125392,
+          "predicted_per_second": 34.69657518698898,
+          "draft_n": 256,
+          "draft_n_accepted": 233
+        },
+        "text_sha256": "385e69993594a43a",
+        "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend-dir override.\n    if backend_dir:\n        exe = Path(backend_dir).expanduser().resolve() / SERVER_B",
+        "sensors_before": {
+          "ts": 1797095646.66,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.97,
+          "gpu_sclk": "1: 2715Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11444
+        },
+        "sensors_after": {
+          "ts": 1797095672.6,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 30.0,
+          "gpu_sclk": "1: 2734Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11138
+        },
+        "proc_delta": {
+          "majflt": 100,
+          "vm_rss_mib": 15257
+        }
+      }
+    },
+    {
+      "label": "patched-2",
+      "dir": "work/llama.cpp-vk-patched/build/bin",
+      "105k_sampled": {
+        "name": "patched-2_105k",
+        "wall_s": 10.328,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1702.242,
+          "prompt_per_token_ms": 21.823615384615383,
+          "prompt_per_second": 45.82192191239554,
+          "predicted_n": 256,
+          "predicted_ms": 8608.383,
+          "predicted_per_token_ms": 33.75836470588235,
+          "predicted_per_second": 29.622287948851717,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797095686.1,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 67.0,
+          "gpu_power_w": 29.54,
+          "gpu_sclk": "1: 675Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 16024
+        },
+        "sensors_after": {
+          "ts": 1797095696.42,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 77.0,
+          "gpu_power_w": 29.96,
+          "gpu_sclk": "1: 2777Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 15698
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11678
+        }
+      },
+      "greedy_sanity": {
+        "name": "patched-2_greedy_sanity",
+        "wall_s": 6.342,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 35,
+          "prompt_ms": 472.753,
+          "prompt_per_token_ms": 13.507228571428572,
+          "prompt_per_second": 74.03443235685442,
+          "predicted_n": 192,
+          "predicted_ms": 5028.463,
+          "predicted_per_token_ms": 26.327031413612563,
+          "predicted_per_second": 37.98377357057216,
+          "draft_n": 147,
+          "draft_n_accepted": 142
+        },
+        "text_sha256": "76f4037094dc4e9e",
+        "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merge",
+        "sensors_before": {
+          "ts": 1797095696.43,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 77.0,
+          "gpu_power_w": 29.96,
+          "gpu_sclk": "1: 2777Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 15698
+        },
+        "sensors_after": {
+          "ts": 1797095702.77,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 80.0,
+          "gpu_power_w": 30.03,
+          "gpu_sclk": "1: 2711Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11712
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14729
+        }
+      },
+      "code_novel": {
+        "name": "patched-2_code_novel",
+        "wall_s": 10.763,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 46,
+          "prompt_ms": 497.515,
+          "prompt_per_token_ms": 10.815543478260869,
+          "prompt_per_second": 92.45952383345227,
+          "predicted_n": 320,
+          "predicted_ms": 10239.688,
+          "predicted_per_token_ms": 32.099335423197495,
+          "predicted_per_second": 31.15329295189463,
+          "draft_n": 297,
+          "draft_n_accepted": 219
+        },
+        "text_sha256": "cc36e445bb1cf73a",
+        "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_limiter/__init__.py`\n\n```python\nfrom .limiter import TokenBucketRateLimiter, BucketConfig\n\n__all__ = [\"",
+        "sensors_before": {
+          "ts": 1797095702.77,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 80.0,
+          "gpu_power_w": 30.03,
+          "gpu_sclk": "1: 2711Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11712
+        },
+        "sensors_after": {
+          "ts": 1797095713.53,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.94,
+          "gpu_sclk": "1: 2705Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11438
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14944
+        }
+      },
+      "code_edit_reuse": {
+        "name": "patched-2_code_edit_reuse",
+        "wall_s": 25.667,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 5184,
+          "prompt_ms": 16449.537,
+          "prompt_per_token_ms": 3.1731359953703704,
+          "prompt_per_second": 315.14564817234674,
+          "predicted_n": 320,
+          "predicted_ms": 9188.17,
+          "predicted_per_token_ms": 28.803040752351098,
+          "predicted_per_second": 34.71855657873113,
+          "draft_n": 256,
+          "draft_n_accepted": 233
+        },
+        "text_sha256": "385e69993594a43a",
+        "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend-dir override.\n    if backend_dir:\n        exe = Path(backend_dir).expanduser().resolve() / SERVER_B",
+        "sensors_before": {
+          "ts": 1797095713.53,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.94,
+          "gpu_sclk": "1: 2705Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11438
+        },
+        "sensors_after": {
+          "ts": 1797095739.2,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.96,
+          "gpu_sclk": "1: 2726Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11180
+        },
+        "proc_delta": {
+          "majflt": 116,
+          "vm_rss_mib": 15233
+        }
+      }
+    },
+    {
+      "label": "stock-2",
+      "dir": "work/backends/llama-b13171-bin-ubuntu-vulkan-x64/llama-b13171",
+      "105k_sampled": {
+        "name": "stock-2_105k",
+        "wall_s": 10.506,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1730.636,
+          "prompt_per_token_ms": 22.187641025641025,
+          "prompt_per_second": 45.07013606558514,
+          "predicted_n": 256,
+          "predicted_ms": 8756.503,
+          "predicted_per_token_ms": 34.339227450980395,
+          "predicted_per_second": 29.12121425642177,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797095753.19,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Discharging",
+          "gpu_temp_c": 68.0,
+          "gpu_power_w": 29.44,
+          "gpu_sclk": "1: 669Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 16035
+        },
+        "sensors_after": {
+          "ts": 1797095763.7,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.98,
+          "gpu_sclk": "1: 2796Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 15730
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11654
+        }
+      },
+      "greedy_sanity": {
+        "name": "stock-2_greedy_sanity",
+        "wall_s": 6.407,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 35,
+          "prompt_ms": 471.059,
+          "prompt_per_token_ms": 13.458828571428572,
+          "prompt_per_second": 74.30067146578241,
+          "predicted_n": 192,
+          "predicted_ms": 5115.869,
+          "predicted_per_token_ms": 26.78465445026178,
+          "predicted_per_second": 37.33481056688512,
+          "draft_n": 147,
+          "draft_n_accepted": 142
+        },
+        "text_sha256": "76f4037094dc4e9e",
+        "text_preview": "\n---\n```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merge",
+        "sensors_before": {
+          "ts": 1797095763.7,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.98,
+          "gpu_sclk": "1: 2796Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 15730
+        },
+        "sensors_after": {
+          "ts": 1797095770.11,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 81.0,
+          "gpu_power_w": 30.06,
+          "gpu_sclk": "1: 2735Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11730
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14705
+        }
+      },
+      "code_novel": {
+        "name": "stock-2_code_novel",
+        "wall_s": 10.941,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 46,
+          "prompt_ms": 503.303,
+          "prompt_per_token_ms": 10.941369565217391,
+          "prompt_per_second": 91.39623646193247,
+          "predicted_n": 320,
+          "predicted_ms": 10410.031,
+          "predicted_per_token_ms": 32.63332601880878,
+          "predicted_per_second": 30.643520658103707,
+          "draft_n": 297,
+          "draft_n_accepted": 219
+        },
+        "text_sha256": "cc36e445bb1cf73a",
+        "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n## Implementation\n\n### `rate_limiter/__init__.py`\n\n```python\nfrom .limiter import TokenBucketRateLimiter, BucketConfig\n\n__all__ = [\"",
+        "sensors_before": {
+          "ts": 1797095770.11,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 81.0,
+          "gpu_power_w": 30.06,
+          "gpu_sclk": "1: 2735Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11730
+        },
+        "sensors_after": {
+          "ts": 1797095781.05,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.96,
+          "gpu_sclk": "1: 2731Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11455
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 14921
+        }
+      },
+      "code_edit_reuse": {
+        "name": "stock-2_code_edit_reuse",
+        "wall_s": 25.859,
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 5184,
+          "prompt_ms": 16523.622,
+          "prompt_per_token_ms": 3.187427083333333,
+          "prompt_per_second": 313.73266708715556,
+          "predicted_n": 320,
+          "predicted_ms": 9302.499,
+          "predicted_per_token_ms": 29.161438871473354,
+          "predicted_per_second": 34.291860713986644,
+          "draft_n": 256,
+          "draft_n_accepted": 233
+        },
+        "text_sha256": "385e69993594a43a",
+        "text_preview": "\n---\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server executable from --backend-dir, current*.txt, or PATH.\"\"\"\n    # 1. Explicit --backend-dir override.\n    if backend_dir:\n        exe = Path(backend_dir).expanduser().resolve() / SERVER_B",
+        "sensors_before": {
+          "ts": 1797095781.05,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 79.0,
+          "gpu_power_w": 29.96,
+          "gpu_sclk": "1: 2731Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "5: 1600Mhz *",
+          "mem_avail_mib": 11455
+        },
+        "sensors_after": {
+          "ts": 1797095806.91,
+          "ac_online": true,
+          "battery_pct": 99,
+          "battery_status": "Charging",
+          "gpu_temp_c": 80.0,
+          "gpu_power_w": 29.97,
+          "gpu_sclk": "1: 2737Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 11228
+        },
+        "proc_delta": {
+          "majflt": 133,
+          "vm_rss_mib": 15210
+        }
+      }
+    }
+  ]
+}

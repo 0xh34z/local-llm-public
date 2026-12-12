@@ -1,0 +1,277 @@
+{
+  "phase": "mtp-105k-pmin",
+  "runs": [
+    {
+      "label": "105k-mtp3-p0.0",
+      "flags": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-p-min",
+        "0.0"
+      ],
+      "result": {
+        "name": "105k-mtp3-p0.0",
+        "wall_s": 10.361,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1664.944,
+          "prompt_per_token_ms": 21.345435897435898,
+          "prompt_per_second": 46.848422529526516,
+          "predicted_n": 256,
+          "predicted_ms": 8675.873,
+          "predicted_per_token_ms": 34.02303137254902,
+          "predicted_per_second": 29.391854860023887,
+          "draft_n": 214,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "6e32a977d0b3bf3b",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797094012.13,
+          "ac_online": true,
+          "battery_pct": 96,
+          "battery_status": "Charging",
+          "gpu_temp_c": 57.0,
+          "gpu_power_w": 16.14,
+          "gpu_sclk": "1: 608Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "2: 1100Mhz *",
+          "mem_avail_mib": 10616
+        },
+        "sensors_after": {
+          "ts": 1797094022.49,
+          "ac_online": true,
+          "battery_pct": 96,
+          "battery_status": "Charging",
+          "gpu_temp_c": 73.0,
+          "gpu_power_w": 32.89,
+          "gpu_sclk": "1: 2919Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 10303
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11646
+        }
+      }
+    },
+    {
+      "label": "105k-mtp3-p0.4",
+      "flags": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-p-min",
+        "0.4"
+      ],
+      "result": {
+        "name": "105k-mtp3-p0.4",
+        "wall_s": 10.317,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1622.801,
+          "prompt_per_token_ms": 20.805141025641024,
+          "prompt_per_second": 48.06504309524088,
+          "predicted_n": 256,
+          "predicted_ms": 8674.003,
+          "predicted_per_token_ms": 34.015698039215685,
+          "predicted_per_second": 29.39819135409568,
+          "draft_n": 213,
+          "draft_n_accepted": 183
+        },
+        "text_sha256": "db7999b3cb784067",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797094054.78,
+          "ac_online": true,
+          "battery_pct": 96,
+          "battery_status": "Charging",
+          "gpu_temp_c": 58.0,
+          "gpu_power_w": 16.26,
+          "gpu_sclk": "1: 619Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "2: 1100Mhz *",
+          "mem_avail_mib": 10601
+        },
+        "sensors_after": {
+          "ts": 1797094065.1,
+          "ac_online": true,
+          "battery_pct": 96,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 33.41,
+          "gpu_sclk": "1: 2926Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 10292
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11654
+        }
+      }
+    },
+    {
+      "label": "105k-mtp3-p0.6",
+      "flags": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-p-min",
+        "0.6"
+      ],
+      "result": {
+        "name": "105k-mtp3-p0.6",
+        "wall_s": 10.416,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1600.714,
+          "prompt_per_token_ms": 20.521974358974358,
+          "prompt_per_second": 48.72825501619902,
+          "predicted_n": 256,
+          "predicted_ms": 8796.51,
+          "predicted_per_token_ms": 34.496117647058824,
+          "predicted_per_second": 28.98876940968634,
+          "draft_n": 204,
+          "draft_n_accepted": 180
+        },
+        "text_sha256": "2393b521b24d2d63",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom dataclasses import dataclass, field\nfrom enum import Enum\nfrom typing import Any, Callable\n\n\nclass StageStatus(Enum):\n    SUCCESS = \"success\"\n    TIMEOUT = \"timeout\"\n    ERROR = \"error\"\n    CANCELLED = \"cancelled\"\n\n\n@dataclass\nclass Sta",
+        "sensors_before": {
+          "ts": 1797094095.23,
+          "ac_online": true,
+          "battery_pct": 97,
+          "battery_status": "Charging",
+          "gpu_temp_c": 58.0,
+          "gpu_power_w": 16.75,
+          "gpu_sclk": "1: 603Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "2: 1100Mhz *",
+          "mem_avail_mib": 10572
+        },
+        "sensors_after": {
+          "ts": 1797094105.64,
+          "ac_online": true,
+          "battery_pct": 97,
+          "battery_status": "Charging",
+          "gpu_temp_c": 76.0,
+          "gpu_power_w": 34.86,
+          "gpu_sclk": "1: 2964Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 10262
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11655
+        }
+      }
+    },
+    {
+      "label": "105k-mtp3-prob",
+      "flags": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "-lm",
+        "auto",
+        "-lzm",
+        "off",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-sampling",
+        "probabilistic"
+      ],
+      "result": {
+        "name": "105k-mtp3-prob",
+        "wall_s": 10.647,
+        "timings": {
+          "cache_n": 105112,
+          "prompt_n": 78,
+          "prompt_ms": 1619.312,
+          "prompt_per_token_ms": 20.760410256410257,
+          "prompt_per_second": 48.16860493839359,
+          "predicted_n": 256,
+          "predicted_ms": 9009.528,
+          "predicted_per_token_ms": 35.33148235294118,
+          "predicted_per_second": 28.30336949948987,
+          "draft_n": 224,
+          "draft_n_accepted": 180
+        },
+        "text_sha256": "10dfc1abca23bb1e",
+        "text_preview": "\n---\n```python\nimport asyncio\nimport time\nimport traceback\nfrom concurrent.futures import ThreadPoolExecutor\nfrom dataclasses import dataclass, field\nfrom typing import Any, Callable\n\n# ---------------------------------------------------------------------------\n# Structured result / error types\n# --",
+        "sensors_before": {
+          "ts": 1797094134.51,
+          "ac_online": true,
+          "battery_pct": 97,
+          "battery_status": "Charging",
+          "gpu_temp_c": 58.0,
+          "gpu_power_w": 17.25,
+          "gpu_sclk": "1: 601Mhz *",
+          "gpu_mclk": "1: 2400Mhz *",
+          "gpu_fclk": "2: 1100Mhz *",
+          "mem_avail_mib": 10598
+        },
+        "sensors_after": {
+          "ts": 1797094145.16,
+          "ac_online": true,
+          "battery_pct": 97,
+          "battery_status": "Charging",
+          "gpu_temp_c": 75.0,
+          "gpu_power_w": 33.9,
+          "gpu_sclk": "1: 2934Mhz *",
+          "gpu_mclk": "2: 2800Mhz *",
+          "gpu_fclk": "4: 1500Mhz *",
+          "mem_avail_mib": 10290
+        },
+        "proc_delta": {
+          "majflt": 0,
+          "vm_rss_mib": 11654
+        }
+      }
+    }
+  ]
+}
