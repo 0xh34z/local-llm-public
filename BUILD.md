@@ -269,11 +269,13 @@ record the full hash of your own download in your results.
 
 ## 5. Model
 
-Download `Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf` from
-[unsloth/Qwen3.6-35B-A3B-MTP-GGUF](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)
-(about 21 GB).
+Run `.\llm.ps1 -DownloadModel` (or `python outputs\download_model.py`). The current default is
+Qwen4-35B-A3B GSQ-RCO IQ3_XXS: shard 1 from
+[ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF),
+shard 2 from [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), about 27 GB together.
+The reports before the Qwen4 round used `Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf`.
 
-Place it in the repository's `models\` folder and set `$ModelName` at the top of
+For another model, place it in the repository's `models\` folder and set `$ModelName` at the top of
 `llm.ps1` to the file name. Other scripts accept `-ModelPath` or the `LLM_MODEL_PATH`
 environment variable.
 

@@ -32,7 +32,7 @@ $rocmCoreBin = Join-Path $rocmWorkspace 'work\rocm10-runtime\Lib\site-packages\_
 $rocmLibrariesBin = Join-Path $rocmWorkspace 'work\rocm10-runtime\Lib\site-packages\_rocm_sdk_libraries\bin'
 $rocmModel = $ModelPath
 if (-not $rocmModel) { $rocmModel = $env:LLM_MODEL_PATH }
-if (-not $rocmModel) { $rocmModel = Join-Path $HOME 'Models\Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf' }
+if (-not $rocmModel) { $rocmModel = Join-Path $HOME 'Models\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf' }
 $rocmLog = Join-Path $PSScriptRoot 'rocm-server.log'
 if ($LogPath) { $rocmLog = [System.IO.Path]::GetFullPath($LogPath) }
 foreach ($rocmRequired in @($rocmExecutable, $rocmCoreBin, $rocmLibrariesBin)) {

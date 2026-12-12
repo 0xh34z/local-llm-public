@@ -1,24 +1,35 @@
 #!/usr/bin/env python3
 """Download the recommended model into models/ (resumable).
 
+Default: Qwen4-35B-A3B GSQ-RCO IQ3_XXS (~27 GB). ISTA-DASLab publishes only shard 1; shard 2 (the shared
+11.5 GB table) is the unsloth UD-Q4_K_XL shard 2, linked under the GSQ name so llama.cpp finds both shards.
+
 Usage:
-    python outputs/download_model.py
+    python outputs/download_model.py                       # GSQ-RCO IQ3_XXS (default, used by llm.py / llm.ps1)
+    python outputs/download_model.py --variant ud-q4_k_xl  # previous default, ~36 GB
     python outputs/download_model.py --repo unsloth/Qwen4-35B-A3B-GGUF \
         --file UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf \
                UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
 """
 import argparse
+import os
+import shutil
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = 'unsloth/Qwen4-35B-A3B-GGUF'
-FILES = [
-    'UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf',
-    'UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf',
-]
+UNSLOTH = 'unsloth/Qwen4-35B-A3B-GGUF'
+GSQ = 'ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF'
+UD_SHARD2 = 'UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf'
+# variant -> list of (repo, file in repo); plus optional (link name -> target name) inside models/
+VARIANTS = {
+    'gsq-iq3_xxs': ([(GSQ, 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'), (UNSLOTH, UD_SHARD2)],
+                    {'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf': Path(UD_SHARD2).name}),
+    'ud-q4_k_xl': ([(UNSLOTH, 'UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'), (UNSLOTH, UD_SHARD2)], {}),
+}
+DEFAULT_VARIANT = 'gsq-iq3_xxs'
 
 
 def download(repo: str, name: str) -> None:
@@ -57,15 +68,41 @@ def download(repo: str, name: str) -> None:
     print(f'Done: {dest}')
 
 
+def link_shard(link: Path, target: Path) -> None:
+    """Expose `target` under a second name: hard link, else symlink, else copy."""
+    if link.exists() or link.is_symlink():
+        print(f'Already present: {link}')
+        return
+    try:
+        os.link(target, link)
+    except OSError:
+        try:
+            link.symlink_to(target.name)
+        except OSError:
+            print(f'Copying {target.name} -> {link.name} (links not permitted here)')
+            shutil.copyfile(target, link)
+    print(f'Linked: {link.name} -> {target.name}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--repo', default=REPO)
-    ap.add_argument('--file', nargs='+', default=FILES,
-                    help='one or more files in --repo; sharded models list every shard')
+    ap.add_argument('--variant', choices=sorted(VARIANTS), default=DEFAULT_VARIANT)
+    ap.add_argument('--repo', help='custom Hugging Face repo (use with --file)')
+    ap.add_argument('--file', nargs='+', help='one or more files in --repo; sharded models list every shard')
     args = ap.parse_args()
 
-    for name in args.file:
-        download(args.repo, name)
+    if args.repo or args.file:
+        if not (args.repo and args.file):
+            sys.exit('--repo and --file go together.')
+        for name in args.file:
+            download(args.repo, name)
+        return
+    files, links = VARIANTS[args.variant]
+    for repo, name in files:
+        download(repo, name)
+    models = ROOT / 'models'
+    for link, target in links.items():
+        link_shard(models / link, models / target)
 
 
 if __name__ == '__main__':

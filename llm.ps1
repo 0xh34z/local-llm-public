@@ -17,7 +17,7 @@ param(
 )
 
 # File name of the model in .\models. Leave empty to use the only .gguf in that folder.
-$ModelName = 'Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+$ModelName = 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'
 
 if ($DownloadModel) {
     & python (Join-Path $PSScriptRoot 'outputs\download_model.py')
