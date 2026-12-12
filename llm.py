@@ -7,6 +7,7 @@ Usage:
     python llm.py --download-model        # download the recommended model into models/
     python llm.py --update                # install newest release for --backend, smoke-test, activate
     python llm.py --update --tag b13171   # install a specific release
+    python3 llm.py --build-optimal        # Linux: build the patched llama.cpp Vulkan backend (fastest), activate
     python llm.py --stop                  # stop the running server when idle
     python llm.py --slot save             # save slot 0 to work/slot-cache/pi-session.bin
     python llm.py --slot restore          # restore slot 0 from work/slot-cache/pi-session.bin
@@ -46,8 +47,10 @@ MTP_HEAD_NAME = ''
 MTP_BUILT_IN = True
 # Trimmed MTP draft vocabulary (llama.cpp PR #31031, --spec-draft-vocab): the draft head only scores the ~48K
 # most common English/code/Dutch tokens instead of the full LM head. Same greedy output, +14-17% decode.
-# Only passed when the backend supports it. Empty or --draft-vocab '' disables it.
-DRAFT_VOCAB = WORK_DIR / 'qwen4-linux-round' / 'draft-vocab' / 'en-code-nl48.json'
+# Token ids are tokenizer-specific, so it is only used for models whose file name starts with DRAFT_VOCAB_MODELS,
+# and only when the backend supports it (python3 llm.py --build-optimal). Empty or --draft-vocab '' disables it.
+DRAFT_VOCAB = ROOT / 'vocab' / 'qwen4-en-code-nl48.json'
+DRAFT_VOCAB_MODELS = ('Qwen4-',)
 
 
 def has_embedded_mtp(model_path: Path) -> bool:
@@ -107,6 +110,8 @@ def resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:
     """Find llama-server executable from --backend-dir, current*.txt, or PATH."""
     if backend_dir:
         exe = Path(backend_dir).expanduser().resolve() / SERVER_BIN
+        if not exe.is_file() and (BACKENDS_DIR / backend_dir / SERVER_BIN).is_file():
+            exe = BACKENDS_DIR / backend_dir / SERVER_BIN  # bare name of a dir in work/backends/
         if not exe.is_file():
             sys.exit(f'Missing server binary: {exe}')
         return exe
@@ -269,7 +274,9 @@ def backend_supports_draft_vocab(exe_dir: Path) -> bool:
     return False
 
 
-def draft_vocab_args(args: argparse.Namespace, exe_dir: Path) -> list[str]:
+def draft_vocab_args(args: argparse.Namespace, exe_dir: Path, model_path: Path) -> list[str]:
+    if args.draft_vocab is None and not model_path.name.startswith(DRAFT_VOCAB_MODELS):
+        return []
     choice = DRAFT_VOCAB if args.draft_vocab is None else args.draft_vocab
     if not choice or not Path(choice).is_file():
         return []
@@ -337,14 +344,14 @@ def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
                 if head and 'draft-mtp' in args.spec_type:
                     cmd += ['-md', str(head)]
                 if 'draft-mtp' in args.spec_type:
-                    cmd += draft_vocab_args(args, exe.parent)
+                    cmd += draft_vocab_args(args, exe.parent, model_path)
         elif use_mtp:
             cmd += ['--spec-type', 'draft-mtp', '--spec-draft-n-max', str(args.draft_tokens)]
             if args.draft_p_min > 0:
                 cmd += ['--spec-draft-p-min', str(args.draft_p_min)]
             if head:
                 cmd += ['-md', str(head)]
-            cmd += draft_vocab_args(args, exe.parent)
+            cmd += draft_vocab_args(args, exe.parent, model_path)
         print(f'Starting {exe.name} ({args.backend}) on {device} (port {args.port}). Log: {log_path}')
 
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -370,6 +377,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--download-model', action='store_true', help='download the recommended model into models/')
     ap.add_argument('--update', action='store_true', help='install/update the llama.cpp backend')
+    ap.add_argument('--build-optimal', action='store_true',
+                    help='Linux: build + activate the patched llama.cpp Vulkan backend (outputs/build_optimal.py)')
     ap.add_argument('--backend', choices=['rocm', 'vulkan'], default='rocm' if IS_WIN else 'vulkan',
                     help='GPU backend (default: vulkan on Linux, rocm on Windows)')
     ap.add_argument('--tag', help='release tag for --update')
@@ -409,6 +418,9 @@ def main() -> None:
         raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'outputs' / 'download_model.py')]))
 
     model_path = resolve_model(args.model)
+    if args.build_optimal:
+        raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'outputs' / 'build_optimal.py')]))
+
     if args.update:
         cmd = [sys.executable, str(ROOT / 'outputs' / 'update_backend.py'), '--backend', args.backend, '--gfx', args.gfx]
         if args.tag:

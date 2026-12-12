@@ -278,7 +278,10 @@ Decode t/s, GSQ-RCO IQ3_XXS, MTP 3, f16 KV, -ub 1024, mean of 2 bracketed rounds
 | dutch_explain  | 19.8         | 21.0  | **22.6** | +14%    |
 
 Smoke test `python3 llm.py`: ready in 11 s, 50.3 t/s on a Dutch→code prompt (92% draft acceptance).
-Note: sampled (temp 0.6) outputs of the opt build are not bit-reproducible run-to-run; greedy is.
+Note: sampled (temp 0.6) outputs of the opt build are not bit-reproducible run-to-run. Greedy output is reproducible
+for the short English/code prompts above, but NOT for longer Dutch greedy generations: three identical requests give three
+different texts on every build tested, including the round-1 v1 build with adaptive drafting off (low MTP acceptance means
+many partial-accept rollbacks; the divergence is pre-existing Vulkan/MTP behaviour, not caused by these patches).
 
 ## Round 3: adaptive MTP draft length for Dutch / non-English prose (2026-12-12)
 
@@ -302,3 +305,13 @@ Decode t/s, mean of 2 bracketed rounds (`adaptive-draft.json`):
 
 adaptive n4 was not better overall (code_novel 43.4, code_edit 50.3, Dutch ≈ same). Live `python3 llm.py`: Dutch 27.5 t/s, code 40.4 t/s.
 Fallback: `python3 llm.py --backend-dir llama-c01ae7b-vk-qwen4-optimal` (fixed draft length).
+
+## Reproducible build (`python3 llm.py --build-optimal`)
+
+`outputs/build_optimal.py` clones upstream llama.cpp at `e73bdeb3`, applies the four patches in this folder in order
+(vk-qwen4-prs, vk-qwen4-prs-round2, vk-iq-rowgroup, server-adaptive-draft), builds with Vulkan + native CPU + LTO, installs
+to `work/backends/llama-e73bdeb-vk-qwen4-adaptive`, smoke-tests (`--list-devices`, `--spec-draft-vocab` present) and activates it.
+On NixOS the toolchain comes from `nix shell` automatically. The patched tree is byte-identical to the hand-built source
+(43 files compared). Fresh build on this laptop: 2 min 12 s (toolchain already cached). Greedy code output and speed match
+the hand-built backend exactly (43.3 t/s, same SHA-256); Dutch matches within run-to-run variation (27.2-28.0 t/s).
+The draft vocabulary now lives in the repo at `vocab/qwen4-en-code-nl48.json` and is only used for `Qwen4-*` models.

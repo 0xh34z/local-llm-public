@@ -288,6 +288,9 @@ def main():
     print(f'Active {args.backend} backend: {relative}')
     if previous and previous != relative:
         print(f'Previous: {previous} (roll back with --tag, or edit {cur_file})')
+        if '-vk-qwen4-' in previous:
+            print('Note: the previous backend was the patched build from `llm.py --build-optimal` (faster); '
+                  'to switch back, write its name into ' + str(cur_file) + ' or rerun --build-optimal.')
 
 
 if __name__ == '__main__':

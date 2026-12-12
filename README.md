@@ -6,6 +6,19 @@ Blog post on [kaspervandekimmenade.nl](https://kaspervandekimmenade.nl/)
 
 This is a personal research repo, not a polished project. Numbers are measurements from one machine. Where something is a calculation or a hypothesis, the report says so.
 
+## Linux quick start (Qwen4-35B-A3B, Vulkan)
+
+```bash
+python3 llm.py --download-model   # model into models/
+python3 llm.py --build-optimal    # build patched llama.cpp Vulkan backend (~15 min; uses `nix shell` on NixOS)
+python3 llm.py                    # start the server on http://127.0.0.1:9931
+```
+
+`--build-optimal` pins upstream llama.cpp, applies the patches in [outputs/qwen4-linux-round](outputs/qwen4-linux-round/REPORT.md)
+(upstream Vulkan PRs, IQ row-group shaders, adaptive MTP draft length), builds, smoke-tests and activates it. Together with the
+trimmed draft vocabulary in `vocab/` it is about +14-17% decode over the patched build without these additions, and about +20% on Dutch prose.
+`python3 llm.py --update` installs a stock release instead (works, but slower).
+
 ## Headline results
 
 | Measurement | Result |
