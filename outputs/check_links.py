@@ -28,12 +28,19 @@ def private_targets():
     return targets
 
 
+SKIP_DIRS = {'node_modules', 'work', '.git'}
+
+
 def markdown_files(include_reports):
     yield ROOT / 'README.md'
     yield ROOT / 'BUILD.md'
+    yield ROOT / 'AGENTS.md'
     yield ROOT / 'outputs' / 'INDEX.md'
     if include_reports:
-        yield from sorted((ROOT / 'outputs').rglob('*.md'))
+        for path in sorted((ROOT / 'outputs').rglob('*.md')):
+            if any(part in SKIP_DIRS for part in path.parts):
+                continue
+            yield path
 
 
 def main():

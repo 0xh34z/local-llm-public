@@ -1,13 +1,18 @@
 // Inspect the installed provider's request construction; abort before any network call.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const agent = path.join(process.env.USERPROFILE, '.pi', 'agent');
+const agent = path.join(process.env.USERPROFILE || os.homedir(), '.pi', 'agent');
 const version = fs.readFileSync(path.join(agent,'install','current-version'),'utf8').trim();
 const modulePath = path.join(agent,'install','releases',version,'node_modules','@earendil-works','pi-ai','dist','api','openai-completions.js');
 const { streamSimple } = await import(pathToFileURL(modulePath));
-const config = JSON.parse(fs.readFileSync(path.join(root,'outputs','pi-models-recommended.json'),'utf8'));
+const configPath = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root,'outputs','pi-models-recommended.json');
+if (!fs.existsSync(configPath)) {
+  throw new Error(`Pi models config not found at ${configPath}. Pass your ~/.pi/agent/models.json path as argv[2].`);
+}
+const config = JSON.parse(fs.readFileSync(configPath,'utf8'));
 const provider = config.providers.llama_cpp;
 const model = { ...provider.models[0], provider:'llama_cpp', api:provider.api, baseUrl:provider.baseUrl,
   name:provider.models[0].id, input:['text'], cost:{input:0,output:0,cacheRead:0,cacheWrite:0} };

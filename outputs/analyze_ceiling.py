@@ -1,4 +1,4 @@
-﻿"""Combine the byte-budget floors, llama-bench depth sweeps and server MTP cycles into one decomposition.
+"""Combine the byte-budget floors, llama-bench depth sweeps and server MTP cycles into one decomposition.
 
 Measurements come from bench.jsonl and samples.json files; floors are calculations from byte-budget.json.
 Derived quantities (draft cost, overhead, ceilings) are labelled as calculations in the output.

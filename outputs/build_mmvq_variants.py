@@ -1,4 +1,4 @@
-﻿"""Build isolated gfx1152 HIP DLLs whose quantized matrix-vector (MMVQ) launch shape is set at compile time.
+"""Build isolated gfx1152 HIP DLLs whose quantized matrix-vector (MMVQ) launch shape is set at compile time.
 
 gfx1152 (RDNA 3.5) uses the RDNA2 MMVQ table, which has no tuned entries: every launch uses one warp and one
 row per block. This build adds compile-time overrides on that table only:

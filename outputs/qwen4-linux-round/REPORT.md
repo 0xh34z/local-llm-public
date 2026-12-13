@@ -44,6 +44,9 @@ All measurements ran on AC power (`ac_online: true`, battery charging 82%→94%)
 | `libggml-hip.so` | `b13171` | `5786083510c1e4b8583e408726a86f5f33bcacdb53d00df9df2e1fa61e340465` |
 | `libggml-vulkan.so` | `b13171` (stock) | `37d26f118ffcbc0187a29841b167064beb759f6302c1b626ebab8a3902c2c4a3` |
 | `libggml-vulkan.so.1.2.0` | `e73bdeb` + PRs `#34419/#34261/#34442/#34476` | `8ce622a33ebeb612d998e159397afbdb3e8ecc59b395089d55f43bff12cbb27f` |
+| `libggml-vulkan.so.1.2.0` | `llama-e73bdeb-vk-qwen4-round4` (+ `vk-iq-cm1-mmvq.patch`) | `2e6af672691d44b1ed79ae91a9b2b9d1408cfc3c6c21488fee39e7cb856c3c64` |
+| `libggml-vulkan.so.1.2.0` | `llama-e73bdeb-vk-qwen4-round5` (+ `vk-round5-fusion-grouped-mmid.patch`) | `a5594075788f9108d9ff8402604bd214463f482fc798a4b070e85ed2d350f43e` |
+| `libggml-vulkan.so.1.2.0` | `llama-e73bdeb-vk-qwen4-round6` (+ `vk-round6-gdn-cache-chunked.patch`) | `78291fd6ec4e963ec5727d1ae95322c2830ae700173e0de9e5abef0e72e70857` |
 
 ### Byte Floor Calculation (`Qwen4-35B-A3B-UD-Q4_K_XL`)
 
@@ -308,10 +311,147 @@ Fallback: `python3 llm.py --backend-dir llama-c01ae7b-vk-qwen4-optimal` (fixed d
 
 ## Reproducible build (`python3 llm.py --build-optimal`)
 
-`outputs/build_optimal.py` clones upstream llama.cpp at `e73bdeb3`, applies the four patches in this folder in order
-(vk-qwen4-prs, vk-qwen4-prs-round2, vk-iq-rowgroup, server-adaptive-draft), builds with Vulkan + native CPU + LTO, installs
-to `work/backends/llama-e73bdeb-vk-qwen4-adaptive`, smoke-tests (`--list-devices`, `--spec-draft-vocab` present) and activates it.
-On NixOS the toolchain comes from `nix shell` automatically. The patched tree is byte-identical to the hand-built source
-(43 files compared). Fresh build on this laptop: 2 min 12 s (toolchain already cached). Greedy code output and speed match
-the hand-built backend exactly (43.3 t/s, same SHA-256); Dutch matches within run-to-run variation (27.2-28.0 t/s).
-The draft vocabulary now lives in the repo at `vocab/qwen4-en-code-nl48.json` and is only used for `Qwen4-*` models.
+`outputs/build_optimal.py` clones upstream llama.cpp at `e73bdeb3`, applies the seven patches in this folder in order
+(`vk-qwen4-prs`, `vk-qwen4-prs-round2`, `vk-iq-rowgroup`, `server-adaptive-draft`, `vk-iq-cm1-mmvq`, `vk-round5-fusion-grouped-mmid`, `vk-round6-gdn-cache-chunked`), builds with Vulkan + native CPU + LTO, installs
+to `work/backends/llama-e73bdeb-vk-qwen4-round6`, smoke-tests (`--list-devices`, `--spec-draft-vocab` present, and full model load if present) and activates it.
+On NixOS the toolchain comes from `nix shell` automatically. The draft vocabulary lives in the repo at `vocab/qwen4-en-code-nl48.json` and is only used for `Qwen4-*` models.
+
+## Round 4: IQ2/IQ3 INT8 WMMA prefill, dp4a MMVQ, Q8_0 hoisting & RDNA 3.5 tuning (`vk-iq-cm1-mmvq.patch`, `round4-vk-iq-cm1-mmvq.json`)
+
+Goal: eliminate the remaining software/kernel bottlenecks on `Qwen4-35B-A3B GSQ-RCO IQ3_XXS` without requiring BIOS or UMA changes.
+
+Root causes found via `GGML_VK_PERF_LOGGER=1` on `llama-e73bdeb-vk-qwen4-adaptive`:
+1. **IQ2/IQ3 prefill gap (43.9% of `pp512`):** `mul_mmq_cm1` lacked `IQ3_S`, `IQ3_XXS`, `IQ2_S`, `IQ2_XS`, and `IQ2_XXS`, leaving routed experts at `997–1,852 GFLOPS/s` while `IQ4_XS` reached `5,709 GFLOPS/s`.
+2. **IQ2/IQ3 verify/decode gap (35% of `pp4`):** `mul_mat_vecq` (`dp4a` MMVQ) lacked `IQ2_*`/`IQ3_*`, leaving `batch=4` MoE verify at `195–362 GFLOPS/s` while `IQ1_M` MMVQ reached `580 GFLOPS/s`; AMD also disabled MMVQ at `k < 2048` (`ffn_down_exps`, `k=512`).
+3. **Dense `n=4` & narrow-M bottlenecks:** `Q8_0` had `MMVQ_USE_HOIST 0` (reloading weights 4× inside the `NUM_COLS=4` loop on `hc_*` Hyper-Connection projections); `use_four_rows` forced `NUM_ROWS=4` for `Q4_K`/`Q5_K`/`IQ4_XS` at `n>=4` (hurting Wave64 occupancy); narrow-M FP32/BF16 `mul_mat_vec` (`m<=512, k>=2048`) used 64-thread workgroups; and unaligned `m=260` (`hc_*_down_inject`) picked the `128x128` tile (wasting 32% padded rows and 4 idle CUs on `pp512`).
+
+Changes in [vk-iq-cm1-mmvq.patch](vk-iq-cm1-mmvq.patch) (6 Vulkan files):
+- **INT8 WMMA (`mul_mmq_cm1`) for `IQ3_S`, `IQ3_XXS`, `IQ2_S`, `IQ2_XS`, `IQ2_XXS`:** `LOAD_VEC_A=16`, 5-instruction SWAR 4-byte sign negation (`iq_apply_signs`, avoiding `unpack8`/`pack32`), prefetched scales in `block_a_load`, `128x128` L-tiles for `KSCALES==1` types, and direct cached `iq_grid` lookup for the 8 KB `IQ2_S` table.
+- **`dp4a` MMVQ (`mul_mat_vecq`) for `IQ3_S`, `IQ3_XXS`, `IQ2_S`, `IQ2_XS`, `IQ2_XXS`:** compact `a_tile` structs + SWAR `iq_apply_signs` for `MUL_MAT_VEC` and `MUL_MAT_VEC_ID`, AMD `k < 2048` MMVQ enabled for `IQ1..IQ3`, and per-LUT optimal `MUL_MAT_ID_VEC` row counts (`4` for `IQ3_S`/`IQ2_XXS`, `8` for `IQ2_S`/`IQ2_XS`/`IQ3_XXS`).
+- **Dense & tile tuning:** enabled `MMVQ_USE_HOIST` for `Q8_0`; set RDNA 3/4 `n>=4` MMVQ rows to `2` (`Q4_K`/`Q5_K`) and `1` (`IQ4_XS`); enabled `DMMV_WG_SIZE_LARGE` on AMD for non-`Q8_1`/non-`F32` `m<=512, k>=2048` (`q8_0 m=260,k=8192` -15%, `bf16` -10–28%); added a padding-efficiency guard (`pad_l * 10 > pad_m * 11`) to the `!coopmat2` tile selector (`q8_0 m=260,k=8192` prefill +24.4%).
+- **Tested and rejected:** direct uncached `iq_grid` in `mul_mat_vecq` (LDS scatter reads won on RDNA 3.5); `Q6_K` MMVQ / large WG on AMD; and adaptive MTP bursting up to `n=5` (regressed `greedy_sanity` -11% and `code_novel` -3.2%, and changed greedy output).
+
+**Verification:** `test-backend-ops -b Vulkan0` passed **4,532 / 4,532** with **0 FAIL** (`MUL_MAT`: 2,999/2,999; `MUL_MAT_ID`: 1,533/1,533), plus 822/822 IQ2/IQ3 checks with `GGML_VK_FORCE_MMVQ=1`. Greedy `llama-server` output (`greedy_sanity`) preserved **bit-exact SHA-256 `4f76d99a024bba95`** and identical `136/162` draft acceptance across all four bracketed runs.
+
+**Bracketed `ctrl-1 -> cand-1 -> cand-2 -> ctrl-2` `llama-bench` (`GSQ-RCO IQ3_XXS`, `-ub 1024`, `-r 3`, [round4-vk-iq-cm1-mmvq.json](round4-vk-iq-cm1-mmvq.json)):**
+
+| Depth | Op | Control mean (`ctrl-1 / ctrl-2`) | **Round 4 mean (`cand-1 / cand-2`)** | Δ vs pooled ctrl | Δ vs thermal-settled `ctrl-2` |
+|---:|---|---:|---:|---:|---:|
+| `0` | `pp512` | `299.94` (`305.88 / 293.99`) | **`349.11`** (`348.15 / 350.07`) | **+16.4%** | **+18.7%** |
+| `0` | `pp1024` | `336.05` (`339.60 / 332.50`) | **`379.76`** (`379.64 / 379.89`) | **+13.0%** | **+14.2%** |
+| `0` | `pp4` | `55.59` (`52.59 / 58.58`) | **`61.71`** (`61.64 / 61.78`) | **+11.0%** | **+5.3%** |
+| `0` | `tg32` | `24.69` (`23.48 / 25.89`) | **`26.34`** (`26.35 / 26.32`) | **+6.7%** | **+1.7%** |
+| `8192` | `pp512` | `271.66` (`275.87 / 267.45`) | **`308.75`** (`308.46 / 309.03`) | **+13.7%** | **+15.4%** |
+| `8192` | `pp4` | `54.36` (`54.42 / 54.29`) | **`56.77`** (`56.86 / 56.69`) | **+4.5%** | **+4.6%** |
+| `8192` | `tg32` | `24.67` (`24.85 / 24.49`) | **`25.07`** (`25.04 / 25.11`) | **+1.6%** | **+2.4%** |
+| `32768` | `pp512` | `206.80` (`207.33 / 206.26`) | **`229.54`** (`229.86 / 229.21`) | **+11.0%** | **+11.3%** |
+| `32768` | `pp4` | `44.19` (`44.11 / 44.26`) | **`45.81`** (`45.88 / 45.74`) | **+3.7%** | **+3.5%** |
+| `32768` | `tg32` | `23.30` (`23.31 / 23.28`) | **`23.74`** (`23.72 / 23.76`) | **+1.9%** | **+2.0%** |
+
+**Bracketed `llama-server` (thermal-settled 30.0 W, `MTP 3`, `nl48` draft vocab, `-ub 1024`):**
+- `greedy_sanity` (bit-exact `4f76d99a024bba95`, 136/162 accept): prefill `75.6 -> 84.0 t/s` (**+11.0%**), decode **`44.87 -> 47.12 t/s` (+5.0%)**.
+- `code_edit_greedy` (8,031 prompt tok): prefill **`270.9 -> 314.0 t/s` (+15.9%)**; per-cycle decode time `80.8 -> 75.9 ms/cycle` (**+6.5%/cycle**).
+- Short prompt prefill (`code_novel`, `nl1`, `nl2`): **+27% to +28%** (`80.7 -> 103.3`, `103.6 -> 132.9`, `92.6 -> 117.6 t/s`).
+- Dutch decode (`nl1_t0.6` / `nl2_t0.6`): `27.66 -> 29.43 t/s` (**+6.4%**) and `28.12 -> 28.69 t/s` (**+2.0%**).
+- Peak cool-start `llama-bench` (`d=0`, ~35 W burst): `pp512 = 366.97 t/s`, `pp1024 = 393.94 t/s`, `pp4 = 62.82 t/s`, `tg32 = 26.78 t/s`.
+- Fallback to Round 3 remains available via `python3 llm.py --backend-dir llama-e73bdeb-vk-qwen4-adaptive`.
+
+## Round 5: fused MoE expert sum, strided sigmoid-mul, grouped `MUL_MAT_ID` MMVQ (`vk-round5-fusion-grouped-mmid.patch`, `round5-vk-fusion-grouped-mmid.json`)
+
+Targets from the Round 4 `GGML_VK_PERF_LOGGER=1` profile:
+1. **Unfused MoE weighted expert sum (prefill):** each MoE layer ran `MUL(experts, weights)` followed by 8 `VIEW`s and 7 chained `ADD`s, so every
+   expert row made two extra DRAM round trips per token. At `pp512` this was tens of ms of pure elementwise traffic.
+2. **`SIGMOID`→`MUL` not fused on strided views:** `ggml_vk_can_fuse_unary_mul` required `contiguous_1` inputs, so the Hyper-Connection gates
+   (strided views) fell back to two dispatches.
+3. **Routed experts at the MTP verify batch (`n=4`):** `MUL_MAT_ID` MMVQ looped over tokens (`nei1` dispatches), so an expert picked by several of
+   the 4 verify tokens had its weights streamed once per token. Routed-expert `MUL_MAT_ID` was the largest single cost of a verify graph (~11.5 ms
+   across `iq3_s`/`iq2_s`/`iq2_xs`/`iq2_xxs`/`iq3_xxs`).
+
+Changes in [vk-round5-fusion-grouped-mmid.patch](vk-round5-fusion-grouped-mmid.patch) (6 Vulkan files):
+- **`WEIGHTED_MULTI_ADD`:** new `multi_add` specialization (`has_weights`) that computes `sum_e raw[e] * w[e]` in one pass, fused from the
+  `MUL + n_exp*VIEW + (n_exp-1)*ADD` chain; the graph optimizer keeps that chain contiguous so the fusion fires on all 40 MoE layers.
+- **Strided `SIGMOID_MUL`:** unary×mul fusion now accepts any element-aligned strides (the in-place/aliasing flag is only set for `contiguous_1` inputs).
+- **Grouped `MUL_MAT_ID` MMVQ (`NUM_COLS=4`):** for `2 <= n_tokens <= 8`, reuses the `count_experts` pass from `mul_mm_id` to bucket
+  (token, slot) pairs per expert in tiles of 4, then one dispatch reads each expert's weights once for up to 4 tokens (IQ types use 4 row tiles per
+  workgroup). Skipped (`-1`) slots are still zeroed by `count_experts`. Kill switch: `GGML_VK_NO_GROUPED_MMID=1`.
+- `mul_mat_vec.comp` non-quant path: weight load hoisted out of the `NUM_COLS` loop (same accumulation order).
+
+**Verification:** `test-backend-ops -b Vulkan0`: `MUL_MAT_ID` 1,533/1,533, `MUL_MAT` 2,999/2,999, `MUL` 149/149, `ADD` 180/180,
+`SIGMOID`/`SOFTPLUS`/`SILU`/`GELU` 114/114, `MOE_REDUCE` + unary×`MUL` fusion 162/162, 0 FAIL. Greedy `greedy_sanity` stays **bit-exact
+`4f76d99a`** in all runs. Sampled outputs (`temperature 0.6`, fixed seed) are deterministic per build but differ from Round 4 (the fused weighted
+sum rounds differently), so their tok/s are only compared against `cand-nogrp`, which produces identical text.
+
+**Bracketed `ctrl-1 -> cand-1 -> nogrp-1 -> nogrp-2 -> cand-2 -> ctrl-2` `llama-bench` (`-ub 1024`, `-r 3`):**
+
+| Depth | Op | Round 4 ctrl (`1 / 2`) | **Round 5 cand (`1 / 2`)** | Round 5 no-grouped | Δ cand vs ctrl | Δ from grouped MMID |
+|---:|---|---:|---:|---:|---:|---:|
+| `0` | `pp4` | `62.52 / 61.41` | **`65.31 / 65.47`** | `63.61` | **+5.5%** | +2.8% |
+| `0` | `pp512` | `361.93 / 347.27` | **`369.21 / 362.55`** | `362.73` | **+3.2%** | +0.9% |
+| `0` | `pp1024` | `392.86 / 380.35` | **`404.23 / 395.31`** | `396.66` | **+3.4%** | +0.8% |
+| `0` | `tg32` | `26.65 / 26.34` | `26.59 / 26.36` | `26.48` | ±0 | ±0 |
+| `8192` | `pp4` | `43.44`† `/ 56.80` | **`61.84 / 61.69`** | `57.74` | **+8.7%** (vs `ctrl-2`) | +7.0% |
+| `8192` | `pp512` | `319.63 / 306.73` | `317.15 / 317.33` | `317.87` | +1.3% | ±0 |
+| `8192` | `tg32` | `25.32 / 25.11` | `25.08 / 25.17` | `25.10` | ±0 | ±0 |
+
+† `ctrl-1` `d=8192 pp4` had one stalled repetition (±23 t/s); `ctrl-2` is used for the delta.
+
+**Bracketed `llama-server` (30 W steady, `MTP 3`, `nl48` draft vocab, `-ub 1024`):**
+- `greedy_sanity` (bit-exact): decode **`47.07 -> 50.03 t/s` (+6.3%)**, `72.5 -> 67.0 ms/cycle`; no-grouped build `47.35 t/s`, so most of the decode
+  gain is the grouped verify kernel. Prefill `84.6 -> 88.2 t/s` (+4.3%).
+- `code_edit_reuse` (8,031-token prompt): prefill **`313.5 -> 325.3 t/s` (+3.8%)**; decode vs identical-text no-grouped `47.04 -> 48.05 t/s` (+2.1%).
+- `dutch_explain`: decode vs identical-text no-grouped `29.28 -> 29.93 t/s` (+2.2%); vs Round 4 (different sampled text) `28.46 -> 29.93 t/s`.
+- Fresh `python3 llm.py --build-optimal` rebuild reproduced the result (`greedy_sanity` `4f76d99a`, 135/165 accepted, 50.26 t/s).
+- Roll back with `python3 llm.py --backend-dir llama-e73bdeb-vk-qwen4-round4`, or keep Round 5 and set `GGML_VK_NO_GROUPED_MMID=1`.
+
+## Round 6: DeltaNet state straight into the cache + chunked prefill scan (`vk-round6-gdn-cache-chunked.patch`, `round6-vk-gdn-cache-chunked.json`)
+
+Qwen4 has 30 Gated DeltaNet layers, each with a 2 MiB fp32 recurrent state (32 value heads x 128 x 128). Two costs found:
+1. **State copied twice per step:** `GATED_DELTA_NET` wrote the new state into its own output tail, then a `CPY` moved it into the recurrent
+   cache, a 4 MiB read+write per layer behind a full barrier. In a batch-4 verify graph that was **~2.1 ms of `CPY`** (30 large copies). CUDA and
+   Metal already fuse this (`ggml_cuda_try_gdn_cache_fusion`); Vulkan did not, and its graph optimizer also scheduled the `CPY` several nodes away.
+2. **Superlinear prefill scan:** this GPU has no chunked (coopmat) DeltaNet kernel, so prefill runs the token-by-token scan. Only ~1/4 of its 512
+   workgroups are resident at once, and each later wave re-reads q/k/v/g/beta for every token from DRAM: 256 tokens cost 1.2 ms, 1024 tokens 7.2 ms.
+
+Changes in [vk-round6-gdn-cache-chunked.patch](vk-round6-gdn-cache-chunked.patch) (4 Vulkan files):
+- **`GDN_CACHE` fusion:** the scan shader writes every state store through a new binding 11 with its own base offset (the dst tail, or the cache
+  rows of the trailing `CPY`, which is then skipped). The graph optimizer pulls the state-tail `VIEW` + `CPY` directly behind the GDN node. Guards:
+  `K == 1`, scan kernel only, the tail view feeds only that `CPY`, and the input state may alias the cache rows only exactly (each lane reads its
+  state elements before writing the same elements). Kill switch: `GGML_VK_NO_GDN_CACHE_FUSION=1`.
+- **Chunked scan:** ubatches longer than 128 tokens run as 128-token dispatches; later chunks read the state the previous chunk left in binding 11
+  (barrier in between). The per-token arithmetic is unchanged, so results are bit-identical. `GGML_VK_GDN_CHUNK=<n>` sets the chunk size, `0` disables.
+- **Tested and rejected:** prefetching the next token's inputs (prefill -36% at 1024 tokens, but +3–9% slower at decode sizes and slower below
+  256 tokens; chunking beats it everywhere), and enabling the NVIDIA-only `PACKED_ROWS` layout on AMD (another -18% at 1024 tokens on top of
+  chunking, but it reorders the fp32 sums and moved 16-chunk perplexity from `4.8648` to `4.8905`; dropped to keep the build bit-exact).
+
+DeltaNet op time on the model's shape (`test-backend-ops perf`, 16 k-heads, 32 v-heads, S=128; Round 5 vs Round 6 run back to back, two
+rounds each): 1 token `68.5 -> 68.7 µs` and 4 tokens `75.5 -> 75.9 µs` (within 0.5%); 32-128 tokens +2% to +5% (unchunked, the extra binding
+and loop bounds cost ~10-25 µs per call, at most ~0.6 ms per short prefill); 192 tokens `813 -> 762 µs` (-6%); 256 tokens `1,212 -> 1,036 µs`
+(-14%); 1024 tokens **`7,190 -> 4,030 µs` (-44%)**; 2048 tokens **`16,235 -> 8,366 µs` (-48%)**.
+
+**Verification:** `GATED_DELTA_NET` + `GATED_DELTA_NET_CACHE_FUSION` 106/106 with the default chunk and with `GGML_VK_GDN_CHUNK=16` (forces chunking
+in nearly every case, including replay and the fused path); `MUL_MAT_ID` 1,533/1,533; `MOE_REDUCE`/`SIGMOID_MUL`/`CPY` 304/304. The fusion fires on
+all 30 DeltaNet layers (`GDN_CACHE` in the perf log) and verify-graph `CPY` time drops from ~2.1 ms to ~0.5 ms. Perplexity (16 x 512 tokens)
+**`4.8648`, identical to Round 5** chunk for chunk. Every server request, greedy and sampled, produced identical text in both builds, and a
+20,137-token needle-in-a-haystack prompt returns the needle with identical greedy output (`2a2bb655`) and prefill `299.0 -> 307.4 t/s`.
+
+**Bracketed `ctrl-1 -> cand-1 -> cand-2 -> ctrl-2` `llama-bench` (`-ub 1024`, `-r 3`):**
+
+| Depth | Op | Round 5 ctrl (`1 / 2`) | **Round 6 cand (`1 / 2`)** | Δ |
+|---:|---|---:|---:|---:|
+| `0` | `pp4` | `66.16 / 66.35` | **`68.02 / 68.10`** | **+2.7%** |
+| `0` | `pp512` | `361.06 / 361.00` | **`372.05 / 368.77`** | **+2.6%** |
+| `0` | `pp1024` | `397.29 / 395.14` | **`412.93 / 411.70`** | **+4.1%** |
+| `0` | `pp2048` | `394.63 / 393.01` | **`409.01 / 408.67`** | **+3.8%** |
+| `0` | `tg32` | `26.31 / 26.26` | **`27.48 / 27.52`** | **+4.6%** |
+| `8192` | `pp4` | `62.40 / 62.50` | **`63.96 / 63.84`** | **+2.3%** |
+| `8192` | `pp1024` | `339.28 / 339.77` | **`350.91 / 349.89`** | **+3.2%** |
+| `8192` | `tg32` | `25.13 / 25.21` | **`26.25 / 26.29`** | **+4.4%** |
+
+**Bracketed `llama-server` (`MTP 3`, `nl48` draft vocab, identical output text in both builds):**
+- `greedy_sanity` (`4f76d99a`): decode **`50.01 -> 50.94 t/s` (+1.9%)**, `67.0 -> 65.8 ms/cycle`.
+- `code_novel`: decode `39.95 -> 40.80 t/s` (+2.1%); `code_edit_reuse` (8,031-token prompt): prefill **`326.0 -> 337.2 t/s` (+3.4%)**, decode `48.13 -> 49.11 t/s` (+2.0%).
+- `dutch_explain`: decode `29.98 -> 30.66 t/s` (+2.3%).
+- Fresh `python3 llm.py --build-optimal` produced a `libggml-vulkan.so` byte-identical to the benchmarked candidate.
+- Roll back with `python3 llm.py --backend-dir llama-e73bdeb-vk-qwen4-round5`.
+- Note: `test-backend-ops perf` cases with 4,096-token DeltaNet graphs submit ~2 s of GPU work at once and trip the amdgpu compute-ring timeout
+  (GPU reset) on this laptop with Round 5 too; avoid them when profiling here.

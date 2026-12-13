@@ -13,13 +13,14 @@ Usage:
     python llm.py --slot restore          # restore slot 0 from work/slot-cache/pi-session.bin
     python llm.py --list-devices          # list detected GPU devices
 """
+from __future__ import annotations
+
 import argparse
 import json
 import os
 import re
 import shutil
 import signal
-import struct
 import subprocess
 import sys
 import time
@@ -27,15 +28,28 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-IS_WIN = sys.platform == 'win32'
 ROOT = Path(__file__).resolve().parent
-MODELS_DIR = ROOT / 'models'
-WORK_DIR = ROOT / 'work'
-BACKENDS_DIR = WORK_DIR / 'backends'
-CURRENT_FILE = BACKENDS_DIR / 'current.txt'
-SERVER_BIN = 'llama-server.exe' if IS_WIN else 'llama-server'
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-# File name of a specific model in models/. Leave empty to auto-select the only .gguf there.
+from outputs.llm_common import (  # noqa: E402
+    BACKENDS_DIR,
+    CURRENT_FILE,
+    DEFAULT_BACKEND,
+    IS_WIN,
+    MODELS_DIR,
+    SERVER_BIN,
+    WORK_DIR,
+    build_runtime_env,
+    current_backend_file,
+    find_nixos_vulkan_lib_dirs,
+    has_embedded_mtp,
+    list_models,
+    missing_shards,
+    model_shards,
+)
+
+# File name of a specific model in models/. Leave empty to auto-select the only model there.
 # GSQ-RCO IQ3_XXS (15.5 GB) beat UD-Q4_K_XL (24.7 GB) on both local perplexity and decode speed (+17-20%);
 # pass --model models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf to switch back anytime.
 MODEL_NAME = 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'
@@ -43,7 +57,7 @@ MODEL_NAME = 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'
 # model file has no embedded MTP head (i.e. 'MTP' not in its name). Empty = none. Override with --mtp-head.
 MTP_HEAD_NAME = ''
 # MODEL_NAME carries its own MTP layer (blk.40.nextn.*). Sharded GGUFs are named -00001-of-00002, so the
-# file name cannot signal MTP; this flag lets `--speculative auto` pick it up without a separate head.
+# file name cannot signal MTP; this flag (plus full GGUF KV inspection) lets `--speculative auto` enable it.
 MTP_BUILT_IN = True
 # Trimmed MTP draft vocabulary (llama.cpp PR #31031, --spec-draft-vocab): the draft head only scores the ~48K
 # most common English/code/Dutch tokens instead of the full LM head. Same greedy output, +14-17% decode.
@@ -51,32 +65,6 @@ MTP_BUILT_IN = True
 # and only when the backend supports it (python3 llm.py --build-optimal). Empty or --draft-vocab '' disables it.
 DRAFT_VOCAB = ROOT / 'vocab' / 'qwen4-en-code-nl48.json'
 DRAFT_VOCAB_MODELS = ('Qwen4-',)
-
-
-def has_embedded_mtp(model_path: Path) -> bool:
-    """Detect non-zero *.nextn_predict_layers in the GGUF metadata header."""
-    try:
-        with open(model_path, 'rb') as f:
-            header = f.read(65536)
-    except OSError:
-        return False
-    marker = b'nextn_predict_layers'
-    idx = header.find(marker)
-    if idx < 0:
-        return False
-    pos = idx + len(marker)
-    if pos + 8 > len(header):
-        return False
-    val_type = struct.unpack_from('<I', header, pos)[0]
-    if val_type in (4, 5):  # UINT32 / INT32
-        return struct.unpack_from('<I', header, pos + 4)[0] > 0
-    if val_type in (10, 11) and pos + 12 <= len(header):  # UINT64 / INT64
-        return struct.unpack_from('<Q', header, pos + 4)[0] > 0
-    return False
-
-
-def current_backend_file(backend: str) -> Path:
-    return CURRENT_FILE if backend == 'rocm' else BACKENDS_DIR / f'current-{backend}.txt'
 
 
 def resolve_model(explicit: str | None) -> Path | None:
@@ -87,11 +75,12 @@ def resolve_model(explicit: str | None) -> Path | None:
         return Path(env_path).expanduser().resolve()
     if MODEL_NAME:
         return (MODELS_DIR / MODEL_NAME).resolve()
-    ggufs = sorted(MODELS_DIR.glob('*.gguf')) if MODELS_DIR.is_dir() else []
-    if len(ggufs) == 1:
-        return ggufs[0].resolve()
-    if len(ggufs) > 1:
-        sys.exit(f'Several .gguf files in {MODELS_DIR}; pass --model or set MODEL_NAME in llm.py.')
+    models = list_models(MODELS_DIR)
+    if len(models) == 1:
+        return models[0].resolve()
+    if len(models) > 1:
+        names = ', '.join(p.name for p in models)
+        sys.exit(f'Several models in {MODELS_DIR} ({names}); pass --model or set MODEL_NAME in llm.py.')
     return None
 
 
@@ -119,7 +108,7 @@ def resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:
     if cur_file.is_file():
         rel = cur_file.read_text(encoding='utf-8').strip()
         if rel:
-            exe = BACKENDS_DIR / rel / SERVER_BIN
+            exe = BACKENDS_DIR / Path(rel.replace('\\', '/')) / SERVER_BIN
             if exe.is_file():
                 return exe
     if backend == 'rocm':
@@ -134,51 +123,12 @@ def resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:
     )
 
 
-def find_nixos_vulkan_lib_dirs() -> list[Path]:
-    """Locate libvulkan.so.1 and Mesa ICD libs on NixOS so libggml-vulkan.so loads cleanly."""
-    if IS_WIN:
-        return []
-    dirs: list[Path] = []
-    nix_store = Path('/nix/store')
-    if nix_store.is_dir():
-        loaders = [d for d in nix_store.glob('*-vulkan-loader-*/lib') if (d / 'libvulkan.so.1').is_file()]
-        def ver_key(p: Path) -> tuple[int, ...]:
-            m = p.parent.name.split('-vulkan-loader-', 1)[-1]
-            return tuple(int(x) for x in m.split('.') if x.isdigit())
-        if loaders:
-            dirs.append(max(loaders, key=ver_key))
-    opengl = Path('/run/opengl-driver/lib')
-    if opengl.is_dir():
-        dirs.append(opengl)
-    return dirs
-
-
-def build_runtime_env(backend: str = 'rocm', exe_dir: Path | None = None) -> dict[str, str]:
-    """Prepend backend runtime libraries (ROCm venv or NixOS Vulkan loader)."""
-    env = os.environ.copy()
-    if backend == 'vulkan':
-        lib_dirs = ([exe_dir] if exe_dir and not IS_WIN else []) + find_nixos_vulkan_lib_dirs()
-        var = 'LD_LIBRARY_PATH'
-    else:
-        venv = WORK_DIR / 'rocm10-runtime'
-        if IS_WIN:
-            site = venv / 'Lib' / 'site-packages'
-            lib_dirs = [site / '_rocm_sdk_core' / 'bin', site / '_rocm_sdk_libraries' / 'bin']
-            var = 'PATH'
-        else:
-            sites = list((venv / 'lib').glob('python*/site-packages')) if (venv / 'lib').is_dir() else []
-            lib_dirs = ([exe_dir] if exe_dir else []) + (
-                [sites[0] / '_rocm_sdk_core' / 'lib', sites[0] / '_rocm_sdk_libraries' / 'lib'] if sites else []
-            )
-            var = 'LD_LIBRARY_PATH'
-    existing = [str(d) for d in lib_dirs if d.is_dir()]
-    if existing:
-        env[var] = os.pathsep.join(existing + ([env[var]] if env.get(var) else []))
-    return env
-
-
 def pid_file(port: int) -> Path:
     return WORK_DIR / f'llama-server.{port}.pid'
+
+
+def runtime_meta_file(port: int) -> Path:
+    return WORK_DIR / f'llama-server.{port}.json'
 
 
 def http_json(url: str, method: str = 'GET', body: dict | None = None, timeout: int = 20):
@@ -189,6 +139,86 @@ def http_json(url: str, method: str = 'GET', body: dict | None = None, timeout: 
         return json.loads(resp.read().decode('utf-8'))
 
 
+def _pid_is_llama_server(pid: int, port: int | None = None) -> bool | None:
+    """Verify PID still refers to llama-server. Returns False if dead/different, None if unverifiable."""
+    if pid <= 0:
+        return False
+    if IS_WIN:
+        try:
+            res = subprocess.run(
+                ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],
+                capture_output=True, text=True, timeout=10,
+            )
+            if res.returncode != 0:
+                return None
+            out = res.stdout.strip()
+            if not out or out.startswith('INFO:'):
+                return False
+            return 'llama-server.exe' in out.lower()
+        except OSError:
+            return None
+    proc_dir = Path(f'/proc/{pid}')
+    if not proc_dir.exists():
+        return False
+    try:
+        cmdline = (proc_dir / 'cmdline').read_bytes().split(b'\x00')
+        args = [a.decode('utf-8', errors='replace') for a in cmdline if a]
+    except OSError:
+        return False
+    if not args:
+        return False
+    if Path(args[0]).name != 'llama-server':
+        return False
+    if port is not None and '--port' in args:
+        idx = args.index('--port')
+        if idx + 1 < len(args) and args[idx + 1] != str(port):
+            return False
+    return True
+
+
+def _cmdline_flag(args: list[str], flag: str) -> str | None:
+    for i, item in enumerate(args):
+        if item == flag and i + 1 < len(args):
+            return args[i + 1]
+    return None
+
+
+def _read_running_server_flags(port: int) -> dict[str, str | None]:
+    """Read KV/batch/speculative settings for the server on `port` from launch metadata or /proc."""
+    meta_path = runtime_meta_file(port)
+    if meta_path.is_file():
+        try:
+            meta = json.loads(meta_path.read_text(encoding='utf-8'))
+            pid = meta.get('pid')
+            if isinstance(pid, int) and _pid_is_llama_server(pid, port) is not False:
+                return {
+                    '-ctk': meta.get('-ctk'),
+                    '-ctv': meta.get('-ctv'),
+                    '-b': meta.get('-b'),
+                    '-ub': meta.get('-ub'),
+                    '--spec-type': meta.get('--spec-type'),
+                    '--spec-draft-n-max': meta.get('--spec-draft-n-max'),
+                }
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    if not IS_WIN:
+        pf = pid_file(port)
+        if pf.is_file():
+            try:
+                pid = int(pf.read_text(encoding='utf-8').strip())
+                raw = Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\x00')
+                argv = [a.decode('utf-8', errors='replace') for a in raw if a]
+                if argv and Path(argv[0]).name == 'llama-server':
+                    return {
+                        flag: _cmdline_flag(argv, flag)
+                        for flag in ('-ctk', '-ctv', '-b', '-ub', '--spec-type', '--spec-draft-n-max')
+                    }
+            except (OSError, ValueError):
+                pass
+    return {}
+
+
 def stop_server(port: int) -> None:
     """Stop a running server on `port` if all slots are idle."""
     base_url = f'http://127.0.0.1:{port}'
@@ -196,23 +226,55 @@ def stop_server(port: int) -> None:
         slots = http_json(f'{base_url}/slots', timeout=10)
         if any(s.get('is_processing') for s in slots):
             sys.exit('Server is currently processing a request. Wait for it to finish before stopping.')
-    except urllib.error.URLError:
+    except urllib.error.HTTPError as exc:
+        sys.exit(f'Server on port {port} returned HTTP {exc.code} on /slots (may still be loading); refusing to stop.')
+    except (urllib.error.URLError, TimeoutError, OSError):
         pass
+
     pf = pid_file(port)
     if not pf.is_file():
         print(f'No PID file found at {pf}.')
         return
-    pid = int(pf.read_text(encoding='utf-8').strip())
+    try:
+        pid = int(pf.read_text(encoding='utf-8').strip())
+    except (OSError, ValueError):
+        pf.unlink(missing_ok=True)
+        runtime_meta_file(port).unlink(missing_ok=True)
+        sys.exit(f'Removed corrupt PID file at {pf}.')
+
+    is_server = _pid_is_llama_server(pid, port)
+    if is_server is False:
+        pf.unlink(missing_ok=True)
+        runtime_meta_file(port).unlink(missing_ok=True)
+        print(f'PID {pid} from {pf.name} is no longer a matching llama-server process; cleaned up stale PID file.')
+        return
+
     try:
         if IS_WIN:
             subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'], check=True, capture_output=True)
         else:
             os.kill(pid, signal.SIGTERM)
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
+                if _pid_is_llama_server(pid, port) is False:
+                    break
+                time.sleep(0.2)
+            else:
+                os.kill(pid, signal.SIGKILL)
         print(f'Stopped server PID {pid} on port {port}.')
     except (ProcessLookupError, subprocess.CalledProcessError):
         print(f'Server PID {pid} is no longer running.')
     finally:
         pf.unlink(missing_ok=True)
+        runtime_meta_file(port).unlink(missing_ok=True)
+
+
+def _model_shard_fingerprint(model_path: Path) -> list[dict[str, int | str]]:
+    entries: list[dict[str, int | str]] = []
+    for shard in model_shards(model_path):
+        st = shard.stat()
+        entries.append({'name': shard.name, 'bytes': st.st_size, 'mtime_ns': st.st_mtime_ns})
+    return entries
 
 
 def manage_slot(action: str, name: str, port: int) -> None:
@@ -225,66 +287,140 @@ def manage_slot(action: str, name: str, port: int) -> None:
     meta_file = slot_dir / f'{name}.json'
     base_url = f'http://127.0.0.1:{port}'
 
-    slots = http_json(f'{base_url}/slots', timeout=20)
-    if len(slots) != 1 or any(s.get('is_processing') for s in slots):
-        sys.exit('Slot save/restore requires one idle slot.')
+    try:
+        slots = http_json(f'{base_url}/slots', timeout=20)
+        if len(slots) != 1 or any(s.get('is_processing') for s in slots):
+            sys.exit('Slot save/restore requires one idle slot.')
+        props = http_json(f'{base_url}/props', timeout=20)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        sys.exit(f'Could not communicate with server on {base_url}: {exc}')
 
-    props = http_json(f'{base_url}/props', timeout=20)
-    model_path = Path(props['model_path'])
+    raw_model = props.get('model_path')
+    if not raw_model:
+        sys.exit('Server /props did not report model_path.')
+    model_path = Path(raw_model)
+    if not model_path.is_absolute():
+        model_path = (ROOT / model_path).resolve()
+    if not model_path.is_file():
+        sys.exit(f'Reported model file not found: {model_path}')
+
     stat = model_path.stat()
+    flags = _read_running_server_flags(port)
     fingerprint = {
         'model_path': str(model_path),
         'model_bytes': stat.st_size,
         'model_mtime_ns': stat.st_mtime_ns,
+        'shards': _model_shard_fingerprint(model_path),
         'build_info': props.get('build_info'),
         'n_ctx': props.get('default_generation_settings', {}).get('n_ctx'),
+        'flags': flags,
     }
     if action == 'restore':
         if not meta_file.is_file():
             sys.exit(f'Snapshot metadata missing: {meta_file}')
-        saved = json.loads(meta_file.read_text(encoding='utf-8'))
-        if saved.get('fingerprint') != fingerprint:
-            sys.exit('Model, build, or context differs from the saved slot.')
+        saved = json.loads(meta_file.read_text(encoding='utf-8-sig'))
+        saved_fp = saved.get('fingerprint')
+        if saved_fp is None and isinstance(saved.get('Fingerprint'), str):
+            # Interop with legacy PowerShell Manage-LLMSlot.ps1 snapshots
+            legacy = json.loads(saved['Fingerprint'])
+            legacy_flags = {k: legacy.get(k) for k in ('-ctk', '-ctv', '-b', '-ub', '--spec-type', '--spec-draft-n-max')}
+            if (
+                legacy.get('ModelBytes') != stat.st_size
+                or legacy.get('Build') != fingerprint['build_info']
+                or legacy.get('Context') != fingerprint['n_ctx']
+                or (flags and legacy_flags != flags)
+            ):
+                sys.exit('Model, build, context, or runtime flags differ from the saved slot.')
+        else:
+            if not isinstance(saved_fp, dict):
+                sys.exit(f'Snapshot metadata format unrecognized: {meta_file}')
+            # Compare shared keys; allow older llm.py snapshots lacking 'shards'/'flags' to still validate core fields
+            for key in ('model_path', 'model_bytes', 'model_mtime_ns', 'build_info', 'n_ctx'):
+                if saved_fp.get(key) != fingerprint.get(key):
+                    sys.exit(f'Slot mismatch on {key}; start the matching model/build/context configuration.')
+            for key in ('shards', 'flags'):
+                if key in saved_fp and saved_fp[key] and fingerprint[key] and saved_fp[key] != fingerprint[key]:
+                    sys.exit(f'Slot mismatch on {key} (e.g. --kv-cache or --draft-tokens); start the matching configuration.')
 
     t0 = time.monotonic()
-    resp = http_json(
-        f'{base_url}/slots/0?action={action}',
-        method='POST',
-        body={'filename': slot_file},
-        timeout=600,
-    )
+    try:
+        resp = http_json(
+            f'{base_url}/slots/0?action={action}',
+            method='POST',
+            body={'filename': slot_file},
+            timeout=600,
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        sys.exit(f'Slot {action} request failed: {exc}')
     elapsed = round(time.monotonic() - t0, 3)
     if action == 'save':
         meta_file.write_text(json.dumps({
             'fingerprint': fingerprint,
             'filename': slot_file,
             'server_response': resp,
-        }, indent=2), encoding='utf-8')
+        }, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'action': action, 'name': name, 'seconds': elapsed, 'file': str(slot_dir / slot_file)}, indent=2))
+
+
+def _file_contains_bytes(path: Path, needle: bytes, chunk_size: int = 1 << 20) -> bool:
+    overlap = max(0, len(needle) - 1)
+    prev = b''
+    try:
+        with open(path, 'rb') as f:
+            while chunk := f.read(chunk_size):
+                if needle in (prev + chunk):
+                    return True
+                prev = chunk[-overlap:] if overlap else b''
+    except OSError:
+        return False
+    return False
 
 
 def backend_supports_draft_vocab(exe_dir: Path) -> bool:
     """True if this llama.cpp build knows --spec-draft-vocab (string lives in libllama-common)."""
-    for lib in list(exe_dir.glob('libllama-common*')) + list(exe_dir.glob('llama-common*.dll')) + [exe_dir / SERVER_BIN]:
+    candidates = list(exe_dir.glob('libllama-common*')) + list(exe_dir.glob('llama-common*.dll')) + [exe_dir / SERVER_BIN]
+    seen: set[Path] = set()
+    for lib in candidates:
         try:
-            if b'spec-draft-vocab' in lib.read_bytes():
-                return True
+            real = lib.resolve()
         except OSError:
-            pass
+            continue
+        if real in seen or not real.is_file():
+            continue
+        seen.add(real)
+        if _file_contains_bytes(real, b'spec-draft-vocab'):
+            return True
     return False
 
 
 def draft_vocab_args(args: argparse.Namespace, exe_dir: Path, model_path: Path) -> list[str]:
-    if args.draft_vocab is None and not model_path.name.startswith(DRAFT_VOCAB_MODELS):
-        return []
-    choice = DRAFT_VOCAB if args.draft_vocab is None else args.draft_vocab
-    if not choice or not Path(choice).is_file():
-        return []
-    vocab = Path(choice)
+    if args.draft_vocab is not None:
+        if args.draft_vocab == '':
+            return []
+        vocab = Path(args.draft_vocab).expanduser().resolve()
+        if not vocab.is_file():
+            sys.exit(f'Draft vocabulary file not found: {vocab}')
+    else:
+        if not model_path.name.startswith(DRAFT_VOCAB_MODELS):
+            return []
+        if not DRAFT_VOCAB.is_file():
+            return []
+        vocab = DRAFT_VOCAB
     if not backend_supports_draft_vocab(exe_dir):
         print(f'Note: {exe_dir.name} has no --spec-draft-vocab; using the full draft vocabulary.')
         return []
     return ['--spec-draft-vocab', str(vocab)]
+
+
+def _terminate_proc(proc: subprocess.Popen) -> int:
+    if proc.poll() is not None:
+        return proc.returncode
+    try:
+        proc.terminate()
+        return proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        return proc.wait()
 
 
 def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
@@ -298,31 +434,44 @@ def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
         elif 'kv-split' in exe.parent.name and 'GGML_HIP_FA_KV_SPLIT' not in env:
             env['GGML_HIP_FA_KV_SPLIT'] = 'double'
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    log_dir = WORK_DIR / 'logs'
 
+    launch_meta: dict[str, object] | None = None
     if args.list_devices:
         default_log = f'{args.backend}-devices.log'
-        log_path = Path(args.log_path) if args.log_path else ROOT / 'outputs' / default_log
+        log_path = Path(args.log_path).expanduser().resolve() if args.log_path else log_dir / default_log
         cmd = [str(exe), '-lv', '4', '--list-devices']
     else:
         if not model_path or not model_path.is_file():
             sys.exit(
-                f'No model found in {MODELS_DIR}.\n'
+                f'No model found at {model_path or MODELS_DIR}.\n'
                 'Run `python llm.py --download-model`, or pass --model <path>.'
             )
+        missing = missing_shards(model_path)
+        if missing:
+            names = ', '.join(p.name for p in missing)
+            sys.exit(
+                f'Model is missing required shard(s): {names}\n'
+                'Run `python llm.py --download-model` to download/link all shards.'
+            )
+        if args.speculative == 'off' and args.spec_type and args.spec_type != 'none':
+            sys.exit('Conflicting flags: --speculative off cannot be combined with --spec-type.')
+
         draft_threads = args.draft_threads or args.threads
         slot_dir = WORK_DIR / 'slot-cache'
         slot_dir.mkdir(parents=True, exist_ok=True)
         default_log = f'{args.backend}-server.log'
-        log_path = Path(args.log_path) if args.log_path else ROOT / 'outputs' / default_log
+        log_path = Path(args.log_path).expanduser().resolve() if args.log_path else log_dir / default_log
         cmd = [
             str(exe),
             '-m', str(model_path), '--device', device,
+            '--host', args.host, '--port', str(args.port),
             '-c', str(args.context), '-np', '1', '-ngl', '99', '-fa', 'on', '--jinja',
             '-ctk', args.kv_cache, '-ctv', args.kv_cache,
             '-b', str(args.batch_size), '-ub', str(args.micro_batch_size),
             '-t', str(args.threads), '-tb', str(args.batch_threads),
             '-td', str(draft_threads), '-tbd', str(args.batch_threads),
-            '--port', str(args.port), '-lm', args.load_mode, '-lzm', args.lazy_mode,
+            '-lm', args.load_mode, '-lzm', args.lazy_mode,
             '-lv', str(args.log_verbosity),
             '--slot-save-path', str(slot_dir),
         ]
@@ -336,9 +485,13 @@ def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
         use_mtp = args.speculative == 'mtp' or (args.speculative == 'auto' and (
             'MTP' in model_path.name or head or (model_path.name == MODEL_NAME and MTP_BUILT_IN)
             or has_embedded_mtp(model_path)))
+        active_spec_type: str | None = None
+        active_draft_n: str | None = None
         if args.spec_type:
             if args.spec_type != 'none':
-                cmd += ['--spec-type', args.spec_type, '--spec-draft-n-max', str(args.draft_tokens)]
+                active_spec_type = args.spec_type
+                active_draft_n = str(args.draft_tokens)
+                cmd += ['--spec-type', args.spec_type, '--spec-draft-n-max', active_draft_n]
                 if args.draft_p_min > 0:
                     cmd += ['--spec-draft-p-min', str(args.draft_p_min)]
                 if head and 'draft-mtp' in args.spec_type:
@@ -346,44 +499,94 @@ def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
                 if 'draft-mtp' in args.spec_type:
                     cmd += draft_vocab_args(args, exe.parent, model_path)
         elif use_mtp:
-            cmd += ['--spec-type', 'draft-mtp', '--spec-draft-n-max', str(args.draft_tokens)]
+            active_spec_type = 'draft-mtp'
+            active_draft_n = str(args.draft_tokens)
+            cmd += ['--spec-type', active_spec_type, '--spec-draft-n-max', active_draft_n]
             if args.draft_p_min > 0:
                 cmd += ['--spec-draft-p-min', str(args.draft_p_min)]
             if head:
                 cmd += ['-md', str(head)]
             cmd += draft_vocab_args(args, exe.parent, model_path)
-        print(f'Starting {exe.name} ({args.backend}) on {device} (port {args.port}). Log: {log_path}')
+        launch_meta = {
+            'model_path': str(model_path),
+            '-ctk': args.kv_cache,
+            '-ctv': args.kv_cache,
+            '-b': str(args.batch_size),
+            '-ub': str(args.micro_batch_size),
+            '--spec-type': active_spec_type,
+            '--spec-draft-n-max': active_draft_n,
+        }
+        print(f'Starting {exe.name} ({args.backend}) on {device} (http://{args.host}:{args.port}). Log: {log_path}')
 
     log_path.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if not args.list_devices:
         pid_file(args.port).write_text(str(proc.pid), encoding='utf-8')
+        if launch_meta is not None:
+            launch_meta['pid'] = proc.pid
+            runtime_meta_file(args.port).write_text(json.dumps(launch_meta, indent=2) + '\n', encoding='utf-8')
+
+    prev_sigterm = None
+    if not IS_WIN and hasattr(signal, 'SIGTERM'):
+        def _handle_sigterm(_signum, _frame):
+            raise KeyboardInterrupt
+        prev_sigterm = signal.signal(signal.SIGTERM, _handle_sigterm)
+
     try:
-        with open(log_path, 'w', encoding='utf-8') as log_f:
+        with open(log_path, 'w', encoding='utf-8', buffering=1) as log_f:
             assert proc.stdout is not None
             for line in proc.stdout:
                 sys.stdout.write(line)
+                sys.stdout.flush()
                 log_f.write(line)
         return proc.wait()
     except KeyboardInterrupt:
-        proc.terminate()
-        return proc.wait()
+        return _terminate_proc(proc)
     finally:
+        if prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
+        if proc.stdout is not None:
+            proc.stdout.close()
         if not args.list_devices:
             pid_file(args.port).unlink(missing_ok=True)
+            runtime_meta_file(args.port).unlink(missing_ok=True)
+
+
+def _port_type(val: str) -> int:
+    port = int(val)
+    if not (1 <= port <= 65535):
+        raise argparse.ArgumentTypeError('port must be between 1 and 65535')
+    return port
+
+
+def _prob_type(val: str) -> float:
+    prob = float(val)
+    if not (0.0 <= prob <= 1.0):
+        raise argparse.ArgumentTypeError('probability must be between 0.0 and 1.0')
+    return prob
+
+
+def _positive_int(val: str) -> int:
+    n = int(val)
+    if n < 1:
+        raise argparse.ArgumentTypeError('must be >= 1')
+    return n
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--download-model', action='store_true', help='download the recommended model into models/')
+    ap.add_argument('--variant', help='model variant for --download-model (e.g. gsq-iq3_xxs, ud-q4_k_xl)')
     ap.add_argument('--update', action='store_true', help='install/update the llama.cpp backend')
     ap.add_argument('--build-optimal', action='store_true',
                     help='Linux: build + activate the patched llama.cpp Vulkan backend (outputs/build_optimal.py)')
-    ap.add_argument('--backend', choices=['rocm', 'vulkan'], default='rocm' if IS_WIN else 'vulkan',
+    ap.add_argument('--jobs', type=_positive_int, help='parallel build jobs for --build-optimal')
+    ap.add_argument('--no-activate', action='store_true', help='for --build-optimal: install without switching current backend')
+    ap.add_argument('--backend', choices=['rocm', 'vulkan'], default=DEFAULT_BACKEND,
                     help='GPU backend (default: vulkan on Linux, rocm on Windows)')
     ap.add_argument('--tag', help='release tag for --update')
     ap.add_argument('--gfx', default='gfx1152', help='ROCm GPU target for --update (default: gfx1152)')
-    ap.add_argument('--skip-test', action='store_true', help='skip smoke test during --update')
+    ap.add_argument('--skip-test', action='store_true', help='skip smoke test during --update / --build-optimal')
     ap.add_argument('--stop', action='store_true', help='stop the server on --port when idle')
     ap.add_argument('--slot', choices=['save', 'restore'], help='save or restore slot 0')
     ap.add_argument('--name', default='pi-session', help='slot snapshot name (default: pi-session)')
@@ -391,8 +594,9 @@ def main() -> None:
     ap.add_argument('--model', help='path to .gguf model file')
     ap.add_argument('--backend-dir', help='directory containing llama-server')
     ap.add_argument('--device', help='llama.cpp device (default: ROCm0 for rocm, Vulkan0 for vulkan)')
-    ap.add_argument('--port', type=int, default=9931)
-    ap.add_argument('--context', type=int, default=163840)
+    ap.add_argument('--host', default='127.0.0.1', help='listen host (default: 127.0.0.1)')
+    ap.add_argument('--port', type=_port_type, default=9931)
+    ap.add_argument('--context', type=_positive_int, default=163840)
     ap.add_argument('--kv-cache', choices=['f16', 'q8_0'], default='f16')
     ap.add_argument('--kv-split', choices=['auto', 'double', 'half', 'quad'], help='override GGML_HIP_FA_KV_SPLIT (defaults to double for *-kv-split backends)')
     ap.add_argument('--load-mode', choices=['auto', 'none', 'mmap', 'mlock', 'mmap+mlock', 'dio'], default='auto')
@@ -403,34 +607,33 @@ def main() -> None:
     ap.add_argument('--speculative', choices=['auto', 'mtp', 'off'], default='auto')
     ap.add_argument('--spec-type', help='explicit --spec-type value (e.g. ngram-mod,draft-mtp)')
     ap.add_argument('--draft-tokens', type=int, choices=[1, 2, 3, 4, 5, 6], default=3)
-    ap.add_argument('--draft-p-min', type=float, default=0.0, help='early-stop MTP drafting below this probability (default: 0.0)')
+    ap.add_argument('--draft-p-min', type=_prob_type, default=0.0, help='early-stop MTP drafting below this probability (default: 0.0)')
     ap.add_argument('--draft-vocab', help="trimmed MTP draft vocab JSON (default: DRAFT_VOCAB; '' = full vocab)")
-    ap.add_argument('--batch-size', type=int, default=2048)
-    ap.add_argument('--micro-batch-size', type=int, default=1024)
-    ap.add_argument('--threads', type=int, default=8)
-    ap.add_argument('--batch-threads', type=int, default=8)
+    ap.add_argument('--batch-size', type=_positive_int, default=2048)
+    ap.add_argument('--micro-batch-size', type=_positive_int, default=1024)
+    ap.add_argument('--threads', type=_positive_int, default=8)
+    ap.add_argument('--batch-threads', type=_positive_int, default=8)
     ap.add_argument('--draft-threads', type=int, default=0)
     ap.add_argument('--log-verbosity', type=int, default=3)
-    ap.add_argument('--log-path', help='server log file path')
+    ap.add_argument('--log-path', help='server log file path (default: work/logs/<backend>-server.log)')
     args = ap.parse_args()
 
     if args.download_model:
-        raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'outputs' / 'download_model.py')]))
+        cmd = [sys.executable, str(ROOT / 'outputs' / 'download_model.py')]
+        if args.variant:
+            cmd += ['--variant', args.variant]
+        raise SystemExit(subprocess.call(cmd))
 
-    model_path = resolve_model(args.model)
     if args.build_optimal:
-        raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'outputs' / 'build_optimal.py')]))
-
-    if args.update:
-        cmd = [sys.executable, str(ROOT / 'outputs' / 'update_backend.py'), '--backend', args.backend, '--gfx', args.gfx]
-        if args.tag:
-            cmd += ['--tag', args.tag]
-        if model_path and model_path.is_file() and not args.skip_test:
-            cmd += ['--model', str(model_path)]
-            if head := resolve_mtp_head(args.mtp_head, model_path):
-                cmd += ['--mtp-head', str(head)]
-        else:
+        cmd = [sys.executable, str(ROOT / 'outputs' / 'build_optimal.py')]
+        if args.jobs:
+            cmd += ['--jobs', str(args.jobs)]
+        if args.no_activate:
+            cmd += ['--no-activate']
+        if args.skip_test:
             cmd += ['--skip-test']
+        if args.model:
+            cmd += ['--model', str(Path(args.model).expanduser().resolve())]
         raise SystemExit(subprocess.call(cmd))
 
     if args.stop:
@@ -440,6 +643,19 @@ def main() -> None:
     if args.slot:
         manage_slot(args.slot, args.name, args.port)
         return
+
+    model_path = resolve_model(args.model)
+    if args.update:
+        cmd = [sys.executable, str(ROOT / 'outputs' / 'update_backend.py'), '--backend', args.backend, '--gfx', args.gfx]
+        if args.tag:
+            cmd += ['--tag', args.tag]
+        if model_path and model_path.is_file() and not missing_shards(model_path) and not args.skip_test:
+            cmd += ['--model', str(model_path)]
+            if head := resolve_mtp_head(args.mtp_head, model_path):
+                cmd += ['--mtp-head', str(head)]
+        else:
+            cmd += ['--skip-test']
+        raise SystemExit(subprocess.call(cmd))
 
     raise SystemExit(run_server(args, model_path))
 

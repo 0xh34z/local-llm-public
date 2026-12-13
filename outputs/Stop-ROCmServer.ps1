@@ -8,8 +8,11 @@ $rocmWorkspace = Split-Path -Parent $PSScriptRoot
 $rocmBackendDirectory = Join-Path $rocmWorkspace 'work\backends\llama-b11888-bin-win-rocm-10.0-x64'
 $rocmCurrentFile = Join-Path $rocmWorkspace 'work\backends\current.txt'
 if (Test-Path -LiteralPath $rocmCurrentFile) {
-    $rocmCurrent = (Get-Content -LiteralPath $rocmCurrentFile -Raw).Trim()
-    if ($rocmCurrent) { $rocmBackendDirectory = Join-Path $rocmWorkspace "work\backends\$rocmCurrent" }
+    $rocmCurrentRaw = Get-Content -LiteralPath $rocmCurrentFile -Raw
+    if ($rocmCurrentRaw) {
+        $rocmCurrent = $rocmCurrentRaw.Trim()
+        if ($rocmCurrent) { $rocmBackendDirectory = Join-Path $rocmWorkspace "work\backends\$($rocmCurrent.Replace('/', '\'))" }
+    }
 }
 if ($BackendDirectory) { $rocmBackendDirectory = [IO.Path]::GetFullPath($BackendDirectory) }
 $rocmExpectedExe = Join-Path $rocmBackendDirectory 'llama-server.exe'

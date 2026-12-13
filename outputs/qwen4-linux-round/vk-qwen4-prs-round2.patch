@@ -5,8 +5,6 @@ Subject: [PATCH] Apply upstream PRs #34454 (UMA upload), #34202 (shared draft
  buf), #31031 (trimmed draft vocab)
 
 ---
- .github/workflows/build-openvino.yml |   2 +-
- ci/run.sh                            |   2 +-
  common/arg.cpp                       |   8 +
  common/common.h                      |   2 +
  common/speculative.cpp               |  45 +++++
@@ -28,36 +26,10 @@ Subject: [PATCH] Apply upstream PRs #34454 (UMA upload), #34202 (shared draft
  tests/test-draft-vocab.cpp           | 173 +++++++++++++++++++
  tools/cli/README.md                  |   1 +
  tools/server/README.md               |   1 +
- 23 files changed, 1035 insertions(+), 46 deletions(-)
+ 21 files changed, 1033 insertions(+), 44 deletions(-)
  create mode 100755 scripts/build-draft-vocab.py
  create mode 100644 tests/test-draft-vocab.cpp
 
-diff --git a/.github/workflows/build-openvino.yml b/.github/workflows/build-openvino.yml
-index 3d0d2cc..ec8b5a7 100644
---- a/.github/workflows/build-openvino.yml
-+++ b/.github/workflows/build-openvino.yml
-@@ -37,7 +37,7 @@ env:
-   LLAMA_ARG_LOG_PREFIX: 1
-   LLAMA_ARG_LOG_TIMESTAMPS: 1
-   # TODO: fix failing tests on OpenVINO backend
--  CTEST_EXCLUDE: "test-llama-archs|test-llama-context|test-fp8-kv"
-+  CTEST_EXCLUDE: "test-llama-archs|test-llama-context|test-fp8-kv|test-draft-vocab"
- 
- jobs:
-   openvino-windows-2022:
-diff --git a/ci/run.sh b/ci/run.sh
-index e6a874f..3243c72 100755
---- a/ci/run.sh
-+++ b/ci/run.sh
-@@ -197,7 +197,7 @@ if [ ! -z ${GG_BUILD_OPENVINO} ]; then
-     CMAKE_EXTRA="${CMAKE_EXTRA} -DGGML_OPENVINO=ON"
- 
-     # TODO: fix failing tests on OpenVINO backend
--    CTEST_EXTRA="-E test-llama-archs|test-llama-context|test-fp8-kv"
-+    CTEST_EXTRA="-E test-llama-archs|test-llama-context|test-fp8-kv|test-draft-vocab"
- fi
- 
- ## helpers
 diff --git a/common/arg.cpp b/common/arg.cpp
 index bd8b7c4..21b8186 100644
 --- a/common/arg.cpp

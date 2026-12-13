@@ -38,7 +38,7 @@ def build_102k_prefix(n_blocks: int = 1200) -> str:
 def start_server(backend: str, tag: str, extra_args: list[str], port: int, log_name: str, context: int = 163840):
     bdir = backend_dir(backend, tag)
     exe = bdir / 'llama-server'
-    env = llm.build_runtime_env(backend)
+    env = llm.build_runtime_env(backend, bdir)
     device = 'Vulkan0' if backend == 'vulkan' else 'ROCm0'
     SLOT_DIR.mkdir(parents=True, exist_ok=True)
     log_path = WORK_OUT / f'{log_name}.log'
@@ -125,7 +125,7 @@ def send_req(port: int, name: str, messages: list[dict], temp: float, max_tokens
         'name': name,
         'wall_s': wall_s,
         'timings': timings,
-        'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()[:16],
+        'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest(),
         'text_preview': text[:300],
         'sensors_before': s_before,
         'sensors_after': s_after,

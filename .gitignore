@@ -12,21 +12,10 @@ __pycache__/
 *.log
 rocm-server*.log
 
-# Slot cache / conversation state
-work/slot-cache/
-*.bin
-
 # Model weights
 *.gguf
 
-# Private HIP backend builds
-work/backends/hip-*/
-work/hip-*/
-
-# ROCm runtime (large, requires local install)
-work/rocm10-runtime/
-
-# Work directory (runtimes, caches, binaries, logs)
+# Work directory (runtimes, backends, caches, binaries, logs)
 work/
 
 # .pi agent configuration

@@ -10,7 +10,6 @@ Phases:
 import argparse
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import time
@@ -104,7 +103,7 @@ def backend_dir(backend: str, tag: str | None = None) -> Path:
 def run_llama_bench(label: str, backend: str, tag: str, extra_args: list[str]) -> dict:
     bdir = backend_dir(backend, tag)
     exe = bdir / 'llama-bench'
-    env = llm.build_runtime_env(backend)
+    env = llm.build_runtime_env(backend, bdir)
     device = 'Vulkan0' if backend == 'vulkan' else 'ROCm0'
     cmd = [
         str(exe),
@@ -181,7 +180,7 @@ def run_server_case(
 ) -> dict:
     bdir = backend_dir(backend, tag)
     exe = bdir / 'llama-server'
-    env = llm.build_runtime_env(backend)
+    env = llm.build_runtime_env(backend, bdir)
     device = 'Vulkan0' if backend == 'vulkan' else 'ROCm0'
     slot_dir = WORK_OUT / 'slot-cache'
     slot_dir.mkdir(parents=True, exist_ok=True)
@@ -241,7 +240,7 @@ def run_server_case(
                     'name': spec['name'],
                     'wall_s': wall_s,
                     'timings': timings,
-                    'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()[:16],
+                    'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest(),
                     'text_preview': text[:200],
                     'sensors_before': s_before,
                     'sensors_after': s_after,

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 const CONFIG = path.join(os.homedir(), ".pi", "agent", "websearch.json");
-const SETUP = "Tavily key missing. Run Setup-Tavily.ps1 from the local-llm outputs/pi-extensions/websearch folder, or set TAVILY_API_KEY before starting Pi.";
+const SETUP = "Tavily key missing. Run Setup-Tavily.ps1 (Windows) or setup-tavily.sh (Linux/macOS) from outputs/pi-extensions/websearch, or set TAVILY_API_KEY before starting Pi.";
 export function localDate(now = new Date(), timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   const part = name => parts.find(p => p.type === name).value;
@@ -47,10 +47,20 @@ export async function request(endpoint, body, signal, dependencies = {}) {
       throw new Error(`Tavily HTTP ${response.status}. ${hint}`);
     }
     let bytes = 0; const parts = [];
-    for await (const part of response.body) {
-      bytes += part.length;
-      if (bytes > 2000000) throw new Error("Tavily response exceeds the 2 MB limit.");
-      parts.push(Buffer.from(part));
+    const reader = response.body.getReader();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.length;
+        if (bytes > 2000000) {
+          await reader.cancel();
+          throw new Error("Tavily response exceeds the 2 MB limit.");
+        }
+        parts.push(Buffer.from(value));
+      }
+    } finally {
+      reader.releaseLock();
     }
     // Never expose a credential even if an unexpected response repeats it.
     const data = JSON.parse(Buffer.concat(parts).toString("utf8").split(key).join("[REDACTED]"));

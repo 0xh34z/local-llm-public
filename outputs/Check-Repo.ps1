@@ -1,7 +1,7 @@
 # Run every local repository check from the repository root.
 #
 # Requires: Python 3.11+, Node.js 22+, npm, and the Python packages in
-# outputs/requirements.txt plus "gguf" for the byte_budget unit test.
+# outputs/requirements.txt for the byte_budget unit test.
 # The websearch loader test skips itself when Pi is not installed.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -33,7 +33,8 @@ Write-Host ''
 Write-Host '=== PowerShell parse ===' -ForegroundColor Cyan
 $parseErrors = @()
 Get-ChildItem -Path . -Recurse -Filter *.ps1 | Where-Object {
-    'work' -notin $_.FullName.Split('\')
+    $parts = $_.FullName.Split('\')
+    ('work' -notin $parts) -and ('node_modules' -notin $parts)
 } | ForEach-Object {
     $tokens = $null
     $errors = $null
@@ -45,10 +46,12 @@ Get-ChildItem -Path . -Recurse -Filter *.ps1 | Where-Object {
 }
 if ($parseErrors.Count -gt 0) { $failures += "PowerShell parse ($($parseErrors.Count) files)" }
 
-Invoke-Check 'Python compile' 'python' @('-m', 'compileall', '-q', 'outputs')
+Invoke-Check 'Python compile (llm.py)' 'python' @('-m', 'py_compile', 'llm.py')
+Invoke-Check 'Python compile (outputs/)' 'python' @('-m', 'compileall', '-q', 'outputs')
 Invoke-Check 'JSON validation' 'python' @('outputs\check_json.py')
 Invoke-Check 'SHA-256 validation' 'python' @('outputs\check_hashes.py')
 Invoke-Check 'Markdown links' 'python' @('outputs\check_links.py', '--all')
+Invoke-Check 'Core unit tests' 'python' @('outputs\test_core.py')
 Invoke-Check 'byte_budget tests' 'python' @('outputs\test_byte_budget.py')
 Invoke-Check 'Performance extension tests' 'node' @('--test', 'outputs\pi-extensions\performance\performance.test.mjs')
 Invoke-Check 'Websearch dependencies' 'npm' @('ci', '--prefix', 'outputs\pi-extensions\websearch')

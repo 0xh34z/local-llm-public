@@ -1,4 +1,4 @@
-﻿"""Per-request MTP draft() time from trace-level server logs (Start-CeilingServer.ps1 -LogVerbosity 4).
+"""Per-request MTP draft() time from trace-level server logs (Start-CeilingServer.ps1 -LogVerbosity 4).
 
 llama.cpp prints cumulative `statistics draft-mtp: ... dur(b,g,a) = begin, draft, accept ms` after each request.
 The draft figure covers common_speculative_draft(): the single-token MTP decodes and their on-GPU sampling, plus

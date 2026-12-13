@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_optimal as bo  # noqa: E402  (patches backend dir + runtime env)
 
 bench = bo.bench
-TAG = 'llama-c01ae7b-vk-qwen4-optimal'
-VOCAB = ['--spec-draft-vocab', str(bo.VOCAB_DIR / 'en-code-nl48.json')]
+TAG = 'llama-e73bdeb-vk-qwen4-adaptive'
+VOCAB = ['--spec-draft-vocab', str(bo.DEFAULT_VOCAB)]
 NL_PROMPTS = [
     'Leg in het Nederlands uit hoe speculatieve decodering met een MTP-laag werkt bij een Mixture-of-Experts '
     'taalmodel op een laptop met gedeeld geheugen, en waarom geheugenbandbreedte de snelheid bepaalt. Gebruik korte alinea\'s.',

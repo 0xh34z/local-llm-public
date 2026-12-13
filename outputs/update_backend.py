@@ -1,30 +1,49 @@
 #!/usr/bin/env python3
-"""Install an official llama.cpp Windows ROCm release into work/backends and make it active.
+"""Install an official llama.cpp release (ROCm or Vulkan, Windows or Linux) into work/backends and activate it.
 
 Usage:
-    python outputs/update_backend.py                 # newest release
-    python outputs/update_backend.py --tag b12000    # specific release
-    python outputs/update_backend.py --model models/x.gguf   # smoke-test before switching
+    python outputs/update_backend.py                          # newest release for platform default backend
+    python outputs/update_backend.py --backend vulkan         # install Vulkan release
+    python outputs/update_backend.py --tag b13171             # specific release
+    python outputs/update_backend.py --model models/x.gguf    # smoke-test before switching
 
-The active backend is recorded in work/backends/current.txt (path relative to work/backends),
-which Start-ROCmServer.ps1 reads. Old versions stay on disk for rollback.
+The active backend is recorded in work/backends/current.txt (ROCm) or
+work/backends/current-vulkan.txt (Vulkan) as a path relative to work/backends.
+Old versions stay on disk for rollback. Set GITHUB_TOKEN to avoid GitHub API rate limits.
 """
+from __future__ import annotations
+
 import argparse
 import fnmatch
 import hashlib
 import json
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import tarfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
 
-IS_WIN = sys.platform == 'win32'
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from outputs.llm_common import (  # noqa: E402
+    BACKENDS_DIR as BACKENDS,
+    DEFAULT_BACKEND,
+    IS_WIN,
+    SERVER_BIN,
+    build_runtime_env,
+    current_backend_file as current_file,
+    has_embedded_mtp,
+    read_rocm_requirements,
+    rocm_runtime_ready,
+)
+
 API = 'https://api.github.com/repos/ggml-org/llama.cpp/releases'
 PATTERNS = {
     'rocm': (
@@ -38,44 +57,32 @@ PATTERNS = {
         else ['llama-*-bin-ubuntu-vulkan-x64.tar.gz', 'llama-*-bin-ubuntu-vulkan-x64.zip']
     ),
 }
-SERVER_BIN = 'llama-server.exe' if IS_WIN else 'llama-server'
-ROOT = Path(__file__).resolve().parent.parent
-BACKENDS = ROOT / 'work' / 'backends'
-UA = {'User-Agent': 'local-llm-updater', 'Accept': 'application/vnd.github+json'}
+ROCM_INDEX_URL = 'https://stable.repo.amd.com/rocm/whl-next/'
 
 
-def current_file(backend):
-    return BACKENDS / ('current.txt' if backend == 'rocm' else f'current-{backend}.txt')
+def _github_headers(accept_json: bool = True) -> dict[str, str]:
+    headers = {'User-Agent': 'local-llm-updater'}
+    if accept_json:
+        headers['Accept'] = 'application/vnd.github+json'
+    token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    if token:
+        headers['Authorization'] = f'Bearer {token.strip()}'
+    return headers
 
 
-def has_embedded_mtp(model_path):
-    """Detect non-zero *.nextn_predict_layers in the GGUF metadata header."""
+def get_json(url: str):
+    req = urllib.request.Request(url, headers=_github_headers(accept_json=True))
     try:
-        with open(model_path, 'rb') as f:
-            header = f.read(65536)
-    except OSError:
-        return False
-    marker = b'nextn_predict_layers'
-    idx = header.find(marker)
-    if idx < 0:
-        return False
-    pos = idx + len(marker)
-    if pos + 8 > len(header):
-        return False
-    val_type = struct.unpack_from('<I', header, pos)[0]
-    if val_type in (4, 5):  # UINT32 / INT32
-        return struct.unpack_from('<I', header, pos + 4)[0] > 0
-    if val_type in (10, 11) and pos + 12 <= len(header):  # UINT64 / INT64
-        return struct.unpack_from('<Q', header, pos + 4)[0] > 0
-    return False
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        hint = ' (rate-limited; set GITHUB_TOKEN)' if e.code == 403 else ''
+        sys.exit(f'GitHub API request failed: HTTP {e.code} for {url}{hint}')
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        sys.exit(f'GitHub API request failed for {url}: {e}')
 
 
-def get_json(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-        return json.load(r)
-
-
-def backend_assets(release, backend):
+def backend_assets(release: dict, backend: str) -> list[dict]:
     pats = PATTERNS[backend]
     return [
         a for a in release.get('assets', [])
@@ -83,7 +90,7 @@ def backend_assets(release, backend):
     ]
 
 
-def find_release(tag, backend):
+def find_release(tag: str | None, backend: str) -> dict:
     if tag:
         releases = [get_json(f'{API}/tags/{tag}')]
     else:
@@ -99,111 +106,137 @@ def find_release(tag, backend):
     )
 
 
-def download(asset, dest_zip):
+def download(asset: dict, dest_archive: Path) -> None:
     print(f"Downloading {asset['browser_download_url']}")
-    req = urllib.request.Request(asset['browser_download_url'], headers={'User-Agent': UA['User-Agent']})
+    req = urllib.request.Request(asset['browser_download_url'], headers=_github_headers(accept_json=False))
     sha = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=60) as r, open(dest_zip, 'wb') as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-            sha.update(chunk)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(dest_archive, 'wb') as f:
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+                sha.update(chunk)
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        dest_archive.unlink(missing_ok=True)
+        sys.exit(f"Download failed for {asset['name']}: {e}")
     digest = asset.get('digest') or ''
-    if digest.startswith('sha256:') and sha.hexdigest().lower() != digest[7:].lower():
-        dest_zip.unlink()
-        sys.exit(f"SHA256 mismatch for {asset['name']}")
+    if digest.startswith('sha256:'):
+        if sha.hexdigest().lower() != digest[7:].lower():
+            dest_archive.unlink(missing_ok=True)
+            sys.exit(f"SHA256 mismatch for {asset['name']}")
+    else:
+        print(f"Note: GitHub release asset {asset['name']} has no sha256 digest metadata; skipped digest check.")
 
 
-def rocm_lib_dirs():
-    venv = ROOT / 'work' / 'rocm10-runtime'
-    if IS_WIN:
-        site = venv / 'Lib' / 'site-packages'
-        return [site / '_rocm_sdk_core' / 'bin', site / '_rocm_sdk_libraries' / 'bin']
-    lib_candidates = list((venv / 'lib').glob('python*/site-packages'))
-    if not lib_candidates:
-        return []
-    site = lib_candidates[0]
-    return [p for p in (site / '_rocm_sdk_core' / 'lib', site / '_rocm_sdk_libraries' / 'lib') if p.is_dir()]
-
-
-def ensure_runtime(gfx):
+def ensure_runtime(gfx: str) -> None:
     """Create the isolated ROCm runtime venv (BUILD.md step 1) if it is missing."""
     venv = ROOT / 'work' / 'rocm10-runtime'
-    if rocm_lib_dirs() and all(d.is_dir() for d in rocm_lib_dirs()):
+    if rocm_runtime_ready():
         return
-    print('ROCm runtime missing; installing into work/rocm10-runtime (large download) ...')
+    print('ROCm runtime missing or incomplete; installing into work/rocm10-runtime (large download) ...')
     subprocess.run([sys.executable, '-m', 'venv', str(venv)], check=True)
     py = str(venv / ('Scripts/python.exe' if IS_WIN else 'bin/python'))
+    pkgs = read_rocm_requirements(gfx)
     subprocess.run([py, '-m', 'pip', 'install', '--upgrade', 'pip'], check=True)
-    subprocess.run([py, '-m', 'pip', 'install', '--index-url', 'https://stable.repo.amd.com/rocm/whl-next/',
-                    'rocm==10.0.0', 'rocm-sdk-core==10.0.0', 'rocm-sdk-libraries==10.0.0',
-                    f'rocm-sdk-device-{gfx}==10.0.0'], check=True)
+    subprocess.run([py, '-m', 'pip', 'install', '--index-url', ROCM_INDEX_URL, *pkgs], check=True)
 
 
-def find_server(directory):
+def find_server(directory: Path) -> Path | None:
     return next(directory.rglob(SERVER_BIN), None)
 
 
-def extract_atomic(archive_path, dest):
+def _ensure_within(base: Path, target: Path, member_name: str) -> None:
+    base_resolved = base.resolve()
+    target_resolved = target.resolve()
+    try:
+        target_resolved.relative_to(base_resolved)
+    except ValueError:
+        raise ValueError(f'Unsafe archive member path (escapes destination): {member_name!r}')
+
+
+def _safe_extract_zip(archive_path: Path, dest: Path) -> None:
+    dest_resolved = dest.resolve()
+    with zipfile.ZipFile(archive_path) as z:
+        for info in z.infolist():
+            member_path = dest_resolved / info.filename
+            _ensure_within(dest_resolved, member_path, info.filename)
+            # Reject symlinks inside zip archives (Unix mode 0o120000)
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                link_target = z.read(info).decode('utf-8', errors='replace')
+                if Path(link_target).is_absolute():
+                    raise ValueError(f'Unsafe absolute zip symlink: {info.filename!r} -> {link_target!r}')
+                _ensure_within(dest_resolved, member_path.parent / link_target, info.filename)
+        z.extractall(dest_resolved)
+
+
+def _safe_extract_tar(archive_path: Path, dest: Path) -> None:
+    dest_resolved = dest.resolve()
+    with tarfile.open(archive_path, 'r:*') as t:
+        if hasattr(tarfile, 'data_filter'):
+            t.extractall(dest_resolved, filter='data')
+            return
+        for member in t.getmembers():
+            if not (member.isfile() or member.isdir() or member.issym() or member.islnk()):
+                raise ValueError(f'Unsupported tar member type: {member.name!r}')
+            member_path = dest_resolved / member.name
+            _ensure_within(dest_resolved, member_path, member.name)
+            if member.issym():
+                if Path(member.linkname).is_absolute():
+                    raise ValueError(f'Unsafe absolute tar symlink: {member.name!r} -> {member.linkname!r}')
+                _ensure_within(dest_resolved, member_path.parent / member.linkname, member.name)
+            elif member.islnk():
+                _ensure_within(dest_resolved, dest_resolved / member.linkname, member.name)
+        t.extractall(dest_resolved)
+
+
+def extract_atomic(archive_path: Path, dest: Path) -> None:
     tmp = dest.with_name(dest.name + '.tmp')
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         if archive_path.name.endswith('.zip'):
-            with zipfile.ZipFile(archive_path) as z:
-                z.extractall(tmp)
+            _safe_extract_zip(archive_path, tmp)
         else:
-            with tarfile.open(archive_path, 'r:*') as t:
-                t.extractall(tmp)
+            _safe_extract_tar(archive_path, tmp)
         if not find_server(tmp):
             sys.exit(f'{SERVER_BIN} not found after extracting {archive_path.name}')
-        if dest.exists():
-            shutil.rmtree(dest)
-        tmp.rename(dest)
+        backup = dest.with_name(dest.name + '.old')
+        shutil.rmtree(backup, ignore_errors=True)
+        had_dest = dest.exists()
+        if had_dest:
+            dest.rename(backup)
+        try:
+            tmp.rename(dest)
+        except Exception:
+            if had_dest and backup.exists() and not dest.exists():
+                backup.rename(dest)
+            raise
+        if had_dest:
+            shutil.rmtree(backup, ignore_errors=True)
     except Exception:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
 
 
-def vulkan_lib_dirs():
-    """Locate libvulkan.so.1 and Mesa ICD libs on NixOS so libggml-vulkan.so loads cleanly."""
-    if IS_WIN:
-        return []
-    dirs = []
-    nix_store = Path('/nix/store')
-    if nix_store.is_dir():
-        loaders = [d for d in nix_store.glob('*-vulkan-loader-*/lib') if (d / 'libvulkan.so.1').is_file()]
-        def ver_key(p):
-            m = p.parent.name.split('-vulkan-loader-', 1)[-1]
-            return tuple(int(x) for x in m.split('.') if x.isdigit())
-        if loaders:
-            dirs.append(max(loaders, key=ver_key))
-    opengl = Path('/run/opengl-driver/lib')
-    if opengl.is_dir():
-        dirs.append(opengl)
-    return dirs
-
-
-def smoke_test(server_dir, model, port, timeout, backend='rocm', mtp_head=None):
+def smoke_test(server_dir: Path, model: str | Path, port: int, timeout: int,
+               backend: str = 'rocm', mtp_head: str | Path | None = None) -> tuple[bool, Path]:
     print(f'Smoke test ({backend}) on port {port} ...')
     log = ROOT / 'work' / f'update-smoke-test-{backend}.log'
     slot_dir = ROOT / 'work' / 'slot-cache-test'
     slot_dir.mkdir(parents=True, exist_ok=True)
-    env = os.environ.copy()
-    libs = [str(d) for d in (rocm_lib_dirs() if backend == 'rocm' else vulkan_lib_dirs()) if d.is_dir()]
-    if libs:
-        var = 'PATH' if IS_WIN else 'LD_LIBRARY_PATH'
-        env[var] = os.pathsep.join(libs + ([env[var]] if env.get(var) else []))
+    env = build_runtime_env(backend, server_dir)
     device = 'Vulkan0' if backend == 'vulkan' else 'ROCm0'
     cmd = [
         str(server_dir / SERVER_BIN),
         '-m', str(model), '--device', device,
+        '--host', '127.0.0.1', '--port', str(port),
         '-c', '4096', '-np', '1', '-ngl', '99', '-fa', 'on', '--jinja',
         '-ctk', 'f16', '-ctv', 'f16', '-b', '2048', '-ub', '512',
-        '--port', str(port), '-lm', 'auto', '-lv', '3',
+        '-lm', 'auto', '-lv', '3',
         '--slot-save-path', str(slot_dir),
     ]
-    if 'MTP' in Path(model).name or mtp_head or has_embedded_mtp(model):
+    if 'MTP' in Path(model).name or mtp_head or has_embedded_mtp(Path(model)):
         cmd += ['--spec-type', 'draft-mtp', '--spec-draft-n-max', '2']
         if mtp_head:
             cmd += ['-md', str(mtp_head)]
@@ -234,12 +267,14 @@ def smoke_test(server_dir, model, port, timeout, backend='rocm', mtp_head=None):
                         proc.wait(timeout=10)
                     except subprocess.TimeoutExpired:
                         proc.kill()
+                        proc.wait()
     return ok, log
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--backend', choices=['rocm', 'vulkan'], default='rocm', help='backend to install (default: rocm)')
+    ap.add_argument('--backend', choices=['rocm', 'vulkan'], default=DEFAULT_BACKEND,
+                    help=f'backend to install (default: {DEFAULT_BACKEND})')
     ap.add_argument('--tag', help='release tag to install (default: newest)')
     ap.add_argument('--model', help='model used for the smoke test')
     ap.add_argument('--mtp-head', help='separate MTP head .gguf for the smoke-test model')
@@ -265,16 +300,18 @@ def main():
     dest = BACKENDS / folder_name
     if not (dest.exists() and find_server(dest)):
         archive_path = ROOT / 'work' / archive_name
-        download(asset, archive_path)
-        extract_atomic(archive_path, dest)
-        archive_path.unlink()
+        try:
+            download(asset, archive_path)
+            extract_atomic(archive_path, dest)
+        finally:
+            archive_path.unlink(missing_ok=True)
     server = find_server(dest)
     if not server:
         sys.exit(f"{SERVER_BIN} not found after extracting {asset['name']}")
-    relative = str(server.parent.relative_to(BACKENDS))
+    relative = server.parent.relative_to(BACKENDS).as_posix()
 
     cur_file = current_file(args.backend)
-    previous = cur_file.read_text().strip() if cur_file.exists() else None
+    previous = cur_file.read_text(encoding='utf-8').strip() if cur_file.exists() else None
     if not args.skip_test:
         if not args.model or not Path(args.model).is_file():
             sys.exit('Smoke test needs a model: pass --model, or --skip-test.')
@@ -284,7 +321,7 @@ def main():
             sys.exit(1)
         print('Smoke test passed.')
 
-    cur_file.write_text(relative + '\n')
+    cur_file.write_text(relative + '\n', encoding='utf-8')
     print(f'Active {args.backend} backend: {relative}')
     if previous and previous != relative:
         print(f'Previous: {previous} (roll back with --tag, or edit {cur_file})')

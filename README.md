@@ -15,8 +15,8 @@ python3 llm.py                    # start the server on http://127.0.0.1:9931
 ```
 
 `--build-optimal` pins upstream llama.cpp, applies the patches in [outputs/qwen4-linux-round](outputs/qwen4-linux-round/REPORT.md)
-(upstream Vulkan PRs, IQ row-group shaders, adaptive MTP draft length), builds, smoke-tests and activates it. Together with the
-trimmed draft vocabulary in `vocab/` it is about +14-17% decode over the patched build without these additions, and about +20% on Dutch prose.
+(upstream Vulkan PRs, IQ2/IQ3 INT8 WMMA prefill & `dp4a` MMVQ shaders, `Q8_0`/RDNA 3.5 decode tuning, and adaptive MTP draft length), builds, smoke-tests and activates it. Together with the
+trimmed draft vocabulary in `vocab/`, Round 4 adds another +11–18% prefill (`pp512` up to ~350–367 t/s) and +4–6% MTP-3 decode (`47.1 t/s` greedy, `28.7–29.4 t/s` Dutch) on top of Round 2/3's +14–20% gains.
 `python3 llm.py --update` installs a stock release instead (works, but slower).
 
 ## Headline results
@@ -37,7 +37,7 @@ MTP 2 runs at roughly 70 to 72 percent of its byte-bandwidth floor at 103K and 1
 - **Single-token attention is already at the memory floor** (0.26 µs vs 0.25 µs per populated token), so the remaining headroom is in 3-token verification and the MTP draft passes. See [ceiling round](outputs/ceiling-round/REPORT.md).
 - **MTP 2 beats MTP 1 and MTP 3** on sampled code output at 103K and 160K. See [ROCm tuning results](outputs/ROCm-tuning-results.md) and the ceiling round.
 - **Eight stream-K blocks instead of four** for the Q3/D256/F16 attention shape at 100K+ tokens gave about +13% on the original benchmark. Six, ten and twelve blocks lost. The change is [outputs/hip-kv-split-build/experiment.patch](outputs/hip-kv-split-build/experiment.patch); see [KV split results](outputs/kv-split-100k-results-verified/REPORT.md) and [Tuning round 3](outputs/Tuning-round-3-results.md).
-- **HIP beats Vulkan at long context** (17.36 vs 12.37 tokens/s at 103K) even though Vulkan is faster at short context. See [Vulkan round](outputs/vulkan-round/REPORT.md).
+- **HIP beats Vulkan at long context on Qwen3.6** (17.36 vs 12.37 tokens/s at 103K) even though Vulkan is faster at short context. See [Vulkan round](outputs/vulkan-round/REPORT.md). On **Qwen4-35B-A3B**, this reverses: Vulkan enables sparse Flash Attention on RDNA 3.5 where HIP falls back to dense attention, making Vulkan the Linux default (29.24 vs 18.91 tokens/s at 105K; see [Qwen4 Linux round](outputs/qwen4-linux-round/REPORT.md)).
 - **Several ideas were tested and rejected**: forced tile or vector attention, other MMA tile widths, 128-thread workgroups, Q in LDS, MMVQ launch shapes, thread sweeps. They are documented so nobody repeats them. See the [attention workgroup round](outputs/attention-workgroup-round/REPORT.md) and the [MMVQ round](outputs/mmvq-round/REPORT.md).
 - **Per-op profilers on Windows lie.** `hipEventRecord` costs about 25 µs per event, which inflates small ops. See [HIP op profile](outputs/hip-op-profile-results/REPORT.md).
 - **Slot caching makes it usable.** A saved 103K-token prefix restores in about 2 seconds. See [Cold prefill and reuse](outputs/Cold-prefill-and-reuse.md) and [Windows speed round](outputs/Windows-speed-round.md).
@@ -46,6 +46,7 @@ MTP 2 runs at roughly 70 to 72 percent of its byte-bandwidth floor at 103K and 1
 
 | Report | What it covers |
 |---|---|
+| [Qwen4 Linux round](outputs/qwen4-linux-round/REPORT.md) | Qwen4-35B-A3B on Linux Vulkan vs ROCm, GSQ-RCO IQ3_XXS, patched Vulkan shaders, draft vocab, adaptive MTP |
 | [Ceiling round](outputs/ceiling-round/REPORT.md) | Measured decode vs GGUF byte floors |
 | [Stream bandwidth](outputs/stream-bandwidth-gfx1152/REPORT.md) | Sustained memory read bandwidth on gfx1152 |
 | [Vulkan round](outputs/vulkan-round/REPORT.md) | HIP vs Vulkan across context depths |
@@ -66,34 +67,35 @@ Small summary files (summaries, samples, manifests, comparisons) are included ne
 
 ## Layout
 
-- `outputs/`: launchers, benchmark and analysis scripts, patches, reports, and Pi extensions. [INDEX.md](outputs/INDEX.md) maps public artifacts and known-private data.
-- `work/`: not in this repo. Runtimes, backends, private HIP builds and slot caches go here locally.
+- `llm.py` / `llm.ps1`: cross-platform (Linux & Windows) and Windows PowerShell entry points for downloading models, installing/building backends, running the server, and saving/restoring slots.
+- `vocab/`: trimmed MTP draft vocabularies (e.g. `vocab/qwen4-en-code-nl48.json`).
+- `outputs/`: runtime helper scripts (`llm_common.py`, `download_model.py`, `update_backend.py`, `build_optimal.py`, `Start-ROCmServer.ps1`, `Manage-LLMSlot.ps1`), repo checkers/tests (`check_repo.py`, `Check-Repo.ps1`, `test_core.py`), Pi extensions, patches, and benchmark reports. [INDEX.md](outputs/INDEX.md) maps active tooling, public evidence, and known-private data.
+- `models/` and `work/`: not in this repo (gitignored). Downloaded GGUFs go in `models/`; runtimes, backends, logs (`work/logs/`), private builds, and slot caches go in `work/`.
 
-Useful scripts: `Check-Repo.ps1` (runs every local check), `Start-ROCmServer.ps1` (launcher), `Manage-LLMSlot.ps1` (slot save and restore), `byte_budget.py` (GGUF byte floors; needs `numpy` and `PyYAML` from `outputs/requirements.txt` plus a llama.cpp checkout with `gguf-py`), `stream_bandwidth.hip` (bandwidth probe), `launch_overhead.hip` (dispatch and event overhead probe), `run_depth_bench.ps1` (depth benchmark, `-Runtime vulkan` for Vulkan), `run_benchmarks.ps1` (three-test summary).
+Useful scripts: `outputs/check_repo.py` / `outputs/Check-Repo.ps1` (runs every local check), `outputs/test_core.py` (stdlib unit tests for core scripts), `outputs/Start-ROCmServer.ps1` (Windows ROCm launcher), `outputs/Manage-LLMSlot.ps1` (slot save and restore), `outputs/byte_budget.py` (GGUF byte floors; needs `outputs/requirements.txt` plus a llama.cpp checkout with `gguf-py`), `outputs/stream_bandwidth.hip` (bandwidth probe), `outputs/launch_overhead.hip` (dispatch and event overhead probe), `outputs/run_depth_bench.ps1` (depth benchmark, `-Runtime vulkan` for Vulkan), `outputs/run_benchmarks.ps1` (three-test summary).
 
 ## Building from source
 
 Full build instructions are in [BUILD.md](BUILD.md). It covers:
 
-1. Installing the ROCm 10.0 runtime (pip wheels, no system install needed)
-2. Downloading the official llama.cpp b11888 ROCm release as the unpatched baseline
-3. Applying the 8-block KV split patch and building only the replacement `ggml-hip.dll`
-4. Downloading the official Vulkan release for comparison
+1. Building the optimal Linux Vulkan backend (`python3 llm.py --build-optimal` / `outputs/build_optimal.py`)
+2. Installing the Windows ROCm 10.0 runtime (pip wheels, no system install needed)
+3. Downloading an official llama.cpp Windows ROCm release (or pinning b11888 for the historical Qwen3.6 reports)
+4. Optional: applying the 8-block KV split patch and building replacement `ggml-hip.dll` (Qwen3.6 reports)
 5. SHA-256 hashes for the official release DLLs and the patched HIP backend
 
-## Quick start
+## Windows quick start
 
-Requirements: Windows 11, an AMD GPU supported by the ROCm 10.0 wheels (tested on a Radeon 860M, gfx1152), and Python 3.11+.
+Requirements: Windows 11, an AMD GPU supported by the ROCm 10.0 wheels (tested on a Radeon 860M, gfx1152), and Python 3.11+. (`python llm.py` also works on Windows.)
 
-1. Get a model: `.\llm.ps1 -DownloadModel` downloads the one this repo is tuned for ([unsloth/Qwen3.6-35B-A3B-MTP-GGUF](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF), `UD-Q4_K_XL`, ~21 GB) into `models\`. Or drop any `.gguf` there yourself; if there are several, set `$ModelName` at the top of `llm.ps1`. MTP speculative decoding is switched on automatically when the file name contains `MTP`.
+1. Get a model: `.\llm.ps1 -DownloadModel` downloads the current default (`Qwen4-35B-A3B GSQ-RCO IQ3_XXS`, ~27 GB across two shards: shard 1 from [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF), shard 2 from [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)) into `models\`. Or drop any `.gguf` there yourself and pass `-Model models\<file>.gguf` (or set `$ModelName` in `llm.ps1`). MTP speculative decoding is enabled automatically whenever the filename contains `MTP` or the GGUF metadata defines `*.nextn_predict_layers > 0`.
 2. Install the backend:
 
    ```powershell
    .\llm.ps1 -Update
    ```
 
-   This creates the isolated ROCm runtime in `work
-ocm10-runtime` if it is missing, downloads the newest official llama.cpp Windows ROCm release into `work\backends\`, smoke-tests it with your model, and only then makes it the active backend. Re-run it any time to upgrade; old versions stay on disk. Use `-Tag b11888` to install or roll back to a specific release.
+   This creates the isolated ROCm runtime in `work\rocm10-runtime` if it is missing, downloads the newest official llama.cpp Windows ROCm release into `work\backends\`, smoke-tests it with your model, and only then makes it the active backend. Re-run it any time to upgrade; old versions stay on disk. Use `-Tag b13171` to pin or roll back to a specific Qwen4-compatible release (`b12969+`; `b11888` is for the historical Qwen3.6 reports only).
 3. Start the server:
 
    ```powershell
@@ -102,12 +104,12 @@ ocm10-runtime` if it is missing, downloads the newest official llama.cpp Windows
 
 Using an AI agent? See [AGENTS.md](AGENTS.md).
 
-The reproducible benchmark setup (pinned b11888 plus the optional patched DLL) is documented in [BUILD.md](BUILD.md).
+The reproducible benchmark setup (Linux optimal Vulkan build + Windows pinned b11888 / optional patched DLL) is documented in [BUILD.md](BUILD.md).
 
 With explicit options:
 
 ```powershell
-.\outputs\Start-ROCmServer.ps1 -DraftTokens 2 -KvCache f16 -Threads 8 -BatchSize 2048 -MicroBatchSize 512
+.\outputs\Start-ROCmServer.ps1 -DraftTokens 3 -KvCache f16 -Threads 8 -BatchSize 2048 -MicroBatchSize 1024
 ```
 
 The launcher and its stop script accept `-Port` (default 9931); the launchers also

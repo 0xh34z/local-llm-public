@@ -1,4 +1,4 @@
-﻿// Per-kernel dispatch cost on gfx1152 under Windows HIP: back-to-back launches, HIP graph replay,
+// Per-kernel dispatch cost on gfx1152 under Windows HIP: back-to-back launches, HIP graph replay,
 // a ~20 us memory-bound kernel in sequence, and event pairs between kernels. Prints one JSON line per case.
 #include <hip/hip_runtime.h>
 #include <chrono>

@@ -1,30 +1,56 @@
 # Build and run the backends
 
-These instructions reproduce the two runtimes used by the reports:
+This guide covers:
 
-- the official llama.cpp b11888 Windows ROCm release for the unpatched baseline;
-- a locally built `ggml-hip.dll` containing the optional eight-block KV split patch.
+- **Linux (recommended for Qwen4-35B-A3B):** building the optimal patched Vulkan backend via `python3 llm.py --build-optimal` ([Section 0](#0-linux-optimal-vulkan-build-qwen4-35b-a3b));
+- **Windows everyday setup (Qwen4-35B-A3B):** `.\llm.ps1 -Update` installs a Qwen4-compatible official ROCm release (`b12969+`, e.g. `b13171`) together with the isolated ROCm 10.0 runtime;
+- **Historical Qwen3.6 Windows reports:** reproducing the pinned `b11888` Windows ROCm baseline and the optional replacement `ggml-hip.dll` containing the eight-block KV split patch (Sections 1–4; `b11888` is for **Qwen3.6** only and cannot load Qwen4).
 
-The patched build is a **replacement DLL only**. It is copied next to the official
+The historical Windows patched build is a **replacement DLL only**. It is copied next to the official
 `llama-server.exe`, `llama-bench.exe` and runtime DLLs, so the application and CPU
 backend stay identical to the release.
 
-Every measurement in the reports names the backend DLL and its SHA-256. Match those
+Every measurement in the reports names the backend binary and its SHA-256. Match those
 hashes before comparing numbers.
 
 ---
 
-## Hardware and software
+## 0. Linux: optimal Vulkan build (Qwen4-35B-A3B)
+
+On Linux with AMD RDNA 3 / 3.5 (Mesa RADV), `outputs/build_optimal.py` reproduces the fastest measured backend from [outputs/qwen4-linux-round/REPORT.md](outputs/qwen4-linux-round/REPORT.md):
+
+```bash
+python3 llm.py --download-model   # downloads Qwen4-35B-A3B GSQ-RCO IQ3_XXS (~27 GB) into models/
+python3 llm.py --build-optimal    # clones pinned e73bdeb3, applies 5 patches, builds, smoke-tests & activates
+python3 llm.py                    # starts llama-server on http://127.0.0.1:9931 (Vulkan0, MTP 3, draft vocab)
+```
+
+What `--build-optimal` does:
+- Checks out upstream `llama.cpp` at commit `e73bdeb3436c60a96ed02f8649078298ee5deea1` in `work/llama.cpp-optimal/src`.
+- Applies the seven patches in `outputs/qwen4-linux-round/` in order: `vk-qwen4-prs.patch`, `vk-qwen4-prs-round2.patch`, `vk-iq-rowgroup.patch`, `server-adaptive-draft.patch`, `vk-iq-cm1-mmvq.patch` (IQ2/IQ3 INT8 WMMA prefill, `dp4a` MMVQ, `Q8_0` hoisting, and RDNA 3.5 tuning), and `vk-round5-fusion-grouped-mmid.patch` (fused weighted MoE expert sum, strided sigmoid-mul fusion, and grouped `MUL_MAT_ID` MMVQ for the MTP verify batch; `GGML_VK_NO_GROUPED_MMID=1` disables the grouped kernel), and `vk-round6-gdn-cache-chunked.patch` (DeltaNet writes its recurrent state straight into the cache instead of a copy, and long prefill ubatches run the DeltaNet scan in 128-token chunks; bit-exact, `GGML_VK_NO_GDN_CACHE_FUSION=1` / `GGML_VK_GDN_CHUNK=0` disable).
+- Builds `llama-server`, `llama-bench`, `llama-perplexity`, and `llama-tokenize` with `-DGGML_VULKAN=ON -DGGML_NATIVE=ON` (and LTO when `gcc-ar` is available).
+- Installs to `work/backends/llama-e73bdeb-vk-qwen4-round6`, checks `Vulkan0` + `--spec-draft-vocab` (and loads the local model if present), and activates `work/backends/current-vulkan.txt`.
+- Uses the trimmed draft vocabulary at `vocab/qwen4-en-code-nl48.json` automatically for `Qwen4-*` models.
+
+Prerequisites on Linux:
+- **NixOS (or any host with `nix`):** missing tools or Vulkan headers are fetched automatically via `nix shell`. Pass `--nixpkgs-ref <flake-ref>` to `outputs/build_optimal.py` if you want to pin a specific nixpkgs revision.
+- **Debian / Ubuntu:** `sudo apt install cmake ninja-build g++ glslc libvulkan-dev pkg-config git`
+- **Fedora:** `sudo dnf install cmake ninja-build gcc-c++ glslc vulkan-devel pkgconf-pkg-config git`
+- Pass `--jobs N`, `--no-activate`, or `--skip-test` to `python3 llm.py --build-optimal` as needed.
+
+---
+
+## Hardware and software (Windows ROCm)
 
 - **GPU:** AMD Radeon 860M (gfx1152, RDNA 3.5). The ROCm wheel targets `gfx1152`.
 - **OS:** Windows 11. Commands are PowerShell.
 - **CPU:** 8 threads or more for the default batch settings.
 - **RAM:** 64 GB unified memory. The model plus a 163840-token F16 KV cache is about
   24 GB at 103K populated context.
-- **Visual Studio 2022 Build Tools** with the C++ workload and Windows 11 SDK.
-- **CMake 3.28+** and **Ninja** on `PATH` (`winget install Kitware.CMake NinjaBuild.Ninja`).
+- **Visual Studio 2022 Build Tools** with the C++ workload and Windows 11 SDK (only needed for Section 3).
+- **CMake 3.28+** and **Ninja** on `PATH` (`winget install Kitware.CMake NinjaBuild.Ninja`, only needed for Section 3).
 - **Python 3.11+**.
-- About 30 GB free for the model, source, build tree and downloaded releases.
+- About 45 GB free for the ~27 GB Qwen4 model, ROCm wheels, source/build tree, and downloaded releases.
 
 Run the build steps from the repository root. The repository uses `work/` for all
 local artifacts; it is ignored by Git.
@@ -52,11 +78,13 @@ automatically.
 
 ---
 
-## 2. Baseline backend: official b11888 ROCm release
+## 2. Historical Qwen3.6 baseline backend: official b11888 ROCm release
 
-> For everyday use, `.\llm.ps1 -Update` installs the newest official release automatically
-> (and creates the step 1 runtime). Follow this section only to pin the exact b11888 baseline
-> used by the reports; `.\llm.ps1 -Update -Tag b11888` does the same thing.
+> For everyday use with **Qwen4-35B-A3B**, run `.\llm.ps1 -Update` (or `.\llm.ps1 -Update -Tag b13171`),
+> which creates the Step 1 runtime and installs a Qwen4-compatible release (`b12969+`).
+> Follow this section **only** to pin the exact `b11888` baseline used by the historical **Qwen3.6**
+> reports (`b11888` cannot load Qwen4 models); `.\llm.ps1 -Update -Tag b11888 -SkipTest` downloads it
+> into `work\backends\`.
 
 Download the official Windows ROCm x64 asset. Do not rebuild the baseline if you
 want to compare hashes with the reports: the published DLL is a multi-target
@@ -275,9 +303,11 @@ Qwen4-35B-A3B GSQ-RCO IQ3_XXS: shard 1 from
 shard 2 from [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), about 27 GB together.
 The reports before the Qwen4 round used `Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf`.
 
-For another model, place it in the repository's `models\` folder and set `$ModelName` at the top of
-`llm.ps1` to the file name. Other scripts accept `-ModelPath` or the `LLM_MODEL_PATH`
-environment variable.
+For another model, place it in the repository's `models\` folder and pass `-Model models\<file>.gguf`
+(or `--model models/<file>.gguf` to `llm.py`), or set `$ModelName` / `MODEL_NAME`. Other scripts also
+accept `-ModelPath` or the `LLM_MODEL_PATH` environment variable. Remember that Qwen4 models require
+`llama.cpp b12969+` (Section 0 or `.\llm.ps1 -Update`), whereas Sections 2–4 pin `b11888` for reproducing
+the earlier Qwen3.6 reports.
 
 ---
 
@@ -318,21 +348,36 @@ those arguments the script records them as skipped. See the header of
 
 ```text
 <repo root>
-├── llm.ps1                         # short launcher entry point
-├── work/
+├── llm.py                          # cross-platform launcher (Linux & Windows)
+├── llm.ps1                         # Windows PowerShell launcher entry point
+├── vocab/
+│   └── qwen4-en-code-nl48.json     # trimmed MTP draft vocabulary for Qwen4-*
+├── models/                         # downloaded GGUF weights (gitignored)
+├── work/                           # local artifacts (gitignored)
+│   ├── logs/                       # server & device logs
 │   ├── rocm10-runtime/             # isolated ROCm 10 runtime (step 1)
 │   ├── rocm10-build-tools/         # compiler/devel tree (step 3)
-│   ├── llama.cpp-b11888/           # patched source (step 3)
+│   ├── llama.cpp-optimal/          # Linux optimal Vulkan build tree (step 0)
+│   ├── llama.cpp-b11888/           # historical Windows patched source (step 3)
 │   ├── backends/
-│   │   └── llama-b11888-bin-win-rocm-10.0-x64/   # official release (step 2)
-│   ├── hip-kv-split-bin/           # release files + patched DLL (step 3)
-│   ├── vulkan-bin/                 # official Vulkan release (step 4)
+│   │   ├── current.txt             # active ROCm backend relative path
+│   │   ├── current-vulkan.txt      # active Vulkan backend relative path
+│   │   ├── llama-e73bdeb-vk-qwen4-round6/        # Linux optimal build (step 0)
+│   │   └── llama-b11888-bin-win-rocm-10.0-x64/   # historical Qwen3.6 release (step 2)
+│   ├── hip-kv-split-bin/           # historical release + patched DLL (step 3)
+│   ├── vulkan-bin/                 # historical Windows Vulkan release (step 4)
 │   └── slot-cache/                 # saved session slots (not in Git)
 └── outputs/
+    ├── llm_common.py               # shared GGUF KV & runtime library helpers
+    ├── download_model.py
+    ├── update_backend.py
+    ├── build_optimal.py
+    ├── check_repo.py / Check-Repo.ps1
     ├── Start-ROCmServer.ps1
     ├── Start-KVSplitServer.ps1
     ├── run_depth_bench.ps1
     ├── run_benchmarks.ps1
+    ├── qwen4-linux-round/          # Qwen4 Linux patches & report
     └── hip-kv-split-build/
         └── experiment.patch
 ```

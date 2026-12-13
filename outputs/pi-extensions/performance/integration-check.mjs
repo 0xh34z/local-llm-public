@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -6,7 +7,7 @@ import install from "./performance.mjs";
 
 const directory=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(directory,"../../..");
-const agent=path.join(process.env.USERPROFILE,".pi","agent");
+const agent=path.join(process.env.USERPROFILE || os.homedir(),".pi","agent");
 const version=fs.readFileSync(path.join(agent,"install/current-version"),"utf8").trim();
 const packages=path.join(agent,"install/releases",version,"node_modules/@earendil-works");
 const {loadExtensions}=await import(pathToFileURL(path.join(packages,"pi-coding-agent/dist/core/extensions/loader.js")));

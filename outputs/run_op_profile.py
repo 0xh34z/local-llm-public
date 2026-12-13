@@ -1,4 +1,4 @@
-﻿"""Diagnostic op timings, HIP vs Vulkan, for one restored-103K MTP 2 continuation per backend.
+"""Diagnostic op timings, HIP vs Vulkan, for one restored-103K MTP 2 continuation per backend.
 
 Both timers synchronize around operations (HIP: GGML_HIP_OP_PROFILE, no graph replay; Vulkan: GGML_VK_PERF_LOGGER),
 so absolute speed is distorted. Use the per-operation sums only to compare where each backend spends GPU time.

@@ -16,7 +16,7 @@ pi --extension ".\outputs\pi-extensions\performance\index.js"
 
 Installed for automatic loading on 2026-10-29 at `~\.pi\agent\extensions\local-llm-performance\` (`index.js` and `performance.mjs`). Pi's installed loader discovered exactly one copy with no errors, and the installed files match these repository sources. Restart Pi or use `/reload` in an existing session. No settings entry or explicit `--extension` argument is needed for this installation; avoid adding a second copy through those mechanisms. Live terminal rendering remains unverified.
 
-For a different profile, either copy those two files into its `agent/extensions/local-llm-performance/` folder or append the repository entry-point path to the existing `extensions` array in its settings. `settings-merge.json` supplies the latter fragment; use only one loading method.
+For a different profile, either copy those two files into its `agent/extensions/local-llm-performance/` folder or append the repository entry-point path to the existing `extensions` array in its settings; use only one loading method.
 
 Commands: `/perf` shows the last measurement, `/perf off` disables the display and extra timing fields on future requests, `/perf on` enables them, and `/perf reset` clears the last measurement.
 
@@ -40,7 +40,7 @@ node --test .\outputs\pi-extensions\performance\performance.test.mjs
 node .\outputs\pi-extensions\performance\integration-check.mjs
 ```
 
-Five tests cover role/progress filtering, thinking/tool output, invalid or missing timing data, output-usage accounting, request resets/tool-time exclusion, unchanged payload contents and other-provider filtering, and requests without assistant lifecycle events. The integration check loads the extension through the installed Pi loader and runs a mocked OpenAI SSE stream through the installed provider, validating the final displayed status. See `integration-result.json`.
+Five tests cover role/progress filtering, thinking/tool output, invalid or missing timing data, output-usage accounting, request resets/tool-time exclusion, unchanged payload contents and other-provider filtering, and requests without assistant lifecycle events. The integration check loads the extension through the installed Pi loader and runs a mocked OpenAI SSE stream through the installed provider, validating the final displayed status and writing a local `integration-result.json` summary (not committed).
 
 The initial implementation was verified offline against Pi 1.4.0 and local llama.cpp b11888 serialization source. The later installation check used Pi's actual global extension discovery and loader. No live inference or visual terminal session was run, and no server was started/stopped.
 

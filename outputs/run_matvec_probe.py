@@ -1,4 +1,4 @@
-﻿"""Correctness (vs CPU) and speed of the model's matrix-vector shapes for isolated HIP runtimes.
+"""Correctness (vs CPU) and speed of the model's matrix-vector shapes for isolated HIP runtimes.
 
 Each runtime directory must contain test-matvec-probe.exe (outputs/build_matvec_probe.py). `test` compares the
 ROCm0 result with the CPU backend (normalized MSE limit 5e-4); `perf` reports us/run and GB/s per case.
@@ -46,12 +46,15 @@ def main():
     runtimes = {k: Path(v).resolve() for k, v in runtimes.items()}
     summary = dict(runtimes={k: str(v) for k, v in runtimes.items()}, test={}, perf={})
     if args.reparse:
-        def run(runtime, mode, _names={str(v): k for k, v in runtimes.items()}, _count={}):
-            name = _names[str(runtime)]
+        names = {str(v): k for k, v in runtimes.items()}
+        count = {}
+
+        def run(runtime, mode):
+            name = names[str(runtime)]
             if mode == 'test':
                 path = args.out/f'{name}-test.log'
             else:
-                i = _count[name] = _count.get(name, -1) + 1
+                i = count[name] = count.get(name, -1) + 1
                 path = args.out/f'{name}-perf-{i}.log'
             return 0, re.sub(r'\x1b\[[0-9;]*m', '', path.read_text(encoding='utf-8'))
     else:

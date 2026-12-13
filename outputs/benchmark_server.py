@@ -1,4 +1,4 @@
-﻿"""Owned server lifecycle for sequential, local inference experiments."""
+"""Owned server lifecycle for sequential, local inference experiments."""
 from contextlib import contextmanager
 import json
 from pathlib import Path

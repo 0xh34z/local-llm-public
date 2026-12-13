@@ -1,5 +1,9 @@
 $ErrorActionPreference = 'Stop'
-$destination = Join-Path $env:USERPROFILE '.pi\agent\websearch.json'
+$agentDir = Join-Path $env:USERPROFILE '.pi\agent'
+if (-not (Test-Path -LiteralPath $agentDir)) {
+    New-Item -ItemType Directory -Path $agentDir -Force | Out-Null
+}
+$destination = Join-Path $agentDir 'websearch.json'
 $secret = Read-Host 'Tavily API key (hidden; saved locally in your Pi profile)' -AsSecureString
 $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
 try {

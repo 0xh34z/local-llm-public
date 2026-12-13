@@ -1,8 +1,9 @@
 """Check that every published SHA-256 value is a full 64-character hex string.
 
 Scans JSON values whose key contains "sha256", plus any 60-70 character hex
-sequence in text files. Commit hashes (40 characters) and abbreviated hashes with
-an ellipsis are intentionally ignored.
+sequence in text files. Commit hashes (40 characters), abbreviated hashes with
+an ellipsis, and legacy 16-character ``text_sha256`` output-parity prefixes in
+recorded benchmark summaries are allowed.
 """
 import json
 from pathlib import Path
@@ -12,17 +13,24 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 HEX_RUN = re.compile(r'(?<![0-9a-fA-F])[0-9a-fA-F]{60,70}(?![0-9a-fA-F])')
 TEXT_SUFFIXES = {'.md', '.py', '.ps1', '.json', '.yml', '.yaml', '.txt'}
+SKIP_DIRS = {'.git', 'work', 'node_modules', 'models', '__pycache__', '.venv'}
 
 
 def is_sha256(value):
     return len(value) == 64 and re.fullmatch(r'[0-9a-fA-F]{64}', value) is not None
 
 
+def is_hex_n(value, length):
+    return len(value) == length and re.fullmatch(r'[0-9a-fA-F]+', value) is not None
+
+
 def walk_json(obj, path, problems):
     if isinstance(obj, dict):
         for key, value in obj.items():
-            if 'sha256' in str(key).lower() and isinstance(value, str):
-                if not is_sha256(value):
+            key_lower = str(key).lower()
+            if 'sha256' in key_lower and isinstance(value, str):
+                ok = is_sha256(value) or (key_lower == 'text_sha256' and is_hex_n(value, 16))
+                if not ok:
                     problems.append(f'{path}: key {key!r} has {len(value)} chars: {value!r}')
             walk_json(value, path, problems)
     elif isinstance(obj, list):
@@ -34,7 +42,7 @@ def main():
     problems = []
     checked = 0
     for path in sorted(ROOT.rglob('*')):
-        if not path.is_file() or '.git' in path.parts or 'work' in path.parts:
+        if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue

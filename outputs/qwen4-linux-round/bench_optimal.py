@@ -5,33 +5,27 @@ Usage: python3 outputs/qwen4-linux-round/bench_optimal.py [--rounds 2]
 Writes outputs/qwen4-linux-round/optimal-build.json
 """
 import argparse
-import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 import bench_qwen4 as bench  # noqa: E402
 
 ROOT = bench.ROOT
 BACKENDS = ROOT / 'work' / 'backends'
-VOCAB_DIR = ROOT / 'work' / 'qwen4-linux-round' / 'draft-vocab'
-_orig_env = bench.llm.build_runtime_env
-_current_dir: dict = {}
+DEFAULT_VOCAB = ROOT / 'vocab' / 'qwen4-en-code-nl48.json'
+WORK_VOCAB_DIR = ROOT / 'work' / 'qwen4-linux-round' / 'draft-vocab'
 
 
 def _backend_dir(backend: str, tag: str | None = None) -> Path:
-    d = BACKENDS / tag
-    _current_dir['d'] = d
-    return d
-
-
-def _env(backend: str = 'vulkan', exe_dir: Path | None = None) -> dict:
-    return _orig_env(backend, exe_dir or _current_dir.get('d'))
+    if not tag:
+        return bench.llm.resolve_server(None, backend).parent
+    return BACKENDS / tag
 
 
 bench.backend_dir = _backend_dir
-bench.llm.build_runtime_env = _env
 
 
 def requests() -> list[dict]:
@@ -55,15 +49,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--rounds', type=int, default=2)
     ap.add_argument('--v1', default='llama-e73bdeb-vk-qwen4-patched')
-    ap.add_argument('--opt', default='llama-c01ae7b-vk-qwen4-optimal')
+    ap.add_argument('--opt', default='llama-e73bdeb-vk-qwen4-adaptive')
+    ap.add_argument('--vocab', type=Path, default=DEFAULT_VOCAB)
     args = ap.parse_args()
     base = ['-ctk', 'f16', '-ctv', 'f16', '-ub', '1024', '--spec-type', 'draft-mtp', '--spec-draft-n-max', '3']
     cases = [
         ('v1', args.v1, base),
         ('opt', args.opt, base),
-        ('opt+nl48', args.opt, base + ['--spec-draft-vocab', str(VOCAB_DIR / 'en-code-nl48.json')]),
-        ('opt+code32', args.opt, base + ['--spec-draft-vocab', str(VOCAB_DIR / 'upstream' / 'code32.json')]),
+        ('opt+nl48', args.opt, base + ['--spec-draft-vocab', str(args.vocab)]),
     ]
+    code32 = WORK_VOCAB_DIR / 'upstream' / 'code32.json'
+    if code32.is_file():
+        cases.append(('opt+code32', args.opt, base + ['--spec-draft-vocab', str(code32)]))
     runs = []
     for r in range(args.rounds):
         order = cases if r % 2 == 0 else list(reversed(cases))

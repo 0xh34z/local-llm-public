@@ -1,4 +1,4 @@
-﻿"""Server decode cost per verify cycle with MTP 2, MTP 1 and speculation off.
+"""Server decode cost per verify cycle with MTP 2, MTP 1 and speculation off.
 
 Each case runs short-context workloads (the last 1024 tokens of the 103K request) and the restored
 103K/160K workloads used by earlier rounds. A cycle is one main-model step: generated tokens minus

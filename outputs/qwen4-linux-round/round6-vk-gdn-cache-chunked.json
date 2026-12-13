@@ -1,0 +1,2043 @@
+{
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "control_backend": "llama-e73bdeb-vk-qwen4-round5",
+  "candidate_backend": "llama-e73bdeb-vk-qwen4-r6wip",
+  "server_args": [
+    "-ctk",
+    "f16",
+    "-ctv",
+    "f16",
+    "-ub",
+    "1024",
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-max",
+    "3",
+    "--spec-draft-vocab",
+    "<repo>/vocab/qwen4-en-code-nl48.json"
+  ],
+  "llama_bench": [
+    {
+      "label": "r6-ctrl-1",
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-round5",
+      "cmd": [
+        "<repo>/work/backends/llama-e73bdeb-vk-qwen4-round5/llama-bench",
+        "-m",
+        "<repo>/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ub",
+        "1024",
+        "-p",
+        "4,512,1024,2048",
+        "-n",
+        "32",
+        "-r",
+        "3",
+        "-d",
+        "0,8192"
+      ],
+      "returncode": 0,
+      "elapsed_s": 116.62,
+      "sensors_before": {
+        "ts": 1797120394.07,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 61.0,
+        "gpu_power_w": 7.86,
+        "gpu_sclk": "1: 751Mhz *",
+        "gpu_mclk": "0: 1000Mhz *",
+        "gpu_fclk": "0: 500Mhz *",
+        "mem_avail_mib": 29206
+      },
+      "sensors_after": {
+        "ts": 1797120510.69,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 71.0,
+        "gpu_power_w": 27.75,
+        "gpu_sclk": "1: 2321Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29274
+      },
+      "rows": [
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 66.157,
+          "stddev_ts": 1.214,
+          "avg_ns": 60475911,
+          "samples_ts": [
+            66.585,
+            64.787,
+            67.099
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 361.055,
+          "stddev_ts": 1.896,
+          "avg_ns": 1418093582,
+          "samples_ts": [
+            363.051,
+            360.834,
+            359.279
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 397.291,
+          "stddev_ts": 0.398,
+          "avg_ns": 2577455013,
+          "samples_ts": [
+            396.838,
+            397.453,
+            397.583
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 394.635,
+          "stddev_ts": 0.378,
+          "avg_ns": 5189603018,
+          "samples_ts": [
+            394.816,
+            394.889,
+            394.201
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 26.311,
+          "stddev_ts": 0.164,
+          "avg_ns": 1216246027,
+          "samples_ts": [
+            26.499,
+            26.238,
+            26.196
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 62.403,
+          "stddev_ts": 2.44,
+          "avg_ns": 64165884,
+          "samples_ts": [
+            64.278,
+            59.644,
+            63.288
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 318.67,
+          "stddev_ts": 0.782,
+          "avg_ns": 1606685707,
+          "samples_ts": [
+            317.779,
+            319.24,
+            318.991
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 339.282,
+          "stddev_ts": 2.803,
+          "avg_ns": 3018273327,
+          "samples_ts": [
+            336.048,
+            340.793,
+            341.006
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 337.812,
+          "stddev_ts": 0.029,
+          "avg_ns": 6062546535,
+          "samples_ts": [
+            337.81,
+            337.842,
+            337.784
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 25.13,
+          "stddev_ts": 0.096,
+          "avg_ns": 1273387602,
+          "samples_ts": [
+            25.228,
+            25.126,
+            25.036
+          ]
+        }
+      ],
+      "case": "ctrl",
+      "round": 1
+    },
+    {
+      "label": "r6-cand-1",
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-r6wip",
+      "cmd": [
+        "<repo>/work/backends/llama-e73bdeb-vk-qwen4-r6wip/llama-bench",
+        "-m",
+        "<repo>/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ub",
+        "1024",
+        "-p",
+        "4,512,1024,2048",
+        "-n",
+        "32",
+        "-r",
+        "3",
+        "-d",
+        "0,8192"
+      ],
+      "returncode": 0,
+      "elapsed_s": 113.04,
+      "sensors_before": {
+        "ts": 1797120510.71,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 27.58,
+        "gpu_sclk": "1: 2280Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29274
+      },
+      "sensors_after": {
+        "ts": 1797120623.75,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 71.0,
+        "gpu_power_w": 26.8,
+        "gpu_sclk": "1: 2350Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29317
+      },
+      "rows": [
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 68.02,
+          "stddev_ts": 1.244,
+          "avg_ns": 58819426,
+          "samples_ts": [
+            68.399,
+            66.631,
+            69.03
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 372.05,
+          "stddev_ts": 0.81,
+          "avg_ns": 1376163681,
+          "samples_ts": [
+            372.886,
+            371.267,
+            371.997
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 412.934,
+          "stddev_ts": 0.663,
+          "avg_ns": 2479821802,
+          "samples_ts": [
+            412.211,
+            413.515,
+            413.075
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 409.007,
+          "stddev_ts": 0.369,
+          "avg_ns": 5007247015,
+          "samples_ts": [
+            409.344,
+            409.065,
+            408.613
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 27.475,
+          "stddev_ts": 0.299,
+          "avg_ns": 1164800522,
+          "samples_ts": [
+            27.693,
+            27.597,
+            27.134
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 63.957,
+          "stddev_ts": 2.634,
+          "avg_ns": 62614489,
+          "samples_ts": [
+            66.111,
+            61.02,
+            64.739
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 323.389,
+          "stddev_ts": 2.872,
+          "avg_ns": 1583314898,
+          "samples_ts": [
+            320.083,
+            324.827,
+            325.258
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 350.912,
+          "stddev_ts": 1.134,
+          "avg_ns": 2918128399,
+          "samples_ts": [
+            349.606,
+            351.643,
+            351.488
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 348.403,
+          "stddev_ts": 0.083,
+          "avg_ns": 5878250236,
+          "samples_ts": [
+            348.4,
+            348.321,
+            348.488
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 26.251,
+          "stddev_ts": 0.017,
+          "avg_ns": 1219023406,
+          "samples_ts": [
+            26.249,
+            26.268,
+            26.235
+          ]
+        }
+      ],
+      "case": "cand",
+      "round": 1
+    },
+    {
+      "label": "r6-cand-2",
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-r6wip",
+      "cmd": [
+        "<repo>/work/backends/llama-e73bdeb-vk-qwen4-r6wip/llama-bench",
+        "-m",
+        "<repo>/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ub",
+        "1024",
+        "-p",
+        "4,512,1024,2048",
+        "-n",
+        "32",
+        "-r",
+        "3",
+        "-d",
+        "0,8192"
+      ],
+      "returncode": 0,
+      "elapsed_s": 113.11,
+      "sensors_before": {
+        "ts": 1797120623.77,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 26.63,
+        "gpu_sclk": "1: 2313Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29316
+      },
+      "sensors_after": {
+        "ts": 1797120736.89,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 71.0,
+        "gpu_power_w": 26.29,
+        "gpu_sclk": "1: 2343Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "5: 1600Mhz *",
+        "mem_avail_mib": 29322
+      },
+      "rows": [
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 68.104,
+          "stddev_ts": 1.262,
+          "avg_ns": 58747228,
+          "samples_ts": [
+            68.426,
+            66.712,
+            69.173
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 368.771,
+          "stddev_ts": 2.609,
+          "avg_ns": 1388442916,
+          "samples_ts": [
+            368.253,
+            366.459,
+            371.6
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 411.705,
+          "stddev_ts": 0.336,
+          "avg_ns": 2487217797,
+          "samples_ts": [
+            412.094,
+            411.507,
+            411.515
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 408.665,
+          "stddev_ts": 0.482,
+          "avg_ns": 5011447727,
+          "samples_ts": [
+            409.007,
+            408.874,
+            408.113
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 27.525,
+          "stddev_ts": 0.139,
+          "avg_ns": 1162600044,
+          "samples_ts": [
+            27.603,
+            27.364,
+            27.607
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 63.841,
+          "stddev_ts": 2.746,
+          "avg_ns": 62735045,
+          "samples_ts": [
+            65.644,
+            60.68,
+            65.198
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 323.912,
+          "stddev_ts": 2.271,
+          "avg_ns": 1580726429,
+          "samples_ts": [
+            321.291,
+            325.282,
+            325.165
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 349.889,
+          "stddev_ts": 3.181,
+          "avg_ns": 2926806943,
+          "samples_ts": [
+            346.235,
+            351.397,
+            352.035
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 347.996,
+          "stddev_ts": 0.132,
+          "avg_ns": 5885127222,
+          "samples_ts": [
+            347.924,
+            348.148,
+            347.916
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 26.288,
+          "stddev_ts": 0.121,
+          "avg_ns": 1217286124,
+          "samples_ts": [
+            26.428,
+            26.22,
+            26.217
+          ]
+        }
+      ],
+      "case": "cand",
+      "round": 2
+    },
+    {
+      "label": "r6-ctrl-2",
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-round5",
+      "cmd": [
+        "<repo>/work/backends/llama-e73bdeb-vk-qwen4-round5/llama-bench",
+        "-m",
+        "<repo>/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+        "-dev",
+        "Vulkan0",
+        "-ngl",
+        "99",
+        "-fa",
+        "1",
+        "-t",
+        "8",
+        "-b",
+        "2048",
+        "-o",
+        "json",
+        "-ub",
+        "1024",
+        "-p",
+        "4,512,1024,2048",
+        "-n",
+        "32",
+        "-r",
+        "3",
+        "-d",
+        "0,8192"
+      ],
+      "returncode": 0,
+      "elapsed_s": 116.81,
+      "sensors_before": {
+        "ts": 1797120736.91,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 26.14,
+        "gpu_sclk": "1: 2307Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29312
+      },
+      "sensors_after": {
+        "ts": 1797120853.72,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 71.0,
+        "gpu_power_w": 26.17,
+        "gpu_sclk": "1: 2343Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29353
+      },
+      "rows": [
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 66.347,
+          "stddev_ts": 1.181,
+          "avg_ns": 60301687,
+          "samples_ts": [
+            66.782,
+            65.011,
+            67.249
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 360.996,
+          "stddev_ts": 1.643,
+          "avg_ns": 1418318722,
+          "samples_ts": [
+            360.71,
+            362.763,
+            359.514
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 395.145,
+          "stddev_ts": 2.112,
+          "avg_ns": 2591503626,
+          "samples_ts": [
+            392.707,
+            396.382,
+            396.346
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 393.012,
+          "stddev_ts": 1.168,
+          "avg_ns": 5211071264,
+          "samples_ts": [
+            394.009,
+            391.726,
+            393.3
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 0,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 26.257,
+          "stddev_ts": 0.12,
+          "avg_ns": 1218729246,
+          "samples_ts": [
+            26.396,
+            26.185,
+            26.191
+          ]
+        },
+        {
+          "n_prompt": 4,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 62.498,
+          "stddev_ts": 2.192,
+          "avg_ns": 64055563,
+          "samples_ts": [
+            63.651,
+            59.97,
+            63.874
+          ]
+        },
+        {
+          "n_prompt": 512,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 317.759,
+          "stddev_ts": 1.132,
+          "avg_ns": 1611295663,
+          "samples_ts": [
+            316.491,
+            318.67,
+            318.117
+          ]
+        },
+        {
+          "n_prompt": 1024,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 339.768,
+          "stddev_ts": 0.985,
+          "avg_ns": 3013842131,
+          "samples_ts": [
+            338.63,
+            340.328,
+            340.344
+          ]
+        },
+        {
+          "n_prompt": 2048,
+          "n_gen": 0,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 337.288,
+          "stddev_ts": 0.066,
+          "avg_ns": 6071966161,
+          "samples_ts": [
+            337.346,
+            337.302,
+            337.216
+          ]
+        },
+        {
+          "n_prompt": 0,
+          "n_gen": 32,
+          "n_depth": 8192,
+          "n_ubatch": 1024,
+          "type_k": "f16",
+          "type_v": "f16",
+          "avg_ts": 25.209,
+          "stddev_ts": 0.067,
+          "avg_ns": 1269400706,
+          "samples_ts": [
+            25.282,
+            25.151,
+            25.194
+          ]
+        }
+      ],
+      "case": "ctrl",
+      "round": 2
+    }
+  ],
+  "llama_server": [
+    {
+      "label": "r6-ctrl-1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-round5",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-vocab",
+        "<repo>/vocab/qwen4-en-code-nl48.json"
+      ],
+      "load_s": 9.02,
+      "sensors_start": {
+        "ts": 1797120853.74,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 26.06,
+        "gpu_sclk": "1: 2307Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29338
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11250,
+        "vm_swap_mib": 0,
+        "minflt": 3001524,
+        "majflt": 0
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.581,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 500.952,
+            "prompt_per_token_ms": 18.55377777777778,
+            "prompt_per_second": 53.89737938964212,
+            "predicted_n": 2,
+            "predicted_ms": 77.295,
+            "predicted_per_token_ms": 77.295,
+            "predicted_per_second": 12.937447441619769,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db17b5dcaf9fd952cbc39b659383c4a60e775a23e271e77edc",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797120862.76,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 14.69,
+            "gpu_sclk": "1: 1149Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 17001
+          },
+          "sensors_after": {
+            "ts": 1797120863.34,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 89.0,
+            "gpu_power_w": 25.33,
+            "gpu_sclk": "1: 1847Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16757
+          },
+          "proc_delta": {
+            "minflt": 42920,
+            "majflt": 0,
+            "vm_rss_mib": 11404
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 4.233,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 406.701,
+            "prompt_per_token_ms": 11.620028571428572,
+            "prompt_per_second": 86.0583081920133,
+            "predicted_n": 192,
+            "predicted_ms": 3823.644,
+            "predicted_per_token_ms": 20.01907853403141,
+            "predicted_per_second": 49.9523491203679,
+            "draft_n": 165,
+            "draft_n_accepted": 135
+          },
+          "text_sha256": "4f76d99a024bba95123ae25f645c39851ce068390cdebcd5f3d20dbe3d170343",
+          "text_preview": "\n---\n```python\nfrom typing import List, Tuple\n\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    \"\"\"Merge overlapping intervals and return a sorted list of merged in",
+          "sensors_before": {
+            "ts": 1797120863.34,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 89.0,
+            "gpu_power_w": 25.33,
+            "gpu_sclk": "1: 1847Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16757
+          },
+          "sensors_after": {
+            "ts": 1797120867.57,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.96,
+            "gpu_sclk": "1: 2698Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16740
+          },
+          "proc_delta": {
+            "minflt": 36833,
+            "majflt": 0,
+            "vm_rss_mib": 11408
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 8.451,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 441.467,
+            "prompt_per_token_ms": 9.597108695652173,
+            "prompt_per_second": 104.19804877827788,
+            "predicted_n": 320,
+            "predicted_ms": 7977.672,
+            "predicted_per_token_ms": 25.008376175548587,
+            "predicted_per_second": 39.986602607878595,
+            "draft_n": 291,
+            "draft_n_accepted": 193
+          },
+          "text_sha256": "4d143972a4ff3abb1cbb0479f0ca0c69d203799bfc8b9366d8320d51dad85a8b",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797120867.58,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.96,
+            "gpu_sclk": "1: 2698Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16740
+          },
+          "sensors_after": {
+            "ts": 1797120876.03,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 30.07,
+            "gpu_sclk": "1: 2720Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16485
+          },
+          "proc_delta": {
+            "minflt": 57820,
+            "majflt": 0,
+            "vm_rss_mib": 11627
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 31.304,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 8031,
+            "prompt_ms": 24632.732,
+            "prompt_per_token_ms": 3.0672060764537417,
+            "prompt_per_second": 326.0296097079285,
+            "predicted_n": 320,
+            "predicted_ms": 6631.954,
+            "predicted_per_token_ms": 20.789824451410656,
+            "predicted_per_second": 48.100454255261724,
+            "draft_n": 256,
+            "draft_n_accepted": 230
+          },
+          "text_sha256": "80e5fd10accbbd2a15333426889ed9b9a77df0d663898d96fdd3d5e480cd154a",
+          "text_preview": "\n---\nHere are the rewritten functions with the new `health_check` helper integrated.\n\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server exe",
+          "sensors_before": {
+            "ts": 1797120876.03,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 30.07,
+            "gpu_sclk": "1: 2720Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16485
+          },
+          "sensors_after": {
+            "ts": 1797120907.33,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2729Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 16186
+          },
+          "proc_delta": {
+            "minflt": 80192,
+            "majflt": 277,
+            "vm_rss_mib": 11932
+          }
+        },
+        {
+          "name": "dutch_explain",
+          "wall_s": 11.596,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 496.666,
+            "prompt_per_token_ms": 7.303911764705882,
+            "prompt_per_second": 136.91293545360463,
+            "predicted_n": 320,
+            "predicted_ms": 10933.409,
+            "predicted_per_token_ms": 34.274009404388714,
+            "predicted_per_second": 29.176627344682707,
+            "draft_n": 269,
+            "draft_n_accepted": 117
+          },
+          "text_sha256": "366b53495262c04a5d2b2c60732c0a9b513feeb12e9e97a73abd23ccc99d1327",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een MoE-model in gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale decodering genereert tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797120907.33,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2729Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "4: 1500Mhz *",
+            "mem_avail_mib": 16186
+          },
+          "sensors_after": {
+            "ts": 1797120918.93,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2778Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15559
+          },
+          "proc_delta": {
+            "minflt": 146882,
+            "majflt": 0,
+            "vm_rss_mib": 12366
+          }
+        }
+      ],
+      "case": "ctrl",
+      "round": 1
+    },
+    {
+      "label": "r6-cand-1",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-r6wip",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-vocab",
+        "<repo>/vocab/qwen4-en-code-nl48.json"
+      ],
+      "load_s": 9.01,
+      "sensors_start": {
+        "ts": 1797120919.57,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 25.74,
+        "gpu_sclk": "1: 2235Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29310
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11250,
+        "vm_swap_mib": 0,
+        "minflt": 3001563,
+        "majflt": 6
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.575,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 495.079,
+            "prompt_per_token_ms": 18.33625925925926,
+            "prompt_per_second": 54.53675070039328,
+            "predicted_n": 2,
+            "predicted_ms": 76.786,
+            "predicted_per_token_ms": 76.786,
+            "predicted_per_second": 13.023207355507514,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db17b5dcaf9fd952cbc39b659383c4a60e775a23e271e77edc",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797120928.58,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 13.62,
+            "gpu_sclk": "1: 1068Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 16992
+          },
+          "sensors_after": {
+            "ts": 1797120929.16,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 90.0,
+            "gpu_power_w": 25.21,
+            "gpu_sclk": "1: 1793Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16754
+          },
+          "proc_delta": {
+            "minflt": 42921,
+            "majflt": 0,
+            "vm_rss_mib": 11404
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 4.15,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 397.786,
+            "prompt_per_token_ms": 11.365314285714286,
+            "prompt_per_second": 87.98700808977692,
+            "predicted_n": 192,
+            "predicted_ms": 3750.421,
+            "predicted_per_token_ms": 19.635712041884815,
+            "predicted_per_second": 50.92761585965949,
+            "draft_n": 165,
+            "draft_n_accepted": 135
+          },
+          "text_sha256": "4f76d99a024bba95123ae25f645c39851ce068390cdebcd5f3d20dbe3d170343",
+          "text_preview": "\n---\n```python\nfrom typing import List, Tuple\n\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    \"\"\"Merge overlapping intervals and return a sorted list of merged in",
+          "sensors_before": {
+            "ts": 1797120929.16,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 90.0,
+            "gpu_power_w": 25.21,
+            "gpu_sclk": "1: 1793Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16754
+          },
+          "sensors_after": {
+            "ts": 1797120933.31,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2677Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16741
+          },
+          "proc_delta": {
+            "minflt": 36809,
+            "majflt": 0,
+            "vm_rss_mib": 11408
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 8.283,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 436.139,
+            "prompt_per_token_ms": 9.481282608695652,
+            "prompt_per_second": 105.47096223910266,
+            "predicted_n": 320,
+            "predicted_ms": 7814.149,
+            "predicted_per_token_ms": 24.495764890282132,
+            "predicted_per_second": 40.82338332683444,
+            "draft_n": 291,
+            "draft_n_accepted": 193
+          },
+          "text_sha256": "4d143972a4ff3abb1cbb0479f0ca0c69d203799bfc8b9366d8320d51dad85a8b",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797120933.31,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2677Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16741
+          },
+          "sensors_after": {
+            "ts": 1797120941.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2708Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16498
+          },
+          "proc_delta": {
+            "minflt": 57817,
+            "majflt": 0,
+            "vm_rss_mib": 11627
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 30.342,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 8031,
+            "prompt_ms": 23815.996,
+            "prompt_per_token_ms": 2.965508155895903,
+            "prompt_per_second": 337.2103354400967,
+            "predicted_n": 320,
+            "predicted_ms": 6491.076,
+            "predicted_per_token_ms": 20.348200626959247,
+            "predicted_per_second": 49.1443945503026,
+            "draft_n": 256,
+            "draft_n_accepted": 230
+          },
+          "text_sha256": "80e5fd10accbbd2a15333426889ed9b9a77df0d663898d96fdd3d5e480cd154a",
+          "text_preview": "\n---\nHere are the rewritten functions with the new `health_check` helper integrated.\n\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server exe",
+          "sensors_before": {
+            "ts": 1797120941.6,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Not charging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2708Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16498
+          },
+          "sensors_after": {
+            "ts": 1797120971.94,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2719Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16183
+          },
+          "proc_delta": {
+            "minflt": 80323,
+            "majflt": 271,
+            "vm_rss_mib": 11932
+          }
+        },
+        {
+          "name": "dutch_explain",
+          "wall_s": 11.059,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 500.408,
+            "prompt_per_token_ms": 7.358941176470588,
+            "prompt_per_second": 135.88911448258222,
+            "predicted_n": 320,
+            "predicted_ms": 10389.733,
+            "predicted_per_token_ms": 32.56969592476489,
+            "predicted_per_second": 30.703387661646357,
+            "draft_n": 264,
+            "draft_n_accepted": 123
+          },
+          "text_sha256": "2e37e828d162afd8ee1f70aab93765924b5ad24a344e746ab22ea348f0ab1cae",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een MoE-model in gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale decodering genereert tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797120971.94,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2719Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16183
+          },
+          "sensors_after": {
+            "ts": 1797120983.0,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2754Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15588
+          },
+          "proc_delta": {
+            "minflt": 146879,
+            "majflt": 0,
+            "vm_rss_mib": 12367
+          }
+        }
+      ],
+      "case": "cand",
+      "round": 1
+    },
+    {
+      "label": "r6-cand-2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-r6wip",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-vocab",
+        "<repo>/vocab/qwen4-en-code-nl48.json"
+      ],
+      "load_s": 9.01,
+      "sensors_start": {
+        "ts": 1797120983.64,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 70.0,
+        "gpu_power_w": 25.65,
+        "gpu_sclk": "1: 2229Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29324
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11242,
+        "vm_swap_mib": 0,
+        "minflt": 2999633,
+        "majflt": 1
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.562,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 484.893,
+            "prompt_per_token_ms": 17.959,
+            "prompt_per_second": 55.6823876607829,
+            "predicted_n": 2,
+            "predicted_ms": 75.078,
+            "predicted_per_token_ms": 75.078,
+            "predicted_per_second": 13.319481073017394,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db17b5dcaf9fd952cbc39b659383c4a60e775a23e271e77edc",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797120992.65,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 14.43,
+            "gpu_sclk": "1: 1239Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "1: 1050Mhz *",
+            "mem_avail_mib": 17017
+          },
+          "sensors_after": {
+            "ts": 1797120993.21,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 90.0,
+            "gpu_power_w": 25.01,
+            "gpu_sclk": "1: 1893Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16629
+          },
+          "proc_delta": {
+            "minflt": 42940,
+            "majflt": 0,
+            "vm_rss_mib": 11396
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 4.155,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 403.095,
+            "prompt_per_token_ms": 11.517000000000001,
+            "prompt_per_second": 86.82816705739342,
+            "predicted_n": 192,
+            "predicted_ms": 3749.221,
+            "predicted_per_token_ms": 19.629429319371727,
+            "predicted_per_second": 50.94391608283427,
+            "draft_n": 165,
+            "draft_n_accepted": 135
+          },
+          "text_sha256": "4f76d99a024bba95123ae25f645c39851ce068390cdebcd5f3d20dbe3d170343",
+          "text_preview": "\n---\n```python\nfrom typing import List, Tuple\n\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    \"\"\"Merge overlapping intervals and return a sorted list of merged in",
+          "sensors_before": {
+            "ts": 1797120993.21,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 90.0,
+            "gpu_power_w": 25.01,
+            "gpu_sclk": "1: 1893Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16629
+          },
+          "sensors_after": {
+            "ts": 1797120997.37,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2688Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16683
+          },
+          "proc_delta": {
+            "minflt": 36836,
+            "majflt": 0,
+            "vm_rss_mib": 11400
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 8.305,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 448.274,
+            "prompt_per_token_ms": 9.745086956521739,
+            "prompt_per_second": 102.6158108656759,
+            "predicted_n": 320,
+            "predicted_ms": 7825.15,
+            "predicted_per_token_ms": 24.53025078369906,
+            "predicted_per_second": 40.76599170622928,
+            "draft_n": 291,
+            "draft_n_accepted": 193
+          },
+          "text_sha256": "4d143972a4ff3abb1cbb0479f0ca0c69d203799bfc8b9366d8320d51dad85a8b",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797120997.37,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2688Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16683
+          },
+          "sensors_after": {
+            "ts": 1797121005.68,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.04,
+            "gpu_sclk": "1: 2708Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16499
+          },
+          "proc_delta": {
+            "minflt": 57813,
+            "majflt": 0,
+            "vm_rss_mib": 11619
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 30.363,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 8031,
+            "prompt_ms": 23825.148,
+            "prompt_per_token_ms": 2.9666477400074713,
+            "prompt_per_second": 337.08080218431377,
+            "predicted_n": 320,
+            "predicted_ms": 6500.826,
+            "predicted_per_token_ms": 20.37876489028213,
+            "predicted_per_second": 49.070687324964545,
+            "draft_n": 256,
+            "draft_n_accepted": 230
+          },
+          "text_sha256": "80e5fd10accbbd2a15333426889ed9b9a77df0d663898d96fdd3d5e480cd154a",
+          "text_preview": "\n---\nHere are the rewritten functions with the new `health_check` helper integrated.\n\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server exe",
+          "sensors_before": {
+            "ts": 1797121005.68,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 30.04,
+            "gpu_sclk": "1: 2708Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16499
+          },
+          "sensors_after": {
+            "ts": 1797121036.04,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 29.97,
+            "gpu_sclk": "1: 2718Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16263
+          },
+          "proc_delta": {
+            "minflt": 80326,
+            "majflt": 294,
+            "vm_rss_mib": 11924
+          }
+        },
+        {
+          "name": "dutch_explain",
+          "wall_s": 11.051,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 494.171,
+            "prompt_per_token_ms": 7.267220588235294,
+            "prompt_per_second": 137.6041896428564,
+            "predicted_n": 320,
+            "predicted_ms": 10417.663,
+            "predicted_per_token_ms": 32.65725078369906,
+            "predicted_per_second": 30.62107115578609,
+            "draft_n": 264,
+            "draft_n_accepted": 123
+          },
+          "text_sha256": "2e37e828d162afd8ee1f70aab93765924b5ad24a344e746ab22ea348f0ab1cae",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een MoE-model in gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale decodering genereert tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797121036.04,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 29.97,
+            "gpu_sclk": "1: 2718Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16263
+          },
+          "sensors_after": {
+            "ts": 1797121047.09,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 29.98,
+            "gpu_sclk": "1: 2756Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15678
+          },
+          "proc_delta": {
+            "minflt": 146879,
+            "majflt": 0,
+            "vm_rss_mib": 12359
+          }
+        }
+      ],
+      "case": "cand",
+      "round": 2
+    },
+    {
+      "label": "r6-ctrl-2",
+      "ok": true,
+      "backend": "vulkan",
+      "tag": "llama-e73bdeb-vk-qwen4-round5",
+      "server_args": [
+        "-ctk",
+        "f16",
+        "-ctv",
+        "f16",
+        "-ub",
+        "1024",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "--spec-draft-vocab",
+        "<repo>/vocab/qwen4-en-code-nl48.json"
+      ],
+      "load_s": 9.01,
+      "sensors_start": {
+        "ts": 1797121047.78,
+        "ac_online": true,
+        "battery_pct": 100,
+        "battery_status": "Discharging",
+        "gpu_temp_c": 69.0,
+        "gpu_power_w": 24.66,
+        "gpu_sclk": "1: 2156Mhz *",
+        "gpu_mclk": "2: 2800Mhz *",
+        "gpu_fclk": "6: 1800Mhz *",
+        "mem_avail_mib": 29431
+      },
+      "proc_after_load": {
+        "vm_rss_mib": 11242,
+        "vm_swap_mib": 0,
+        "minflt": 2999657,
+        "majflt": 26
+      },
+      "requests": [
+        {
+          "name": "warmup",
+          "wall_s": 0.572,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 27,
+            "prompt_ms": 493.56,
+            "prompt_per_token_ms": 18.28,
+            "prompt_per_second": 54.70459518599562,
+            "predicted_n": 2,
+            "predicted_ms": 75.352,
+            "predicted_per_token_ms": 75.352,
+            "predicted_per_second": 13.271047881940758,
+            "draft_n": 3,
+            "draft_n_accepted": 0
+          },
+          "text_sha256": "cd2dc14d016399db17b5dcaf9fd952cbc39b659383c4a60e775a23e271e77edc",
+          "text_preview": "\n---\nOK",
+          "sensors_before": {
+            "ts": 1797121056.8,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 13.65,
+            "gpu_sclk": "1: 1119Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "2: 1100Mhz *",
+            "mem_avail_mib": 17052
+          },
+          "sensors_after": {
+            "ts": 1797121057.37,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 91.0,
+            "gpu_power_w": 24.83,
+            "gpu_sclk": "1: 1832Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16846
+          },
+          "proc_delta": {
+            "minflt": 42934,
+            "majflt": 0,
+            "vm_rss_mib": 11395
+          }
+        },
+        {
+          "name": "greedy_sanity",
+          "wall_s": 4.221,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 35,
+            "prompt_ms": 403.821,
+            "prompt_per_token_ms": 11.537742857142858,
+            "prompt_per_second": 86.67206509814991,
+            "predicted_n": 192,
+            "predicted_ms": 3814.535,
+            "predicted_per_token_ms": 19.971387434554973,
+            "predicted_per_second": 50.071633895088134,
+            "draft_n": 165,
+            "draft_n_accepted": 135
+          },
+          "text_sha256": "4f76d99a024bba95123ae25f645c39851ce068390cdebcd5f3d20dbe3d170343",
+          "text_preview": "\n---\n```python\nfrom typing import List, Tuple\n\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    \"\"\"Merge overlapping intervals and return a sorted list of merged in",
+          "sensors_before": {
+            "ts": 1797121057.37,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 91.0,
+            "gpu_power_w": 24.83,
+            "gpu_sclk": "1: 1832Mhz *",
+            "gpu_mclk": "1: 2400Mhz *",
+            "gpu_fclk": "3: 1400Mhz *",
+            "mem_avail_mib": 16846
+          },
+          "sensors_after": {
+            "ts": 1797121061.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2695Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16830
+          },
+          "proc_delta": {
+            "minflt": 36833,
+            "majflt": 0,
+            "vm_rss_mib": 11399
+          }
+        },
+        {
+          "name": "code_novel",
+          "wall_s": 8.466,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 46,
+            "prompt_ms": 439.946,
+            "prompt_per_token_ms": 9.56404347826087,
+            "prompt_per_second": 104.55828669882213,
+            "predicted_n": 320,
+            "predicted_ms": 7993.539,
+            "predicted_per_token_ms": 25.058115987460813,
+            "predicted_per_second": 39.90723007669069,
+            "draft_n": 291,
+            "draft_n_accepted": 193
+          },
+          "text_sha256": "4d143972a4ff3abb1cbb0479f0ca0c69d203799bfc8b9366d8320d51dad85a8b",
+          "text_preview": "\n---\n# Production-Grade Async Token-Bucket Rate Limiter\n\n## Project Structure\n\n```\nrate_limiter/\n\u251c\u2500\u2500 __init__.py\n\u251c\u2500\u2500 limiter.py\n\u2514\u2500\u2500 tests/\n    \u2514\u2500\u2500 test_limiter.py\n```\n\n---\n\n## `rate_limiter/__init__.p",
+          "sensors_before": {
+            "ts": 1797121061.59,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.94,
+            "gpu_sclk": "1: 2695Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16830
+          },
+          "sensors_after": {
+            "ts": 1797121070.06,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2713Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16603
+          },
+          "proc_delta": {
+            "minflt": 57828,
+            "majflt": 0,
+            "vm_rss_mib": 11619
+          }
+        },
+        {
+          "name": "code_edit_reuse",
+          "wall_s": 31.304,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 8031,
+            "prompt_ms": 24640.215,
+            "prompt_per_token_ms": 3.0681378408666418,
+            "prompt_per_second": 325.9305976023343,
+            "predicted_n": 320,
+            "predicted_ms": 6625.671,
+            "predicted_per_token_ms": 20.77012852664577,
+            "predicted_per_second": 48.14606701721229,
+            "draft_n": 256,
+            "draft_n_accepted": 230
+          },
+          "text_sha256": "80e5fd10accbbd2a15333426889ed9b9a77df0d663898d96fdd3d5e480cd154a",
+          "text_preview": "\n---\nHere are the rewritten functions with the new `health_check` helper integrated.\n\n```python\ndef resolve_server(backend_dir: str | None, backend: str = 'rocm') -> Path:\n    \"\"\"Find llama-server exe",
+          "sensors_before": {
+            "ts": 1797121070.06,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 30.02,
+            "gpu_sclk": "1: 2713Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16603
+          },
+          "sensors_after": {
+            "ts": 1797121101.36,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2728Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16277
+          },
+          "proc_delta": {
+            "minflt": 80190,
+            "majflt": 275,
+            "vm_rss_mib": 11923
+          }
+        },
+        {
+          "name": "dutch_explain",
+          "wall_s": 11.302,
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 68,
+            "prompt_ms": 497.627,
+            "prompt_per_token_ms": 7.318044117647059,
+            "prompt_per_second": 136.64853394208916,
+            "predicted_n": 320,
+            "predicted_ms": 10641.345,
+            "predicted_per_token_ms": 33.35844827586207,
+            "predicted_per_second": 29.97741356943131,
+            "draft_n": 264,
+            "draft_n_accepted": 123
+          },
+          "text_sha256": "2e37e828d162afd8ee1f70aab93765924b5ad24a344e746ab22ea348f0ab1cae",
+          "text_preview": "\n---\n# Speculatieve decodering met een MTP-laag op een MoE-model in gedeeld geheugen\n\n## Wat is speculatieve decodering?\n\nNormale decodering genereert tokens \u00e9\u00e9n voor \u00e9\u00e9n: het model doet een volledige",
+          "sensors_before": {
+            "ts": 1797121101.37,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 29.95,
+            "gpu_sclk": "1: 2728Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 16277
+          },
+          "sensors_after": {
+            "ts": 1797121112.67,
+            "ac_online": true,
+            "battery_pct": 100,
+            "battery_status": "Discharging",
+            "gpu_temp_c": 81.0,
+            "gpu_power_w": 29.99,
+            "gpu_sclk": "1: 2767Mhz *",
+            "gpu_mclk": "2: 2800Mhz *",
+            "gpu_fclk": "5: 1600Mhz *",
+            "mem_avail_mib": 15665
+          },
+          "proc_delta": {
+            "minflt": 146879,
+            "majflt": 0,
+            "vm_rss_mib": 12358
+          }
+        }
+      ],
+      "case": "ctrl",
+      "round": 2
+    }
+  ]
+}
