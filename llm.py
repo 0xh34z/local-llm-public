@@ -2,7 +2,7 @@
 """Cross-platform entry point for the local llama.cpp server (Windows & Linux).
 
 Usage:
-    python llm.py                         # start the server (Linux default: Vulkan RADV, MTP 3, -ub 1024)
+    python llm.py                         # start the server (Linux default: Vulkan RADV, MTP 3, -ub 256)
     python llm.py --backend rocm          # force ROCm/HIP backend instead of Vulkan
     python llm.py --download-model        # download the recommended model into models/
     python llm.py --update                # install newest release for --backend, smoke-test, activate
@@ -473,6 +473,8 @@ def run_server(args: argparse.Namespace, model_path: Path | None) -> int:
             '-td', str(draft_threads), '-tbd', str(args.batch_threads),
             '-lm', args.load_mode, '-lzm', args.lazy_mode,
             '-lv', str(args.log_verbosity),
+            '--temp', str(args.temp), '--top-p', str(args.top_p),
+            '--top-k', str(args.top_k), '--min-p', str(args.min_p),
             '--slot-save-path', str(slot_dir),
         ]
         if args.backend_sampling:
@@ -596,7 +598,7 @@ def main() -> None:
     ap.add_argument('--device', help='llama.cpp device (default: ROCm0 for rocm, Vulkan0 for vulkan)')
     ap.add_argument('--host', default='127.0.0.1', help='listen host (default: 127.0.0.1)')
     ap.add_argument('--port', type=_port_type, default=9931)
-    ap.add_argument('--context', type=_positive_int, default=163840)
+    ap.add_argument('--context', type=_positive_int, default=102400)
     ap.add_argument('--kv-cache', choices=['f16', 'q8_0'], default='f16')
     ap.add_argument('--kv-split', choices=['auto', 'double', 'half', 'quad'], help='override GGML_HIP_FA_KV_SPLIT (defaults to double for *-kv-split backends)')
     ap.add_argument('--load-mode', choices=['auto', 'none', 'mmap', 'mlock', 'mmap+mlock', 'dio'], default='auto')
@@ -610,10 +612,14 @@ def main() -> None:
     ap.add_argument('--draft-p-min', type=_prob_type, default=0.0, help='early-stop MTP drafting below this probability (default: 0.0)')
     ap.add_argument('--draft-vocab', help="trimmed MTP draft vocab JSON (default: DRAFT_VOCAB; '' = full vocab)")
     ap.add_argument('--batch-size', type=_positive_int, default=2048)
-    ap.add_argument('--micro-batch-size', type=_positive_int, default=1024)
+    ap.add_argument('--micro-batch-size', type=_positive_int, default=256)
     ap.add_argument('--threads', type=_positive_int, default=8)
     ap.add_argument('--batch-threads', type=_positive_int, default=8)
     ap.add_argument('--draft-threads', type=int, default=0)
+    ap.add_argument('--temp', type=float, default=0.6, help='sampling temperature (default: 0.6)')
+    ap.add_argument('--top-p', type=_prob_type, default=0.9, help='top-p sampling (default: 0.9)')
+    ap.add_argument('--top-k', type=int, default=20, help='top-k sampling, 0 = disabled (default: 20)')
+    ap.add_argument('--min-p', type=_prob_type, default=0.05, help='min-p sampling (default: 0.05)')
     ap.add_argument('--log-verbosity', type=int, default=3)
     ap.add_argument('--log-path', help='server log file path (default: work/logs/<backend>-server.log)')
     args = ap.parse_args()

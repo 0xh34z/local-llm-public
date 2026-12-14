@@ -25,7 +25,7 @@ Goal: get a local llama.cpp server running with an AMD GPU (tested on gfx1152 / 
 - If the smoke test fails, read `work\update-smoke-test-rocm.log` (or `work/update-smoke-test-vulkan.log` for Vulkan). The previous backend stays active. Server logs go to `work/logs/`.
 - `work\`, `models\*` and `*.gguf` are gitignored. Do not commit them.
 - The `outputs\` folder holds runtime helper scripts, checks/tests, Pi extensions, and benchmark evidence from one machine. The patched-DLL build in `BUILD.md` step 3 and everything under `Start-KVSplitServer.ps1` are optional historical Qwen3.6 builds needing Visual Studio Build Tools, CMake, Ninja and a HIP SDK. Skip them unless asked to reproduce those reports.
-- Do not run `llama-server` with a context larger than the machine's memory allows; the default 163840 tokens with F16 KV needs about 24 GB of unified memory at 103K populated context. Lower it with `-Context 32768` (`--context 32768` in `llm.py`).
+- Do not run `llama-server` with a context larger than the machine's memory allows; the Windows default 163840 tokens with F16 KV needs about 24 GB of unified memory at 103K populated context (`llm.py` defaults to 102400 so the desktop stays smooth on Vulkan). Lower it with `-Context 32768` (`--context 32768` in `llm.py`).
 - Verify repo changes locally with `python3 outputs/check_repo.py` (cross-platform) or `.\outputs\Check-Repo.ps1` (Windows).
 
 ## Linux
