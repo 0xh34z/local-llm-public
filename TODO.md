@@ -18,6 +18,20 @@ Details per round: [outputs/qwen4-linux-round/REPORT.md](outputs/qwen4-linux-rou
 - [ ] NixOS: memlock unlimited + mlock to stop ~280 major page faults per long prompt; `vm.swappiness=10`.
 - [ ] Sustained power: test `power_dpm_force_performance_level=high` on AC.
 
+## Launcher / tooling fixes (review)
+
+- [ ] `img-gen.py`: harden `extract_zip_preserving_symlinks()` (reject `..` escapes and unsafe/absolute symlinks) and make install atomic; reuse `update_backend` / `llm_common` helpers instead of duplicating them.
+- [ ] `img-gen.py`: verify downloaded release assets (GitHub `digest`) and model file size/SHA-256, fix HTTP 416 promotion of unverified `.part` files, and confirm `sd-server`/`sd-cli` exist before writing `current.txt`.
+- [ ] `img-gen.py`: check PID identity/port in `stop_server()` before signalling; share the safer process check from `llm.py`.
+- [ ] `img-gen.py`: syntax-check it in `check_repo.py` / CI (currently only `llm.py` and `outputs/` are compiled).
+- [ ] `llm.py`: refuse to start if a live server already owns `work/llama-server.<port>.pid`; avoid overwriting the live PID/meta files on bind failure, and key default logs by port as well as backend.
+- [ ] `llm.py`: require flag validation on slot restore when running flags are unavailable (Windows server started outside `llm.py` currently skips flag checks).
+- [ ] `llm.py` / `llm.ps1`: align or document default divergence (`llm.py` 102400 ctx / ub 256 / sampling 0.6/0.9/20/0.05 vs `llm.ps1` 163840 / ub 1024); validate `--draft-threads`, `--temp`, `--top-k`.
+- [ ] `download_model.py`: verify full SHA-256 on resumed downloads when expected digest is known (currently skipped unless `--verify`); consider promoting `.part` only after verification.
+- [ ] `build_optimal.py` / `update_backend.py`: clean up `.tmp` dirs on `sys.exit` (`SystemExit` isn't caught by `except Exception`); catch `TimeoutExpired` in smoke tests.
+- [ ] `check_links.py`: include `TODO.md` in local link checks.
+- [ ] Add tests for `run_server()` command construction / PID handling, resumed-download verification, and `img-gen.py` safety; extend CI to compile `img-gen.py`.
+
 ## Rules
 
 - Keep greedy output and perplexity bit-exact (16x512 PPL on `work/qwen4-linux-round/eval-corpus.txt` = `4.8648`).
