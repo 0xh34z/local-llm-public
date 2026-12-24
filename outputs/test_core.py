@@ -194,6 +194,12 @@ class DownloadModelTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
 
+    def _fake_opener(self, open_fn):
+        class _Opener:
+            def open(self, req, timeout=60):
+                return open_fn(req, timeout=timeout)
+        return _Opener()
+
     def test_truncated_download_does_not_promote_part(self):
         def fake_open(req, timeout=60):
             if req.get_method() == 'HEAD':
@@ -201,6 +207,7 @@ class DownloadModelTest(unittest.TestCase):
             return _FakeHTTPResponse(b'short', 200, {'Content-Length': '100'})
 
         with mock.patch.object(download_model, 'ROOT', self.dir), \
+             mock.patch('urllib.request.build_opener', return_value=self._fake_opener(fake_open)), \
              mock.patch('urllib.request.urlopen', side_effect=fake_open):
             with self.assertRaises(SystemExit) as cm:
                 download_model.download('org/repo', 'model.gguf')
@@ -217,6 +224,7 @@ class DownloadModelTest(unittest.TestCase):
             return _FakeHTTPResponse(b'hello', 200, {'Content-Length': '5', 'X-Linked-Etag': f'"{bad_sha}"'})
 
         with mock.patch.object(download_model, 'ROOT', self.dir), \
+             mock.patch('urllib.request.build_opener', return_value=self._fake_opener(fake_open)), \
              mock.patch('urllib.request.urlopen', side_effect=fake_open):
             with self.assertRaises(SystemExit) as cm:
                 download_model.download('org/repo', 'model.gguf')
@@ -234,7 +242,40 @@ class DownloadModelTest(unittest.TestCase):
             return _FakeHTTPResponse(payload, 200, {'Content-Length': str(len(payload)), 'X-Linked-Etag': f'"{good_sha}"'})
 
         with mock.patch.object(download_model, 'ROOT', self.dir), \
+             mock.patch('urllib.request.build_opener', return_value=self._fake_opener(fake_open)), \
              mock.patch('urllib.request.urlopen', side_effect=fake_open):
+            download_model.download('org/repo', 'model.gguf')
+        dest = self.dir / 'models' / 'model.gguf'
+        self.assertEqual(dest.read_bytes(), payload)
+
+    def test_xet_redirect_uses_x_linked_etag_not_cdn_etag(self):
+        payload = b'valid-xet-gguf-bytes'
+        good_sha = hashlib.sha256(payload).hexdigest()
+        xet_hash = 'a' * 64
+        self.assertNotEqual(good_sha, xet_hash)
+
+        def fake_build_opener(handler):
+            class _RedirectOpener:
+                def open(self, req, timeout=60):
+                    # Simulate HF 302 hop with X-Linked-ETag + X-Xet-Hash, then Xet CDN 200 with ETag=<xet_hash>
+                    import email.message
+                    redirect_headers = email.message.Message()
+                    redirect_headers['X-Linked-Size'] = str(len(payload))
+                    redirect_headers['X-Linked-ETag'] = f'"{good_sha}"'
+                    redirect_headers['X-Xet-Hash'] = xet_hash
+                    handler.redirect_request(
+                        req, None, 302, 'Found', redirect_headers, 'https://cdn.example/xet-bridge/obj'
+                    )
+                    return _FakeHTTPResponse(b'', 200, {'Content-Length': str(len(payload)), 'ETag': f'"{xet_hash}"'})
+            return _RedirectOpener()
+
+        def fake_get(req, timeout=60):
+            return _FakeHTTPResponse(payload, 200, {'Content-Length': str(len(payload)), 'ETag': f'"{xet_hash}"'})
+
+        self.assertIsNone(download_model._parse_sha256_header({'ETag': f'"{xet_hash}"'}))
+        with mock.patch.object(download_model, 'ROOT', self.dir), \
+             mock.patch('urllib.request.build_opener', side_effect=fake_build_opener), \
+             mock.patch('urllib.request.urlopen', side_effect=fake_get):
             download_model.download('org/repo', 'model.gguf')
         dest = self.dir / 'models' / 'model.gguf'
         self.assertEqual(dest.read_bytes(), payload)
@@ -251,6 +292,7 @@ class DownloadModelTest(unittest.TestCase):
             raise urllib.error.HTTPError(req.full_url, 416, 'Range Not Satisfiable', {}, io.BytesIO())
 
         with mock.patch.object(download_model, 'ROOT', self.dir), \
+             mock.patch('urllib.request.build_opener', return_value=self._fake_opener(fake_open)), \
              mock.patch('urllib.request.urlopen', side_effect=fake_open):
             with self.assertRaises(SystemExit):
                 download_model.download('org/repo', 'model.gguf')

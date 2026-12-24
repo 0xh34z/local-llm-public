@@ -50,25 +50,48 @@ def _auth_headers() -> dict[str, str]:
 
 
 def _parse_sha256_header(headers) -> str | None:
-    for key in ('X-Linked-Etag', 'ETag'):
-        raw = headers.get(key)
-        if not raw:
-            continue
-        cleaned = raw.strip().strip('"').removeprefix('W/"').strip('"')
-        if _SHA256_RE.fullmatch(cleaned):
-            return cleaned.lower()
+    """Extract the LFS SHA-256 from X-Linked-Etag (never ETag, which on HF Xet CDN is the Xet hash)."""
+    raw = headers.get('X-Linked-Etag')
+    if not raw:
+        return None
+    cleaned = raw.strip().strip('"').removeprefix('W/"').strip('"')
+    if _SHA256_RE.fullmatch(cleaned):
+        return cleaned.lower()
     return None
 
 
+class _LinkedMetadataRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Capture X-Linked-Size / X-Linked-Etag from HF 3xx hops before redirecting to the CDN."""
+
+    def __init__(self) -> None:
+        self.linked_size = 0
+        self.linked_sha: str | None = None
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not self.linked_size:
+            raw_size = headers.get('X-Linked-Size')
+            if raw_size:
+                try:
+                    self.linked_size = int(raw_size)
+                except ValueError:
+                    pass
+        if self.linked_sha is None:
+            self.linked_sha = _parse_sha256_header(headers)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _probe_remote(url: str) -> tuple[int, str | None]:
-    """Return (remote_size, sha256_or_none) via a HEAD request."""
+    """Return (remote_size, sha256_or_none) via a HEAD request, preserving 3xx X-Linked-* headers."""
+    handler = _LinkedMetadataRedirectHandler()
+    opener = urllib.request.build_opener(handler)
     req = urllib.request.Request(url, headers=_auth_headers(), method='HEAD')
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            size = int(resp.headers.get('X-Linked-Size') or resp.headers.get('Content-Length') or 0)
-            return size, _parse_sha256_header(resp.headers)
+        with opener.open(req, timeout=30) as resp:
+            size = handler.linked_size or int(resp.headers.get('X-Linked-Size') or resp.headers.get('Content-Length') or 0)
+            sha = handler.linked_sha or _parse_sha256_header(resp.headers)
+            return size, sha
     except (urllib.error.URLError, TimeoutError, ValueError, OSError):
-        return 0, None
+        return handler.linked_size, handler.linked_sha
 
 
 def _file_sha256(path: Path) -> str:
